@@ -16,6 +16,7 @@
     "email:deliver": "tsx scripts/deliver-email.ts",
     "format:check": "prettier --check app components lib scripts tests *.ts *.mjs *.json docs README.md",
     "db:check": "tsx scripts/check-database.ts",
+    "db:check:mailer": "tsx scripts/check-mailer-database.ts",
     "db:restore-drill": "tsx scripts/restore-drill.ts",
     "db:grants": "tsx scripts/apply-grants.ts",
     "email:verify": "tsx scripts/check-smtp.ts",

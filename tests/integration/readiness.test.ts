@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { deliverOne } from "../../lib/email/worker";
+import { checkMailerReadiness } from "../../lib/email/mailer-readiness";
 import {
   DeliveryError,
   TestEmailProvider,
@@ -333,4 +334,32 @@ test("worker refuses migration-owner credentials before reading or sending queue
   ).rows[0];
   assert.equal(row.status, "queued");
   assert.equal(row.attempts, 0);
+});
+
+test("read-only mailer check verifies stay_mailer privileges without writes and rejects owner/app roles", async () => {
+  const id = await queue();
+  const result = await checkMailerReadiness(mailer);
+  assert.deepEqual(result, {
+    role: "stay_mailer",
+    outboxByStatus: { queued: 1 },
+    readyQueued: 1,
+    attemptedCount: 0,
+  });
+  const row = (
+    await owner.query(
+      "SELECT status,attempts,last_attempt_at FROM email_outbox WHERE id=$1",
+      [id],
+    )
+  ).rows[0];
+  assert.equal(row.status, "queued");
+  assert.equal(row.attempts, 0);
+  assert.equal(row.last_attempt_at, null);
+  await assert.rejects(
+    checkMailerReadiness(owner),
+    /Restricted mailer role required/,
+  );
+  await assert.rejects(
+    checkMailerReadiness(app),
+    /Restricted mailer role required/,
+  );
 });

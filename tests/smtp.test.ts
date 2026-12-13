@@ -420,3 +420,21 @@ test("delivery workflow requires separate enablement and has no automatic schedu
     /schedule:|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|BOOTSTRAP_ADMIN/,
   );
 });
+
+test("mailer database check workflow stays manual, main-only, read-only and isolated from SMTP or owner secrets", async () => {
+  const workflow = await readFile(
+    ".github/workflows/manual-mailer-check.yml",
+    "utf8",
+  );
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /EMAIL_SENDING_ENABLED: "false"/);
+  assert.match(workflow, /VERIFY-STAYPUNCH-MAILER-DB/);
+  assert.match(workflow, /STAYPUNCH_EMAIL_DATABASE_URL/);
+  assert.match(workflow, /STAYPUNCH_DATABASE_CA_CERT/);
+  assert.match(workflow, /npm run db:check:mailer/);
+  assert.doesNotMatch(
+    workflow,
+    /schedule:|email:deliver|email:test|STAYPUNCH_SMTP_PASSWORD|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
+  );
+});

@@ -1,0 +1,43 @@
+name: Manual StayPunch360 mailer database read-only check
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "VERIFY-STAYPUNCH-MAILER-DB to run read-only stay_mailer connection and privilege check"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: staypunch360-mailer-check
+  cancel-in-progress: false
+jobs:
+  check:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirmation == 'VERIFY-STAYPUNCH-MAILER-DB' }}
+    runs-on: ubuntu-latest
+    environment: staypunch360-production
+    timeout-minutes: 5
+    env:
+      EMAIL_SENDING_ENABLED: "false"
+      EMAIL_DATABASE_URL: ${{ secrets.STAYPUNCH_EMAIL_DATABASE_URL }}
+      DATABASE_SSL: "true"
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install trusted database CA
+        env:
+          DATABASE_CA_PEM: ${{ secrets.STAYPUNCH_DATABASE_CA_CERT }}
+        run: node scripts/install-database-ca.mjs
+      - run: npm ci --include=dev
+      - name: Verify restricted stay_mailer connection and privileges (read-only)
+        run: npm run db:check:mailer
+      - name: Remove temporary CA
+        if: always()
+        run: |
+          if [ -n "$DATABASE_CA_CERT_FILE" ]; then
+            rm -f -- "$DATABASE_CA_CERT_FILE"
+          fi

@@ -1709,9 +1709,9 @@
     "externalDependency": "Production email/SMS/WhatsApp configuration and consent rules remain outstanding.",
     "acceptance": "Demonstrate J-02: email/SMS/WhatsApp booking, pre-arrival, during-stay, post-stay journeys; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "Templates/provider architecture cover account messages and future booking/cancellation responsibilities without operational producers.",
-      "evidence": "lib/email/messages.ts; docs/email-readiness.md",
-      "remaining": "Real email/SMS/WhatsApp providers, consent and operational journey implementation.",
+      "implemented": "Templates/provider architecture and Hostinger SMTP adapter cover account messages and future booking/cancellation responsibilities with production sending disabled by default and no operational producers.",
+      "evidence": "lib/email/messages.ts; docs/email-readiness.md; docs/hostinger-smtp.md; tests/smtp.test.ts (PR #18)",
+      "remaining": "Owner-approved production SMTP credential verification, test inbox receipt, additive SMTP migration, real SMS/WhatsApp providers, consent and operational journey implementation.",
       "moduleReleased": false
     }
   },
@@ -2194,8 +2194,8 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate M-01: tenant-scoped authorization with role and property-level permissions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "All-table RLS, private helpers, restricted server/mailer roles and mailbox-proof invitation guards.",
-      "evidence": "tests/integration/readiness.test.ts; tests/e2e/account.spec.ts",
+      "implemented": "All-table RLS, private helpers, restricted stay_app/stay_mailer roles provisioned in production, one-time Super Admin bootstrap, server-side super_admin enforcement, read-only deployed Chromium admin checks, and mailbox-proof invitation guards.",
+      "evidence": "tests/integration/readiness.test.ts; tests/integration/provisioning.test.ts; tests/e2e/account.spec.ts; tests/e2e/admin-readiness.spec.ts; tests/e2e/dashboard-validation.spec.ts; manual-superadmin-bootstrap.yml run 43616393604; manual-database-role-provision.yml run 43672387078; manual-admin-readiness.yml run 43762057398 (PRs #10, #12, #13, #16)",
       "remaining": "Expanded operational roles and full module-level permission coverage.",
       "moduleReleased": false
     }
@@ -2244,9 +2244,9 @@
     "externalDependency": "Production TLS, at-rest controls and vault/rotation decisions need deployment configuration.",
     "acceptance": "Demonstrate M-03: encryption in transit/at rest, key rotation, secrets management and audit logs; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "Shared verified-TLS configuration and URL-override rejection; private data/helper ACL hardening.",
-      "evidence": "tests/database-config.test.ts; tests/integration/readiness.test.ts",
-      "remaining": "Actual hosted TLS/at-rest controls, key rotation and production secrets operations.",
+      "implemented": "Shared verified-TLS configuration (including flattened CA PEM support and URL-override rejection), private data/helper ACL hardening, protected manual stay_app password rotation, and implicit TLS 1.2+ Hostinger SMTP transport (sending disabled by default).",
+      "evidence": "tests/database-config.test.ts; tests/migration-ca.test.ts; tests/app-password-rotation.test.ts; tests/smtp.test.ts; tests/integration/readiness.test.ts; tests/integration/app-password-rotation.test.ts; manual-database-migrate.yml run 43615001524; manual-app-password-rotate.yml run 43759478839 (PRs #4-#9, #15, #17, #18)",
+      "remaining": "Hosted Supabase security advisors, at-rest/vault key rotation policies, live SMTP TLS/auth verification, and broader production secrets operations.",
       "moduleReleased": false
     }
   },
@@ -2326,9 +2326,9 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate M-07: transactional outbox, event processing, retries, DLQ and observability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "Email provider boundary, durable attempts/backoff, terminal failed state, idempotency contract and explicit simulation.",
-      "evidence": "tests/email.test.ts; tests/integration/readiness.test.ts",
-      "remaining": "General operational event outbox, queue observability, real provider/bounce tests and audited replay controls.",
+      "implemented": "Email provider boundary, Hostinger SMTP adapter (disabled by default via EMAIL_SENDING_ENABLED), durable attempts/backoff, supersession/expiry/legacy suppression, shared per-minute attempt cap, terminal failed state, idempotency contract, and loopback TLS SMTP tests.",
+      "evidence": "tests/email.test.ts; tests/smtp.test.ts; tests/e2e/email-auth.spec.ts; tests/integration/readiness.test.ts; db/migrations/20261115232412_smtp_delivery_safety.sql; .github/workflows/manual-smtp-check.yml; .github/workflows/manual-email-delivery.yml (PR #18)",
+      "remaining": "Owner-approved production SMTP verification (0 runs), test inbox receipt/SPF/DKIM/DMARC, applying 20261115232412_smtp_delivery_safety.sql in production, bounded live delivery batch (0 runs), general operational event outbox, queue observability, bounce handling, and audited replay controls.",
       "moduleReleased": false
     }
   },
@@ -2374,7 +2374,13 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Generic error logging exists; no trace IDs/SLOs/alerts.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate M-09: monitoring, structured logs, trace IDs, SLOs and alerting; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate M-09: monitoring, structured logs, trace IDs, SLOs and alerting; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1A": {
+      "implemented": "Secret-free hosted runtime database failure diagnostics.",
+      "evidence": "tests/service-diagnostics.test.ts (PR #14)",
+      "remaining": "Structured request/security telemetry, trace IDs, SLOs and alerting.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "M-10",
@@ -2412,7 +2418,13 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Responsive website/workspaces and sample axe checks exist; PWA/offline/performance budgets absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate M-11: responsive PWA/mobile admin, accessibility and performance budgets; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate M-11: responsive PWA/mobile admin, accessibility and performance budgets; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1A": {
+      "implemented": "Automated desktop (1440x1000), tablet (768x1024) and mobile (390x844) Chromium admin layout and overflow checks verified in CI and against deployed production admin UI.",
+      "evidence": "tests/e2e/admin-readiness.spec.ts; tests/e2e/dashboard-validation.spec.ts; docs/production-admin-validation.md; manual-admin-readiness.yml run 43762057398 (PRs #12, #16)",
+      "remaining": "PWA/offline support, physical-device and cross-browser review, and performance budgets.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "M-12",
@@ -2433,9 +2445,9 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate M-12: automated tests, CI/CD, feature flags, staging, canary/rollback and audit evidence; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "CI now includes hosted-role simulations, populated-baseline upgrade, recovery and verification/session tests.",
-      "evidence": "tests/integration/upgrade.test.ts; .github/workflows/validate.yml",
-      "remaining": "Staging/canary/rollback operations and full pilot sign-off.",
+      "implemented": "CI includes hosted-role simulations, populated-baseline upgrade, recovery, verification/session, role-provisioning, app-password-rotation and loopback SMTP tests, plus protected manual workflows for migrations, bootstrap, role provisioning, password rotation, read-only deployed admin Chromium checks and SMTP verification/delivery.",
+      "evidence": "tests/integration/upgrade.test.ts; .github/workflows/validate.yml (main 69839b9 run 43776729612); manual-admin-readiness.yml run 43762057398; .github/workflows/manual-*.yml (PRs #3-#18)",
+      "remaining": "Staging/canary/rollback operations, live SMTP production workflow verification and full pilot sign-off.",
       "moduleReleased": false
     }
   },

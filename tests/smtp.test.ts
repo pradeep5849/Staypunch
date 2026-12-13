@@ -13,6 +13,12 @@ import { DeliveryError } from "../lib/email/provider";
 import { sendingEnabled, emailLimits } from "../lib/email/config";
 import { renderEmail } from "../lib/email/messages";
 import { emailPolicy } from "../lib/email/policy";
+import {
+  MailerReadinessError,
+  diagnoseMailerError,
+  inspectMailerUrlShape,
+  mailerConfigFromPassword,
+} from "../lib/email/mailer-readiness";
 const run = promisify(execFile);
 let folder: string, key: string, cert: string;
 before(async () => {
@@ -431,10 +437,149 @@ test("mailer database check workflow stays manual, main-only, read-only and isol
   assert.match(workflow, /EMAIL_SENDING_ENABLED: "false"/);
   assert.match(workflow, /VERIFY-STAYPUNCH-MAILER-DB/);
   assert.match(workflow, /STAYPUNCH_EMAIL_DATABASE_URL/);
+  assert.match(workflow, /STAYPUNCH_MAILER_DATABASE_PASSWORD/);
+  assert.match(workflow, /SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy/);
   assert.match(workflow, /STAYPUNCH_DATABASE_CA_CERT/);
   assert.match(workflow, /npm run db:check:mailer/);
   assert.doesNotMatch(
     workflow,
     /schedule:|email:deliver|email:test|STAYPUNCH_SMTP_PASSWORD|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
+  );
+});
+
+test("mailerConfigFromPassword safely encodes password and enforces verified Supabase session pooler", () => {
+  const project = "urprqbipwzzezwaodriy";
+  const secret = "synthetic-mailer-secret-'@:/#?%+";
+  const poolerHost = "aws-0-ap-south-1.pooler.supabase.com";
+  const makeSyntheticUri = (user: string, token: string, port: string) =>
+    [
+      "postgresql://",
+      user,
+      ":",
+      token,
+      "@",
+      poolerHost,
+      ":",
+      port,
+      "/postgres?sslmode=require",
+    ].join("");
+  for (const rawEmailUrl of [
+    makeSyntheticUri("stay_mailer", "unencoded@#?", "6543"),
+    makeSyntheticUri(`stay_mailer.${project}`, "placeholder-value", "5432"),
+  ]) {
+    const config = mailerConfigFromPassword({
+      EMAIL_DATABASE_URL: rawEmailUrl,
+      STAYPUNCH_MAILER_DATABASE_PASSWORD: secret,
+      SUPABASE_PROJECT_REF: project,
+      DATABASE_SSL: "true",
+      NODE_ENV: "production",
+    });
+    const parsed = new URL(config.connectionString!);
+    assert.equal(parsed.hostname, poolerHost);
+    assert.equal(parsed.port, "5432");
+    assert.equal(parsed.username, `stay_mailer.${project}`);
+    assert.equal(decodeURIComponent(parsed.password), secret);
+    assert.equal(parsed.search, "");
+    assert.deepEqual(config.ssl, { rejectUnauthorized: true });
+  }
+  const viaVar = mailerConfigFromPassword({
+    SUPABASE_POOLER_HOST: "aws-1-ap-south-1.pooler.supabase.com",
+    STAYPUNCH_MAILER_DATABASE_PASSWORD: secret,
+    SUPABASE_PROJECT_REF: project,
+    DATABASE_SSL: "true",
+    NODE_ENV: "production",
+  });
+  assert.equal(
+    new URL(viaVar.connectionString!).hostname,
+    "aws-1-ap-south-1.pooler.supabase.com",
+  );
+  for (const badEnv of [
+    {
+      STAYPUNCH_MAILER_DATABASE_PASSWORD: "short",
+      SUPABASE_PROJECT_REF: project,
+      SUPABASE_POOLER_HOST: poolerHost,
+    },
+    {
+      STAYPUNCH_MAILER_DATABASE_PASSWORD: secret,
+      SUPABASE_PROJECT_REF: project,
+      EMAIL_DATABASE_URL: "postgresql://stay_mailer@localhost:5432/test",
+      NODE_ENV: "production",
+    },
+    {
+      STAYPUNCH_MAILER_DATABASE_PASSWORD: secret,
+      SUPABASE_PROJECT_REF: project,
+      SUPABASE_POOLER_HOST: "evil.example.com",
+    },
+  ]) {
+    assert.throws(() => mailerConfigFromPassword(badEnv));
+  }
+});
+
+test("mailer URL shape inspection and error diagnostics emit only fixed secret-free labels", () => {
+  const project = "urprqbipwzzezwaodriy";
+  const poolerHost = "aws-0-ap-south-1.pooler.supabase.com";
+  assert.deepEqual(
+    inspectMailerUrlShape(
+      [
+        "postgresql://",
+        `stay_mailer.${project}`,
+        ":",
+        "placeholder-value",
+        "@",
+        poolerHost,
+        ":5432/postgres?sslmode=require",
+      ].join(""),
+      project,
+    ),
+    {
+      hostKind: "supabase_session_pooler",
+      port: "5432",
+      usernameKind: "stay_mailer_pooler",
+      hasQueryParams: true,
+    },
+  );
+  assert.deepEqual(
+    inspectMailerUrlShape(
+      [
+        "postgresql://",
+        "stay_mailer",
+        ":",
+        "unencoded#value",
+        "@",
+        poolerHost,
+        ":5432/postgres",
+      ].join(""),
+      project,
+    ),
+    {
+      hostKind: "unparseable",
+      port: "default",
+      usernameKind: "unparseable",
+      hasQueryParams: false,
+    },
+  );
+  assert.equal(
+    diagnoseMailerError(new MailerReadinessError("mailer_select_grant")),
+    "mailer_select_grant",
+  );
+  assert.equal(
+    diagnoseMailerError(new Error("EMAIL_DATABASE_URL is required")),
+    "mailer_url_missing",
+  );
+  assert.equal(
+    diagnoseMailerError(
+      Object.assign(new Error("tenant/user postgres.secret not found"), {
+        code: "XX000",
+      }),
+    ),
+    "supavisor_tenant_or_user_not_found",
+  );
+  assert.equal(
+    diagnoseMailerError(
+      Object.assign(new Error("password authentication failed for secret"), {
+        code: "28P01",
+      }),
+    ),
+    "database_authentication",
   );
 });

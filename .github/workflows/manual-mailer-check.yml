@@ -20,6 +20,9 @@ jobs:
     env:
       EMAIL_SENDING_ENABLED: "false"
       EMAIL_DATABASE_URL: ${{ secrets.STAYPUNCH_EMAIL_DATABASE_URL }}
+      STAYPUNCH_MAILER_DATABASE_PASSWORD: ${{ secrets.STAYPUNCH_MAILER_DATABASE_PASSWORD }}
+      SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy
+      SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
       DATABASE_SSL: "true"
       NODE_ENV: production
     steps:

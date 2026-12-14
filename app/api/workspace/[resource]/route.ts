@@ -45,6 +45,20 @@ import {
   handleRoomCategoriesCsvImport,
 } from "../../../../lib/s1b/onboarding-import";
 import {
+  addGuestNote,
+  anonymizeGuestProfile,
+  captureRegistrationCard,
+  createGuestProfile,
+  createPromoCode,
+  createRegistrationCardTemplate,
+  findGuestDuplicates,
+  getEffectiveGuestConsents,
+  mergeGuestProfiles,
+  recordGuestConsent,
+  updateGuestProfile,
+  validatePromoCode,
+} from "../../../../lib/s2/guest-crm";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -221,6 +235,73 @@ export async function GET(
           otaRateMappings,
         };
       }
+      if (resource === "guests") {
+        const propRow = (
+          await db.query("SELECT organization_id FROM properties WHERE id=$1", [
+            pid,
+          ])
+        ).rows[0];
+        const guests = (
+          await db.query(
+            "SELECT * FROM guests WHERE organization_id=$1 AND merged_into_guest_id IS NULL ORDER BY created_at DESC LIMIT 200",
+            [propRow.organization_id],
+          )
+        ).rows;
+        const notes = (
+          await db.query(
+            "SELECT * FROM guest_notes WHERE property_id=$1 ORDER BY created_at DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        return { guests, notes };
+      }
+      if (resource === "guest-duplicates") {
+        const guestId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("guestId"));
+        return {
+          duplicates: await findGuestDuplicates(db, pid, { guestId }),
+        };
+      }
+      if (resource === "guest-consents") {
+        const guestId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("guestId"));
+        const effective = await getEffectiveGuestConsents(db, pid, guestId);
+        const history = (
+          await db.query(
+            "SELECT * FROM guest_consents WHERE guest_id=$1 ORDER BY captured_at DESC, id DESC LIMIT 100",
+            [guestId],
+          )
+        ).rows;
+        return { effective, history };
+      }
+      if (resource === "registration-cards") {
+        const templates = (
+          await db.query(
+            "SELECT * FROM registration_card_templates WHERE property_id=$1 ORDER BY is_default DESC, name",
+            [pid],
+          )
+        ).rows;
+        const cards = (
+          await db.query(
+            "SELECT * FROM guest_registration_cards WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { templates, cards };
+      }
+      if (resource === "promo-codes") {
+        const promos = (
+          await db.query(
+            "SELECT * FROM promo_codes WHERE property_id=$1 ORDER BY active DESC, code",
+            [pid],
+          )
+        ).rows;
+        return { promos };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -254,7 +335,9 @@ export async function POST(
           ? "staff.write"
           : ["support", "reply"].includes(resource)
             ? "support.write"
-            : ["quote-preview", "quote-revalidate"].includes(resource)
+            : ["quote-preview", "quote-revalidate", "promo-validate"].includes(
+                  resource,
+                )
               ? "property.read"
               : "property.write",
       );
@@ -354,6 +437,37 @@ export async function POST(
           pid,
           z.string().trim().min(2).max(40).parse(body.templateId),
         );
+      } else if (resource === "guests") {
+        record = await createGuestProfile(db, u, pid, body);
+      } else if (resource === "guests-update") {
+        record = await updateGuestProfile(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.guestId),
+          body,
+        );
+      } else if (resource === "guest-merge") {
+        record = await mergeGuestProfiles(db, u, pid, body);
+      } else if (resource === "guest-consents") {
+        record = await recordGuestConsent(db, u, pid, body);
+      } else if (resource === "guest-notes") {
+        record = await addGuestNote(db, u, pid, body);
+      } else if (resource === "guest-anonymize") {
+        record = await anonymizeGuestProfile(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.guestId),
+        );
+      } else if (resource === "registration-templates") {
+        record = await createRegistrationCardTemplate(db, u, pid, body);
+      } else if (resource === "registration-cards") {
+        record = await captureRegistrationCard(db, u, pid, body);
+      } else if (resource === "promo-codes") {
+        record = await createPromoCode(db, u, pid, body);
+      } else if (resource === "promo-validate") {
+        record = await validatePromoCode(db, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

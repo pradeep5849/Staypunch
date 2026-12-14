@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B Exit Verified in Production + Stage S2 Plan Ready)
+## Latest checkpoint — 2026-12-14 (Stage S2 Slice S2-1 — Guest CRM, Consent Ledger, Registration Cards & Promo Codes)
+
+- Date/time UTC: 2026-12-14T13:26:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution through Stage S2)
+- Task and requirement IDs: Implement Stage S2 Slice `S2-1` — Guest CRM, duplicate detection/merge, append-only consent ledger, anonymization, configurable registration cards, and promo/voucher/gift-card/referral codes (`D-07`, `D-12`, `C-04`, `C-12` foundation; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s2-guest-crm-consent` (from `main` `2b665f5`)
+- Pushed commit SHA (preceding `main` commit): `2b665f5` (PR #32 merge commit)
+- PR URL: Pending PR creation on `feat/s2-guest-crm-consent`
+- Completed work:
+  - Merged PR #32 (`2b665f5`, Stage S1B exit verification + Stage S2 plan + `D-012`) on green `Validate` (`49295353752`) + `GitGuardian`.
+  - Added forward-only migration `db/migrations/20261214140000_s2_guest_crm_consent.sql` (`guests`, append-only `guest_consents` with `prevent_consent_mutation()` trigger, `guest_notes`, `registration_card_templates`, `guest_registration_cards`, `promo_codes`, and `properties_id_org_unique`), updated `db/runtime-grants.sql`, `scripts/check-database.ts`, and `scripts/verify-migration-security.ts`.
+  - Added `lib/s2/guest-crm.ts` and wired S2-1 endpoints into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s2-guest-crm.test.ts`) and PostgreSQL integration tests (`tests/integration/s2-guest-crm.test.ts`).
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+`test:integration`+60-table `db:restore-drill`, and `next build`) verified before push; authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S2-1` PR on green CI + GitGuardian, then implement `S2-2` (`feat/s2-reservations-pms-core`), `S2-3` (`feat/s2-folios-payments-refunds`), and `S2-4` (`feat/s2-booking-pms-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S2-1` PR checks, merge on green, then branch `feat/s2-reservations-pms-core` for Slice `S2-2`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for autonomous sequential Stage S2 execution with mandatory green CI + GitGuardian before merge.
+- Writer released: no (continuing autonomously to Slice `S2-2`)
+
+## Previous checkpoint — 2026-12-14 (Stage S1B Exit Verified in Production + Stage S2 Plan Ready)
 
 - Date/time UTC: 2026-12-14T13:17:00Z
 - Outgoing agent: Antigravity

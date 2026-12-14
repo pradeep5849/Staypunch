@@ -615,7 +615,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-04: guest details, policies, consent, promo codes, vouchers, gift cards; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-04: guest details, policies, consent, promo codes, vouchers, gift cards; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_booking_flow",
+      "slice": "S2-1",
+      "evidence": "Guest details, append-only policy/marketing consent ledger, and property-scoped promo_codes (promo, voucher, gift_card, referral, member_rate) with integer minor-unit balance tracking in lib/s2/guest-crm.ts."
+    }
   },
   {
     "id": "C-05",
@@ -759,7 +764,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-12: member rates, loyalty redemption, referral codes and abandoned booking recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-12: member rates, loyalty redemption, referral codes and abandoned booking recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "partial_foundation_promo_referral_codes",
+      "slice": "S2-1",
+      "evidence": "Member-rate and referral code storage/validation implemented in promo_codes (lib/s2/guest-crm.ts); loyalty redemption & abandoned booking recovery continue in S2-4 / Stage S5."
+    }
   },
   {
     "id": "D-01",
@@ -885,7 +895,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-07: guest profiles, duplicate detection, preferences, consent and stay history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-07: guest profiles, duplicate detection, preferences, consent and stay history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-1",
+      "evidence": "Migration 20261214140000_s2_guest_crm_consent.sql (guests, append-only guest_consents, guest_notes) + lib/s2/guest-crm.ts (normalization, duplicate scoring, non-destructive merge, anonymization) + unit & PostgreSQL RLS integration tests."
+    }
   },
   {
     "id": "D-08",
@@ -975,7 +990,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-12: guest registration cards, configurable forms and document printing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-12: guest registration cards, configurable forms and document printing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-1",
+      "evidence": "Configurable registration_card_templates & guest_registration_cards with required-field validation and printable JSON snapshot in lib/s2/guest-crm.ts + PostgreSQL integration tests."
+    }
   },
   {
     "id": "D-13",

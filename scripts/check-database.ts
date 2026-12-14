@@ -55,6 +55,12 @@ try {
       "package_components",
       "rate_override_requests",
       "ota_rate_mappings",
+      "guests",
+      "guest_consents",
+      "guest_notes",
+      "registration_card_templates",
+      "guest_registration_cards",
+      "promo_codes",
     ];
     const tables = (
       await db.query(

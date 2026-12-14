@@ -10,7 +10,35 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Hostinger SMTP Step 5 complete; Step 6 prepared)
+## Latest checkpoint — 2026-12-14 (Hostinger SMTP Step 6 complete; Stage S1B plan ready)
+
+- Date/time UTC: 2026-12-14T09:50:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete Hostinger SMTP Step 6 end-to-end verification, verify final outbox status, record decisions `D-008`–`D-010` (including global IANA timezone / ISO 4217 currency / locale / tax-jurisdiction / business-date architecture), update requirements register/handover, and prepare Stage S1B implementation plan (`J-02`, `M-03`, `M-07`, `M-12`; S1B planning for `A-01`–`A-09` & `B-01`–`B-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/smtp-step6-complete-s1b-plan` (docs-only checkpoint PR #24 from `main` `91e10df`)
+- Pushed commit SHA (preceding `main` commit): `91e10df` (PR #23 merge commit; use GitHub PR #24 head for exact branch commit)
+- PR URL: https://github.com/pradeep5849/Staypunch/pull/24
+- Completed work:
+  - Merged PR #23 (`91e10df`).
+  - Confirmed Hostinger official mailbox sending limits (Free/Trial 100/day, Business Starter 1,000/day, Business Standard/Premium 3,000/day over rolling 24h; conservative defaults `10/batch`, `5/min`).
+  - Enqueued 1 controlled `password_reset` auth email to `sales.amjconsterior@gmail.com` (`POST /api/auth/reset-request`, HTTP 200; Super Admin password untouched) and verified sole eligible queued row (`manual-mailer-check.yml` run `49236747646`: `readyQueued: 1`).
+  - Executed Step 6 bounded live batch (`manual-email-delivery.yml`, `DELIVER-STAYPUNCH-AUTH-EMAILS`, run `49236973555`: `Email batch processed: 1`); owner confirmed real inbox receipt.
+  - Verified final post-delivery outbox status (`manual-mailer-check.yml` run `49240591344`: `{"mode":"password_derived","role":"stay_mailer","outboxByStatus":{"sent":1},"readyQueued":0,"attemptedCount":1}`).
+  - Recorded owner decisions `D-008` (keep `EMAIL_SENDING_ENABLED=true` permanently for manual bounded dispatch; no automatic schedule yet), `D-009` (unified `STAYPUNCH_MAILER_DATABASE_PASSWORD` + `vars.SUPABASE_POOLER_HOST`), and `D-010` (global hospitality foundation: all IANA timezones & ISO 4217 currencies with currency-specific minor-unit precision, location-suggested onboarding with manual confirmation/override, independent per-property timezone/currency/locale/tax-jurisdiction/business-date settings, UTC storage + DST-safe property-local calendars/reporting/night audit, and heterogeneous multi-country organizations).
+  - Authored `docs/planning/s1b-implementation-plan.md` covering all 21 Stage S1B requirements across 4 bounded PR slices (`S1B-1`–`S1B-4`) with global `D-010` architecture and remaining operational policy questions.
+- Changed files: `docs/planning/s1b-implementation-plan.md`, `docs/planning/requirements-register.json`, `docs/planning/decision-log.md`, `docs/planning/current-task.md`, `docs/planning/handover.md`.
+- Tests/results/evidence: Production runs `49236747646`, `49236973555`, and `49240591344` passed; local `npm run format:check` and `npm test` (37/37 unit tests including 39-module/146-requirement scope test) passed before push; authoritative full validation + GitGuardian run on GitHub PR #24 CI. Zero code/workflow changes; no automatic email schedule added.
+- Remaining work:
+  - Merge PR #24 (`docs/smtp-step6-complete-s1b-plan`) after green `Validate` + `GitGuardian Security Checks` and explicit owner approval.
+  - Obtain owner confirmation on remaining S1B policy defaults in `docs/planning/s1b-implementation-plan.md` and explicit task/branch approval to begin Slice `S1B-1` on `feat/s1b-property-inventory-model` from updated `main`.
+  - Separately address any Hostinger-reported vulnerability list once Hostinger MCP is connected (in a new session) or the 13 items are provided.
+- Blockers: Explicit owner approval required to merge PR #24 and to start Slice `S1B-1`.
+- Exact next command/action: Verify PR #24 CI + GitGuardian green, obtain merge approval, then confirm S1B policy defaults and authorize `feat/s1b-property-inventory-model` (`S1B-1`).
+- Approvals required: PR #24 merge approval; S1B Slice 1 task + exclusive branch ownership approval; separate approval if/when automatic email delivery scheduling is later desired.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-14 (Hostinger SMTP Step 5 complete; Step 6 prepared)
 
 - Date/time UTC: 2026-12-14T07:02:00Z
 - Outgoing agent: Antigravity

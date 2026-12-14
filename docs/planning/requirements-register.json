@@ -16,7 +16,13 @@
       "implemented": "Added tenant-scoped brands, buildings, and floors tables with composite (id, organization_id)/(id, property_id) foreign keys, RLS, and /api/workspace hierarchy APIs supporting multi-country organizations.",
       "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
       "remaining": "Workspace hierarchy UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -36,7 +42,13 @@
       "implemented": "Expanded property types (hotel, resort, homestay, hostel, villa, cottage, tent, serviced_apartment, other) and added country-agnostic PROPERTY_TEMPLATES + GET /api/workspace/templates.",
       "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/s1b-global-foundation.test.ts",
       "remaining": "Guided onboarding template selector UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -56,7 +68,13 @@
       "implemented": "Added full IANA timezone, ISO 4217 currency with minor-unit precision (0/2/3/4), BCP 47 locale, tax jurisdiction, business-date & night-audit settings, policies, property_images table, and advisory location suggestions requiring confirmation (D-010).",
       "evidence": "lib/global/currency.ts; lib/global/time.ts; lib/global/localization.ts; lib/global/suggestions.ts; db/migrations/20261214101500_s1b_property_inventory_model.sql; tests/s1b-global-foundation.test.ts; tests/integration/s1b-property-model.test.ts",
       "remaining": "Global property setup UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -76,7 +94,13 @@
       "implemented": "Extended room_types (room, pooled_category, cottage, villa, tent, dormitory, entire_property, non_room_space) and added inventory_units plus OTA room mapping foundation (ota_room_mappings, providers remain disabled).",
       "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
       "remaining": "Canonical inventory ledger & holds (S1B-2) and workspace unit UI (S1B-4).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -96,7 +120,13 @@
       "implemented": "Added inventory_unit_links (connecting, combination, exclusive_parent, dorm_bed_in_room, space_subdivision) with cycle prevention, globally ordered cross-category coupled locking, automatic unobstructed unit reservation for category/OTA holds (unitId=null), coupled calendar version bumping, and exclusivity-aware availability snapshots.",
       "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts (12-way simultaneous multi-OTA Entire Villa vs Individual Suites concurrency test)",
       "remaining": "Live OTA sync activation (Stage S4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -116,7 +146,13 @@
       "implemented": "Added configurable per-property age_band_config and per-room-category base_occupancy, max_adults, max_children, max_infants, max_extra_beds, age_band_override, attributes, and is_accessible without hardcoded universal age limits.",
       "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
       "remaining": "Occupancy/child/extra-bed pricing evaluation (S1B-3) and setup UI (S1B-4).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -136,7 +172,13 @@
       "implemented": "Added GlobalOnboardingSetup workspace UI with advisory location->(IANA timezone, ISO 4217 currency, BCP 47 locale, tax jurisdiction) suggestions requiring confirmation & manual override, country-agnostic property template applier, and CSV dry-run preview/import.",
       "evidence": "lib/s1b/onboarding-import.ts; components/s1b-workspace-tools.tsx; app/app/[[...section]]/page.tsx; tests/s1b-onboarding-import.test.ts; tests/e2e/s1b-workspace.spec.ts",
       "remaining": "Legacy PMS file-format adapters (future stage) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -156,7 +198,13 @@
       "implemented": "Added multi-country organization/brand hierarchy, per-property independent timezone/currency/business-date APIs, and multi-property portfolio overview table displaying each property's native country, IANA timezone, currency precision, and local business date without currency mixing.",
       "evidence": "lib/s1b/property-model.ts; app/app/[[...section]]/page.tsx; tests/integration/s1b-property-model.test.ts; tests/e2e/s1b-workspace.spec.ts",
       "remaining": "Cross-currency consolidated FX reporting (Stage S3+) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -176,7 +224,13 @@
       "implemented": "Added localized_labels, custom_fields, BCP 47 locale, date_format, time_format, and measurement_unit columns and formatting helpers across properties, brands, room_types, and property_images.",
       "evidence": "lib/global/localization.ts; db/migrations/20261214101500_s1b_property_inventory_model.sql; tests/s1b-global-foundation.test.ts; tests/integration/s1b-property-model.test.ts",
       "remaining": "Localized form/template UI controls (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -196,7 +250,13 @@
       "implemented": "Added date-level inventory_calendar with capacity CHECK invariants, monotonic version counters for centralized sync/cache invalidation, inventory_unit_nights locks, and append-only immutable inventory_movements ledger.",
       "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
       "remaining": "Workspace calendar UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -216,7 +276,13 @@
       "implemented": "Implemented idempotent availability holds (15-min configurable default TTL, UTC expires_at, property-local business_date), deadlock-free ordered row locking across nights & exclusive unit clusters, atomic commit, and single-release expiry/cancellation guards.",
       "evidence": "lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts (10-way parallel last-room contention, villa-vs-suite exclusivity race, 5-way concurrent expiry/cancel single-release proof)",
       "remaining": "Direct booking integration (Stage S2) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -236,7 +302,13 @@
       "implemented": "Enforced zero overbooking by default via DB CHECK constraint and role-gated owner-only overbooking_authorizations bounded by room_types.overbooking_limit with full audit and ledger trail.",
       "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
       "remaining": "Workspace overbooking controls UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -256,7 +328,13 @@
       "implemented": "Added inventory_blocks supporting OOO, OOS, maintenance, and owner blocks at room-category or exclusive physical-unit level with atomic single-release restoration and append-only ledger tracking.",
       "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
       "remaining": "Workspace block management UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -276,7 +354,13 @@
       "implemented": "Added rate_plans (channel-scoped direct/ota/corporate/wholesaler, meal plans, integer minor-unit base/occupancy/extra-adult/child/infant/extra-bed/age-band fees, strict property-currency matching) and ota_rate_mappings foundation.",
       "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Workspace rate-plan configuration UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -296,7 +380,13 @@
       "implemented": "Implemented parent-derived rate plans (fixed minor-unit or basis-point offsets) and date/day-of-week seasonal, weekend, holiday, event, and date_override rate rules.",
       "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Workspace seasonal/derived rule UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -316,7 +406,13 @@
       "implemented": "Added rate_restrictions enforcing min/max stay, CTA/CTD, stop sell, closed dates, and DST-safe property-local advance booking windows across room categories and rate plans (never bypassed by overrides).",
       "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/pricing-engine.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Workspace restriction UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -336,7 +432,13 @@
       "implemented": "Implemented copyRatePlanRules, deterministic rule precedence (approved override > date_override > event > holiday > weekend > seasonal > derived > base), and owner-only audited rate_override_requests approval workflow.",
       "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Bulk calendar & override review UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -356,7 +458,13 @@
       "implemented": "Added packages and package_components (meal, experience, transport, activity, spa, addon) with per_stay/per_night/per_person pricing bases and taxable/non-taxable tax evaluation.",
       "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/rate-service.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Workspace package configuration UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -376,7 +484,13 @@
       "implemented": "Added inventory_allotments for corporate/wholesaler/OTA/group/travel-agent blocks with consumption tracking and property-local business-date release cutoffs.",
       "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
       "remaining": "Workspace allotment UI (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -396,7 +510,13 @@
       "implemented": "Implemented worldwide tax_rules (percentage, fixed per-night/per-person/per-stay, tiered tariff bands, inclusive extraction, exclusive, compound, effective-dated) using pure BigInt minor-unit arithmetic and deterministic rounding across 0/2/3-decimal currencies.",
       "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Workspace tax rule UI & quote simulator (S1B-4) and pilot sign-off.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {
@@ -416,7 +536,13 @@
       "implemented": "Added SHA-256 deterministic quoteFingerprint spanning inventory calendar versions, rate plan/rule/override/restriction/tax/package versions, and revalidateQuote proving immediate invalidation on any rate, tax, restriction, or inventory mutation.",
       "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/integration/s1b-rates-taxes.test.ts",
       "remaining": "Quote preview/revalidation UI (S1B-4) and Stage S2 checkout revalidation hook.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "status": "verified_in_production_foundation",
+      "productionMigrationRunId": "49294420980",
+      "postMigrationAdminReadinessRunId": "49294731061",
+      "mailerCheckRunId": "49291999003",
+      "smtpVerifyRunId": "49292003963",
+      "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
     }
   },
   {

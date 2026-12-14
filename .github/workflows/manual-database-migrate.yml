@@ -47,6 +47,10 @@ jobs:
         run: npm ci --include=dev
       - name: Apply repository migrations
         run: npm run migrate
+      - name: Apply reviewed runtime and mailer grants
+        run: npm run db:grants
+      - name: Verify post-migration RLS, restricted grants, and registry invariants
+        run: npm run db:verify-migration
       - name: Remove temporary database CA
         if: always()
         run: |

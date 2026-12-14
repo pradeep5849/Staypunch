@@ -19,6 +19,7 @@
     "db:check:mailer": "tsx scripts/check-mailer-database.ts",
     "db:restore-drill": "tsx scripts/restore-drill.ts",
     "db:grants": "tsx scripts/apply-grants.ts",
+    "db:verify-migration": "tsx scripts/verify-migration-security.ts",
     "email:verify": "tsx scripts/check-smtp.ts",
     "email:test": "tsx scripts/check-smtp.ts --send-test"
   },

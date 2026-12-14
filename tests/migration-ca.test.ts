@@ -92,4 +92,9 @@ test("production migration workflow stays manual, main-only, environment-scoped 
   assert.match(workflow, /npm ci --include=dev/);
   assert.match(workflow, /node scripts\/install-database-ca\.mjs/);
   assert.match(workflow, /cancel-in-progress: false/);
+  assert.match(workflow, /npm run migrate/);
+  assert.match(workflow, /npm run db:grants/);
+  assert.match(workflow, /npm run db:verify-migration/);
+  assert.doesNotMatch(workflow, /provision-database-roles/);
+  assert.doesNotMatch(workflow, /bootstrap-admin/);
 });

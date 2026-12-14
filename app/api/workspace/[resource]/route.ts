@@ -41,6 +41,10 @@ import {
   upsertOtaRateMapping,
 } from "../../../../lib/s1b/rate-service";
 import {
+  applyPropertyTemplate,
+  handleRoomCategoriesCsvImport,
+} from "../../../../lib/s1b/onboarding-import";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -340,6 +344,15 @@ export async function POST(
           body,
           z.string().min(16).parse(body.priorFingerprint),
           z.string().min(1).parse(String(body.priorGrandTotalMinor)),
+        );
+      } else if (resource === "import-csv") {
+        record = await handleRoomCategoriesCsvImport(db, u, pid, body);
+      } else if (resource === "apply-template") {
+        record = await applyPropertyTemplate(
+          db,
+          u,
+          pid,
+          z.string().trim().min(2).max(40).parse(body.templateId),
         );
       } else if (resource === "staff") {
         const d = z

@@ -92,10 +92,10 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate A-05: room combinations, connecting rooms, dormitory beds and whole-property exclusivity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1B": {
-      "slice": "S1B-1",
-      "implemented": "Added inventory_unit_links supporting connecting, combination, exclusive_parent, dorm_bed_in_room, and space_subdivision links with composite property FKs and recursive cycle prevention.",
-      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
-      "remaining": "Atomic exclusivity lock enforcement during holds/blocks (S1B-2) and UI (S1B-4).",
+      "slice": "S1B-1..S1B-4+",
+      "implemented": "Added inventory_unit_links (connecting, combination, exclusive_parent, dorm_bed_in_room, space_subdivision) with cycle prevention, globally ordered cross-category coupled locking, automatic unobstructed unit reservation for category/OTA holds (unitId=null), coupled calendar version bumping, and exclusivity-aware availability snapshots.",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts (12-way simultaneous multi-OTA Entire Villa vs Individual Suites concurrency test)",
+      "remaining": "Live OTA sync activation (Stage S4) and pilot sign-off.",
       "moduleReleased": false
     }
   },

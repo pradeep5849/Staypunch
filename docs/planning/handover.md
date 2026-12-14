@@ -10,7 +10,29 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B COMPLETE — Slices S1B-1 through S1B-4)
+## Latest checkpoint — 2026-12-14 (Stage S1B COMPLETE + Cross-Category Multi-OTA Shared-Inventory Hardening)
+
+- Date/time UTC: 2026-12-14T11:05:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Harden cross-category shared-inventory locking and whole-property exclusivity for simultaneous category-level / future OTA booking holds (`A-05`, `B-01`, `B-02`, `B-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s1b-shared-inventory-exclusivity` (from `main` `e7edad4`)
+- Pushed commit SHA (preceding `main` commit): `e7edad4` (PR #29 merge commit)
+- PR URL: Pending PR creation on `feat/s1b-shared-inventory-exclusivity`
+- Completed work:
+  - Merged PR #29 (`S1B-4`, `e7edad4`) after green `Validate / foundation` (`49270302914`) + `GitGuardian Security Checks`.
+  - Added `resolveCategoryExclusivityGraph` and `ensureAndLockCoupledCalendars` in `lib/s1b/inventory-ledger.ts` to lock coupled exclusive categories and shared units in deterministic globally sorted order (deadlock-free), auto-assign unobstructed units for category/OTA holds (`unitId=null`), bump coupled category `calendarVersion`s on hold/release/block mutations, and cap `queryAvailabilitySnapshot` by unobstructed exclusive units.
+  - Added 12-way simultaneous multi-OTA (`airbnb`, `booking-com`, `expedia`, `agoda`, `direct`) Entire Villa vs Individual Suites concurrency test in `tests/integration/s1b-inventory-ledger.test.ts`.
+- Tests/results/evidence: Full local validation + GitHub Actions `Validate` (43 unit tests, 28 PostgreSQL integration/concurrency tests, 54-table restore drill, build, 9 Playwright E2E + responsive + WCAG 2.1 AA suites) + `GitGuardian Security Checks`.
+- Remaining work:
+  - Separate explicit owner approval required before applying the 3 additive Stage S1B SQL migrations (`20261214101500`, `20261214102500`, `20261214103500`) and updated `db/runtime-grants.sql` to production Supabase via protected manual workflows.
+  - Pilot review & sign-off before opening Stage S2 (Direct Booking Engine & PMS Core). All 39 modules remain `coming_soon`.
+- Blockers: Explicit owner approval required for production DB migration and Stage S2 kickoff.
+- Exact next command/action: Merge hardening PR on green CI + GitGuardian, then await owner direction on production S1B migration and Stage S2 planning.
+- Approvals required: Pre-approved for Stage S1B scope; separate approval required for production DB migration, module releases, or Stage S2.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-14 (Stage S1B COMPLETE — Slices S1B-1 through S1B-4)
 
 - Date/time UTC: 2026-12-14T10:48:00Z
 - Outgoing agent: Antigravity

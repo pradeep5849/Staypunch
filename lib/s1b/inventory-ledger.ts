@@ -176,7 +176,7 @@ async function ensureAndLockCalendarRows(
   }
   const locked = (
     await db.query(
-      `SELECT id,to_char(stay_date,'YYYY-MM-DD') AS stay_date,total_capacity,blocked_count,allotted_count,held_count,committed_count,authorized_overbooking,version
+      `SELECT id,room_type_id,to_char(stay_date,'YYYY-MM-DD') AS stay_date,total_capacity,blocked_count,allotted_count,held_count,committed_count,authorized_overbooking,version
        FROM inventory_calendar
        WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])
        ORDER BY stay_date ASC
@@ -185,6 +185,223 @@ async function ensureAndLockCalendarRows(
     )
   ).rows as CalendarRow[];
   return locked;
+}
+
+type ExclusivityGraph = {
+  hasSharedLinks: boolean;
+  coupledRoomTypeIds: string[];
+  componentUnitIds: string[];
+  ownSellableUnitIds: string[];
+  clusterByUnit: Map<string, string[]>;
+};
+
+const EXCLUSIVITY_LINK_TYPES = new Set([
+  "exclusive_parent",
+  "dorm_bed_in_room",
+  "combination",
+  "space_subdivision",
+]);
+
+/**
+ * Resolves the full cross-category shared-inventory connected component for a room category.
+ * Used to acquire locks in globally sorted (room_type_id, stay_date) and (unit_id, stay_date) order,
+ * preventing deadlocks and cross-category double bookings (e.g., Entire Villa vs Individual Suites across OTAs).
+ */
+async function resolveCategoryExclusivityGraph(
+  db: PoolClient,
+  propertyId: string,
+  roomTypeId: string,
+): Promise<ExclusivityGraph> {
+  const allUnits = (
+    await db.query(
+      "SELECT id,room_type_id,is_sellable,status FROM inventory_units WHERE property_id=$1 ORDER BY id ASC",
+      [propertyId],
+    )
+  ).rows as Array<{
+    id: string;
+    room_type_id: string;
+    is_sellable: boolean;
+    status: string;
+  }>;
+
+  const ownSellableUnitIds = allUnits
+    .filter(
+      (u) =>
+        u.room_type_id === roomTypeId && u.is_sellable && u.status === "active",
+    )
+    .map((u) => u.id)
+    .sort();
+
+  if (ownSellableUnitIds.length === 0) {
+    return {
+      hasSharedLinks: false,
+      coupledRoomTypeIds: [roomTypeId],
+      componentUnitIds: [],
+      ownSellableUnitIds: [],
+      clusterByUnit: new Map(),
+    };
+  }
+
+  const allLinks = (
+    await db.query(
+      `SELECT parent_unit_id,child_unit_id,link_type
+       FROM inventory_unit_links
+       WHERE property_id=$1`,
+      [propertyId],
+    )
+  ).rows as Array<{
+    parent_unit_id: string;
+    child_unit_id: string;
+    link_type: string;
+  }>;
+
+  const exclLinks = allLinks.filter((l) =>
+    EXCLUSIVITY_LINK_TYPES.has(l.link_type),
+  );
+  if (exclLinks.length === 0) {
+    return {
+      hasSharedLinks: false,
+      coupledRoomTypeIds: [roomTypeId],
+      componentUnitIds: [],
+      ownSellableUnitIds,
+      clusterByUnit: new Map(),
+    };
+  }
+
+  const parentsOf = new Map<string, string[]>();
+  const childrenOf = new Map<string, string[]>();
+  const undirected = new Map<string, Set<string>>();
+  const addEdge = (a: string, b: string) => {
+    if (!undirected.has(a)) undirected.set(a, new Set());
+    if (!undirected.has(b)) undirected.set(b, new Set());
+    undirected.get(a)!.add(b);
+    undirected.get(b)!.add(a);
+  };
+
+  for (const l of exclLinks) {
+    if (!parentsOf.has(l.child_unit_id)) parentsOf.set(l.child_unit_id, []);
+    parentsOf.get(l.child_unit_id)!.push(l.parent_unit_id);
+    if (!childrenOf.has(l.parent_unit_id)) childrenOf.set(l.parent_unit_id, []);
+    childrenOf.get(l.parent_unit_id)!.push(l.child_unit_id);
+    addEdge(l.parent_unit_id, l.child_unit_id);
+    if (l.link_type === "combination") {
+      // Combination is symmetric between both units.
+      if (!parentsOf.has(l.parent_unit_id)) parentsOf.set(l.parent_unit_id, []);
+      parentsOf.get(l.parent_unit_id)!.push(l.child_unit_id);
+      if (!childrenOf.has(l.child_unit_id)) childrenOf.set(l.child_unit_id, []);
+      childrenOf.get(l.child_unit_id)!.push(l.parent_unit_id);
+    }
+  }
+
+  // BFS from ownSellableUnitIds across undirected exclusivity edges to discover the full connected component.
+  const visited = new Set<string>();
+  const queue = ownSellableUnitIds.filter((uid) => undirected.has(uid));
+  for (const uid of queue) visited.add(uid);
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    for (const next of undirected.get(cur) ?? []) {
+      if (!visited.has(next)) {
+        visited.add(next);
+        queue.push(next);
+      }
+    }
+  }
+
+  if (visited.size === 0) {
+    return {
+      hasSharedLinks: false,
+      coupledRoomTypeIds: [roomTypeId],
+      componentUnitIds: [],
+      ownSellableUnitIds,
+      clusterByUnit: new Map(),
+    };
+  }
+
+  const unitById = new Map(allUnits.map((u) => [u.id, u]));
+  const coupledSet = new Set<string>([roomTypeId]);
+  for (const uid of visited) {
+    const u = unitById.get(uid);
+    if (u) coupledSet.add(u.room_type_id);
+  }
+  const componentUnitIds = [
+    ...new Set([...visited, ...ownSellableUnitIds]),
+  ].sort();
+
+  // For each own sellable unit, its conflict cluster is {self} U all ancestors U all descendants
+  // (siblings under the same exclusive_parent are NOT mutually exclusive with each other).
+  const collectDir = (start: string, adj: Map<string, string[]>) => {
+    const seen = new Set<string>();
+    const q = [...(adj.get(start) ?? [])];
+    while (q.length > 0) {
+      const n = q.shift()!;
+      if (!seen.has(n)) {
+        seen.add(n);
+        for (const nxt of adj.get(n) ?? []) q.push(nxt);
+      }
+    }
+    return seen;
+  };
+  const clusterByUnit = new Map<string, string[]>();
+  for (const uid of ownSellableUnitIds) {
+    const anc = collectDir(uid, parentsOf);
+    const desc = collectDir(uid, childrenOf);
+    clusterByUnit.set(uid, [...new Set([uid, ...anc, ...desc])].sort());
+  }
+
+  return {
+    hasSharedLinks: true,
+    coupledRoomTypeIds: [...coupledSet].sort(),
+    componentUnitIds,
+    ownSellableUnitIds,
+    clusterByUnit,
+  };
+}
+
+async function ensureAndLockCoupledCalendars(
+  db: PoolClient,
+  propertyId: string,
+  roomTypeIds: string[],
+  dates: string[],
+): Promise<Map<string, CalendarRow[]>> {
+  const sortedRoomTypes = [...new Set(roomTypeIds)].sort();
+  const sortedDates = [...new Set(dates)].sort();
+
+  const rtRows = (
+    await db.query(
+      "SELECT id,units FROM room_types WHERE property_id=$1 AND id = ANY($2::uuid[])",
+      [propertyId, sortedRoomTypes],
+    )
+  ).rows as Array<{ id: string; units: number }>;
+  const unitsByRt = new Map(rtRows.map((r) => [r.id, r.units]));
+  for (const rtId of sortedRoomTypes) {
+    const cap = unitsByRt.get(rtId);
+    if (cap === undefined) throw new HttpError(404, "Room category not found");
+    for (const stayDate of sortedDates) {
+      await db.query(
+        `INSERT INTO inventory_calendar(property_id,room_type_id,stay_date,total_capacity)
+         VALUES($1,$2,$3,$4) ON CONFLICT(property_id,room_type_id,stay_date) DO NOTHING`,
+        [propertyId, rtId, stayDate, cap],
+      );
+    }
+  }
+
+  const locked = (
+    await db.query(
+      `SELECT id,room_type_id,to_char(stay_date,'YYYY-MM-DD') AS stay_date,total_capacity,blocked_count,allotted_count,held_count,committed_count,authorized_overbooking,version
+       FROM inventory_calendar
+       WHERE property_id=$1 AND room_type_id = ANY($2::uuid[]) AND stay_date = ANY($3::date[])
+       ORDER BY room_type_id ASC, stay_date ASC
+       FOR UPDATE`,
+      [propertyId, sortedRoomTypes, sortedDates],
+    )
+  ).rows as Array<CalendarRow & { room_type_id: string }>;
+
+  const byRt = new Map<string, CalendarRow[]>();
+  for (const row of locked) {
+    if (!byRt.has(row.room_type_id)) byRt.set(row.room_type_id, []);
+    byRt.get(row.room_type_id)!.push(row);
+  }
+  return byRt;
 }
 
 /**
@@ -518,6 +735,11 @@ export async function createInventoryBlock(
     )
   ).rows[0];
 
+  const graph = await resolveCategoryExclusivityGraph(
+    db,
+    propertyId,
+    d.roomTypeId,
+  );
   const unitState = `blocked_${d.blockType}`;
   for (const row of calRows) {
     const updated = (
@@ -546,6 +768,13 @@ export async function createInventoryBlock(
       actorId: user.id,
       notes: `${d.blockType}: ${d.reason}`,
     });
+  }
+  for (const coupledRtId of graph.coupledRoomTypeIds) {
+    if (coupledRtId === d.roomTypeId) continue;
+    await db.query(
+      "UPDATE inventory_calendar SET version=version+1 WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])",
+      [propertyId, coupledRtId, dates],
+    );
   }
   await audit(
     db,
@@ -577,11 +806,21 @@ export async function releaseInventoryBlock(
   }
   const ctx = await propertyTimingContext(db, propertyId, nowUtc);
   const dates = enumerateInclusiveDates(released.start_date, released.end_date);
-  const calRows = await ensureAndLockCalendarRows(
+  const graph = await resolveCategoryExclusivityGraph(
     db,
     propertyId,
     released.room_type_id,
+  );
+  const coupledCalendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    graph.coupledRoomTypeIds,
     dates,
+  );
+  const calRows = coupledCalendars.get(released.room_type_id) ?? [];
+  await db.query(
+    "UPDATE inventory_unit_nights SET state='available',block_id=NULL,version=version+1 WHERE property_id=$1 AND block_id=$2",
+    [propertyId, released.id],
   );
   for (const row of calRows) {
     const updated = (
@@ -590,12 +829,6 @@ export async function releaseInventoryBlock(
         [released.quantity, row.id],
       )
     ).rows[0];
-    if (released.unit_id) {
-      await db.query(
-        "UPDATE inventory_unit_nights SET state='available',block_id=NULL,version=version+1 WHERE property_id=$1 AND unit_id=$2 AND stay_date=$3 AND block_id=$4",
-        [propertyId, released.unit_id, row.stay_date, released.id],
-      );
-    }
     await appendMovement(db, {
       propertyId,
       roomTypeId: released.room_type_id,
@@ -609,6 +842,13 @@ export async function releaseInventoryBlock(
       calendarVersion: updated.version,
       actorId: user.id,
     });
+  }
+  for (const coupledRtId of graph.coupledRoomTypeIds) {
+    if (coupledRtId === released.room_type_id) continue;
+    await db.query(
+      "UPDATE inventory_calendar SET version=version+1 WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])",
+      [propertyId, coupledRtId, dates],
+    );
   }
   await audit(
     db,
@@ -789,15 +1029,22 @@ export async function createAvailabilityHold(
   const ctx = await propertyTimingContext(db, propertyId, nowUtc);
   const nights = enumerateStayDates(d.checkInDate, d.checkOutDate);
 
-  // Lock calendar rows in deterministic stay_date order.
-  const calRows = await ensureAndLockCalendarRows(
+  // Discover cross-category shared-inventory exclusivity graph and lock ALL coupled calendars
+  // in globally sorted (room_type_id, stay_date) order so concurrent OTA/direct requests never deadlock.
+  const graph = await resolveCategoryExclusivityGraph(
     db,
     propertyId,
     d.roomTypeId,
+  );
+  const coupledCalendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    graph.coupledRoomTypeIds,
     nights,
   );
+  const calRows = coupledCalendars.get(d.roomTypeId) ?? [];
 
-  // If unit-level hold, lock the entire exclusivity cluster across all nights in deterministic (unit_id, stay_date) order.
+  let assignedUnitIds: string[] = [];
   if (d.unitId) {
     const cluster = await resolveExclusiveUnitCluster(db, propertyId, d.unitId);
     const unitNights = await ensureAndLockUnitNights(
@@ -813,6 +1060,44 @@ export async function createAvailabilityHold(
         `Requested unit or exclusive parent/child unit is already ${conflict.state} on ${conflict.stay_date}`,
       );
     }
+    assignedUnitIds = [d.unitId];
+  } else if (graph.hasSharedLinks) {
+    // Category-level / OTA hold on a category participating in shared-inventory exclusivity:
+    // lock all units in the component in sorted order and atomically reserve `quantity` unobstructed units.
+    const unitNights = await ensureAndLockUnitNights(
+      db,
+      propertyId,
+      graph.componentUnitIds,
+      nights,
+    );
+    const busySet = new Set<string>();
+    for (const un of unitNights) {
+      if (un.state !== "available") {
+        busySet.add(`${un.unit_id}:${un.stay_date}`);
+      }
+    }
+    const chosen: string[] = [];
+    for (const candidateUid of graph.ownSellableUnitIds) {
+      if (chosen.length >= d.quantity) break;
+      const cluster = graph.clusterByUnit.get(candidateUid) ?? [candidateUid];
+      const obstructed = nights.some((dt) =>
+        cluster.some((uid) => busySet.has(`${uid}:${dt}`)),
+      );
+      if (!obstructed) {
+        chosen.push(candidateUid);
+        // Mark candidate and its cluster busy for any additional units requested in the same hold.
+        for (const dt of nights) {
+          busySet.add(`${candidateUid}:${dt}`);
+        }
+      }
+    }
+    if (chosen.length < d.quantity) {
+      throw new HttpError(
+        409,
+        `Insufficient unconflicted shared inventory across exclusive room categories (needed ${d.quantity}, unobstructed ${chosen.length})`,
+      );
+    }
+    assignedUnitIds = chosen;
   }
 
   let consumingAllotment = false;
@@ -882,7 +1167,7 @@ export async function createAvailabilityHold(
       [
         propertyId,
         d.roomTypeId,
-        d.unitId ?? null,
+        d.unitId ?? (assignedUnitIds.length === 1 ? assignedUnitIds[0] : null),
         d.allotmentId ?? null,
         d.idempotencyKey,
         d.checkInDate,
@@ -906,16 +1191,17 @@ export async function createAvailabilityHold(
         [d.quantity, row.id],
       )
     ).rows[0];
-    if (d.unitId) {
+    for (const uid of assignedUnitIds) {
       await db.query(
         "UPDATE inventory_unit_nights SET state='held',hold_id=$1,version=version+1 WHERE property_id=$2 AND unit_id=$3 AND stay_date=$4",
-        [hold.id, propertyId, d.unitId, row.stay_date],
+        [hold.id, propertyId, uid, row.stay_date],
       );
     }
     await appendMovement(db, {
       propertyId,
       roomTypeId: d.roomTypeId,
-      unitId: d.unitId ?? null,
+      unitId:
+        d.unitId ?? (assignedUnitIds.length === 1 ? assignedUnitIds[0] : null),
       stayDate: row.stay_date,
       businessDate: ctx.businessDate,
       movementType: consumingAllotment ? "allotment_consume" : "hold_create",
@@ -928,8 +1214,17 @@ export async function createAvailabilityHold(
     });
   }
 
+  // Bump calendar versions on all OTHER coupled exclusive categories so centralized OTA sync & quote revalidation immediately detect shared-inventory changes.
+  for (const coupledRtId of graph.coupledRoomTypeIds) {
+    if (coupledRtId === d.roomTypeId) continue;
+    await db.query(
+      "UPDATE inventory_calendar SET version=version+1 WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])",
+      [propertyId, coupledRtId, nights],
+    );
+  }
+
   await audit(db, user.id, "inventory.hold.create", "inventory_hold", hold.id);
-  return { hold, idempotentReplay: false };
+  return { hold, idempotentReplay: false, assignedUnitIds };
 }
 
 export async function commitAvailabilityHold(
@@ -960,15 +1255,25 @@ export async function commitAvailabilityHold(
   }
   const ctx = await propertyTimingContext(db, propertyId, nowUtc);
   const nights = enumerateStayDates(hold.check_in_date, hold.check_out_date);
-  const calRows = await ensureAndLockCalendarRows(
+  const graph = await resolveCategoryExclusivityGraph(
     db,
     propertyId,
     hold.room_type_id,
+  );
+  const coupledCalendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    graph.coupledRoomTypeIds,
     nights,
   );
+  const calRows = coupledCalendars.get(hold.room_type_id) ?? [];
   await db.query(
     "UPDATE inventory_holds SET status='committed',resolved_at=$2,resolution_reason='committed' WHERE id=$1",
     [hold.id, nowUtc],
+  );
+  await db.query(
+    "UPDATE inventory_unit_nights SET state='committed',version=version+1 WHERE property_id=$1 AND hold_id=$2",
+    [propertyId, hold.id],
   );
   for (const row of calRows) {
     const updated = (
@@ -977,12 +1282,6 @@ export async function commitAvailabilityHold(
         [hold.quantity, row.id],
       )
     ).rows[0];
-    if (hold.unit_id) {
-      await db.query(
-        "UPDATE inventory_unit_nights SET state='committed',version=version+1 WHERE property_id=$1 AND unit_id=$2 AND stay_date=$3 AND hold_id=$4",
-        [propertyId, hold.unit_id, row.stay_date, hold.id],
-      );
-    }
     await appendMovement(db, {
       propertyId,
       roomTypeId: hold.room_type_id,
@@ -1018,11 +1317,22 @@ async function transitionHeldToReleased(
 ) {
   const ctx = await propertyTimingContext(db, propertyId, nowUtc);
   const nights = enumerateStayDates(hold.check_in_date, hold.check_out_date);
-  const calRows = await ensureAndLockCalendarRows(
+  const graph = await resolveCategoryExclusivityGraph(
     db,
     propertyId,
     hold.room_type_id,
+  );
+  const coupledCalendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    graph.coupledRoomTypeIds,
     nights,
+  );
+  const calRows = coupledCalendars.get(hold.room_type_id) ?? [];
+  // Release ALL unit-night locks held by this hold (supports both single-unit and multi-unit auto-assigned holds).
+  await db.query(
+    "UPDATE inventory_unit_nights SET state='available',hold_id=NULL,version=version+1 WHERE property_id=$1 AND hold_id=$2",
+    [propertyId, hold.id],
   );
   for (const row of calRows) {
     const updated = (
@@ -1031,12 +1341,6 @@ async function transitionHeldToReleased(
         [hold.quantity, row.id],
       )
     ).rows[0];
-    if (hold.unit_id) {
-      await db.query(
-        "UPDATE inventory_unit_nights SET state='available',hold_id=NULL,version=version+1 WHERE property_id=$1 AND unit_id=$2 AND stay_date=$3 AND hold_id=$4",
-        [propertyId, hold.unit_id, row.stay_date, hold.id],
-      );
-    }
     await appendMovement(db, {
       propertyId,
       roomTypeId: hold.room_type_id,
@@ -1050,6 +1354,13 @@ async function transitionHeldToReleased(
       calendarVersion: updated.version,
       actorId,
     });
+  }
+  for (const coupledRtId of graph.coupledRoomTypeIds) {
+    if (coupledRtId === hold.room_type_id) continue;
+    await db.query(
+      "UPDATE inventory_calendar SET version=version+1 WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])",
+      [propertyId, coupledRtId, nights],
+    );
   }
 }
 
@@ -1159,6 +1470,30 @@ export async function queryAvailabilitySnapshot(
   ).rows as CalendarRow[];
   const byDate = new Map(existing.map((r) => [r.stay_date, r]));
 
+  // Account for cross-category shared-inventory exclusivity obstructions so centralized OTA sync
+  // immediately reflects 0 availability on linked whole-property or child categories.
+  const graph = await resolveCategoryExclusivityGraph(
+    db,
+    propertyId,
+    roomTypeId,
+  );
+  const busyUnitNights = new Set<string>();
+  if (graph.hasSharedLinks && graph.componentUnitIds.length > 0) {
+    const occupied = (
+      await db.query(
+        `SELECT unit_id,to_char(stay_date,'YYYY-MM-DD') AS stay_date
+         FROM inventory_unit_nights
+         WHERE property_id=$1 AND unit_id = ANY($2::uuid[])
+           AND stay_date BETWEEN $3::date AND $4::date
+           AND state <> 'available'`,
+        [propertyId, graph.componentUnitIds, startDate, endDate],
+      )
+    ).rows;
+    for (const row of occupied) {
+      busyUnitNights.add(`${row.unit_id}:${row.stay_date}`);
+    }
+  }
+
   const days = dates.map((stayDate) => {
     const r = byDate.get(stayDate);
     const totalCapacity = r ? r.total_capacity : Number(rt.units);
@@ -1167,7 +1502,7 @@ export async function queryAvailabilitySnapshot(
     const heldCount = r ? r.held_count : 0;
     const committedCount = r ? r.committed_count : 0;
     const authorizedOverbooking = r ? r.authorized_overbooking : 0;
-    const sellableAvailable = Math.max(
+    let sellableAvailable = Math.max(
       0,
       totalCapacity +
         authorizedOverbooking -
@@ -1176,6 +1511,20 @@ export async function queryAvailabilitySnapshot(
         heldCount -
         committedCount,
     );
+    if (graph.hasSharedLinks) {
+      let unobstructed = 0;
+      for (const uid of graph.ownSellableUnitIds) {
+        const cluster = graph.clusterByUnit.get(uid) ?? [uid];
+        const blocked = cluster.some((c) =>
+          busyUnitNights.has(`${c}:${stayDate}`),
+        );
+        if (!blocked) unobstructed++;
+      }
+      sellableAvailable = Math.min(
+        sellableAvailable,
+        unobstructed + authorizedOverbooking,
+      );
+    }
     return {
       stayDate,
       totalCapacity,

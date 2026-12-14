@@ -515,3 +515,180 @@ test("blocks, allotments, overbooking authorization, append-only ledger immutabi
     }
   });
 });
+
+test("simultaneous multi-OTA category-level holds (unitId=null) across coupled Entire Villa vs Individual Suites prevent cross-category double booking and synchronize availability snapshots", async () => {
+  const { ownerId, propId, actor } = await seedTenant("Europe/London", "GBP");
+  const { catVilla, catSuite } = await withActorTx(ownerId, async (db) => {
+    const catVilla = await createRoomCategory(db, actor, "owner", propId, {
+      name: "Entire Coastal Villa",
+      capacity: 6,
+      units: 1,
+      categoryKind: "entire_property",
+      inventoryMode: "entire_property",
+    });
+    const catSuite = await createRoomCategory(db, actor, "owner", propId, {
+      name: "Villa Suite",
+      capacity: 2,
+      units: 2,
+      categoryKind: "villa",
+      inventoryMode: "physical",
+    });
+    const villaUnit = await createInventoryUnit(db, actor, propId, {
+      roomTypeId: catVilla.id,
+      unitCode: "COAST-VILLA",
+      name: "Entire Coastal Villa",
+      unitKind: "entire_property",
+    });
+    const suite1 = await createInventoryUnit(db, actor, propId, {
+      roomTypeId: catSuite.id,
+      unitCode: "COAST-S1",
+      name: "Coastal Suite 1",
+      unitKind: "villa",
+    });
+    const suite2 = await createInventoryUnit(db, actor, propId, {
+      roomTypeId: catSuite.id,
+      unitCode: "COAST-S2",
+      name: "Coastal Suite 2",
+      unitKind: "villa",
+    });
+    await linkInventoryUnits(db, actor, propId, {
+      parentUnitId: villaUnit.id,
+      childUnitId: suite1.id,
+      linkType: "exclusive_parent",
+    });
+    await linkInventoryUnits(db, actor, propId, {
+      parentUnitId: villaUnit.id,
+      childUnitId: suite2.id,
+      linkType: "exclusive_parent",
+    });
+    return { catVilla, catSuite };
+  });
+
+  // Fire 12 simultaneous category-level OTA holds (unitId omitted, matching real Booking.com/Airbnb/Expedia/Agoda requests):
+  // 6 for Entire Villa + 6 for Villa Suite on overlapping stay dates.
+  const channels = [
+    "airbnb",
+    "booking-com",
+    "expedia",
+    "agoda",
+    "direct",
+    "airbnb",
+  ];
+  const attempts = [
+    ...channels.map((ch, idx) => ({
+      kind: "villa" as const,
+      promise: withActorTx(ownerId, (db) =>
+        createAvailabilityHold(db, actor, propId, {
+          roomTypeId: catVilla.id,
+          idempotencyKey: `ota-villa-${idx}-${randomUUID()}`,
+          checkInDate: "2026-10-10",
+          checkOutDate: "2026-10-12",
+          quantity: 1,
+          sourceChannel: ch,
+        }),
+      ),
+    })),
+    ...channels.map((ch, idx) => ({
+      kind: "suite" as const,
+      promise: withActorTx(ownerId, (db) =>
+        createAvailabilityHold(db, actor, propId, {
+          roomTypeId: catSuite.id,
+          idempotencyKey: `ota-suite-${idx}-${randomUUID()}`,
+          checkInDate: "2026-10-10",
+          checkOutDate: "2026-10-12",
+          quantity: 1,
+          sourceChannel: ch,
+        }),
+      ),
+    })),
+  ];
+
+  const settled = await Promise.allSettled(attempts.map((a) => a.promise));
+  const villaWins = settled.filter(
+    (r, i) => attempts[i].kind === "villa" && r.status === "fulfilled",
+  );
+  const suiteWins = settled.filter(
+    (r, i) => attempts[i].kind === "suite" && r.status === "fulfilled",
+  );
+
+  // Strict exclusivity invariant: EITHER 1 Entire Villa wins and 0 Suites win, OR 0 Entire Villas win and 2 Suites win!
+  const validOutcome =
+    (villaWins.length === 1 && suiteWins.length === 0) ||
+    (villaWins.length === 0 && suiteWins.length === 2);
+  assert.ok(
+    validOutcome,
+    `Cross-category exclusivity violated: villaWins=${villaWins.length}, suiteWins=${suiteWins.length}`,
+  );
+
+  // Centralized availability snapshots MUST report 0 sellableAvailable for BOTH categories (full capacity consumed/blocked)!
+  const [villaSnap, suiteSnap] = await withActorTx(ownerId, async (db) => [
+    await queryAvailabilitySnapshot(
+      db,
+      propId,
+      catVilla.id,
+      "2026-10-10",
+      "2026-10-11",
+    ),
+    await queryAvailabilitySnapshot(
+      db,
+      propId,
+      catSuite.id,
+      "2026-10-10",
+      "2026-10-11",
+    ),
+  ]);
+  for (const day of villaSnap.days) {
+    assert.equal(
+      day.sellableAvailable,
+      0,
+      "Entire Villa must report 0 availability",
+    );
+    assert.ok(
+      day.calendarVersion > 1,
+      "Coupled calendar version must increment for OTA sync & stale-quote invalidation",
+    );
+  }
+  for (const day of suiteSnap.days) {
+    assert.equal(
+      day.sellableAvailable,
+      0,
+      "Villa Suites must report 0 availability",
+    );
+    assert.ok(
+      day.calendarVersion > 1,
+      "Coupled calendar version must increment",
+    );
+  }
+
+  // Cancel all winning holds and verify BOTH Entire Villa (1) AND Villa Suites (2) immediately restore to full availability!
+  const winningHoldIds: string[] = [];
+  for (const r of settled) {
+    if (r.status === "fulfilled") winningHoldIds.push(String(r.value.hold.id));
+  }
+  for (const hid of winningHoldIds) {
+    await withActorTx(ownerId, (db) =>
+      releaseAvailabilityHold(db, actor, propId, hid, "cancel"),
+    );
+  }
+  const [villaRestored, suiteRestored] = await withActorTx(
+    ownerId,
+    async (db) => [
+      await queryAvailabilitySnapshot(
+        db,
+        propId,
+        catVilla.id,
+        "2026-10-10",
+        "2026-10-11",
+      ),
+      await queryAvailabilitySnapshot(
+        db,
+        propId,
+        catSuite.id,
+        "2026-10-10",
+        "2026-10-11",
+      ),
+    ],
+  );
+  assert.equal(villaRestored.days[0].sellableAvailable, 1);
+  assert.equal(suiteRestored.days[0].sellableAvailable, 2);
+});

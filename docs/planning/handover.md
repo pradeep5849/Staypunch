@@ -10,7 +10,36 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-13 (Antigravity reconciliation)
+## Latest checkpoint — 2026-12-14 (SMTP Steps 1–4 verified; unified derived mailer config PR)
+
+- Date/time UTC: 2026-12-14T06:40:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Execute Hostinger SMTP Steps 1–4 in production and unify Step 5/6 mailer DB connection on `STAYPUNCH_MAILER_DATABASE_PASSWORD` + `vars.SUPABASE_POOLER_HOST`, removing production dependency on `STAYPUNCH_EMAIL_DATABASE_URL` (`J-02`, `M-03`, `M-07`, `M-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/email-delivery-derived-config`
+- Pushed commit SHA (preceding `main` commit): `2946d2f` (use GitHub PR head for exact branch commit)
+- PR URL: Pending PR creation on `feat/email-delivery-derived-config` (superseding prior completed PRs #19, #20, #21)
+- Completed work:
+  - Merged PR #19 (`1163142`), closed Issue #11 with verified evidence, merged PR #20 (`efc55d0`) and PR #21 (`2946d2f`).
+  - Verified Hostinger SMTP Step 2 TLS + auth (`manual-smtp-check.yml`, `mode=verify`, run `49120579027`, passed).
+  - Verified Hostinger SMTP Step 3 controlled single test email (`manual-smtp-check.yml`, `mode=send-test`, run `49121573263`, passed; owner confirmed Gmail inbox receipt in 10s with SPF PASS, DKIM PASS, DMARC PASS).
+  - Verified Hostinger SMTP Step 4 additive migration (`manual-database-migrate.yml`, run `49132577577`, passed after Supabase restore; applied `20261115232412_smtp_delivery_safety.sql`).
+  - Diagnosed Step 5 `STAYPUNCH_EMAIL_DATABASE_URL` mismatch (`49144068633`, `49147582235`, `49152005035`): `derivedFromPassword` passed all 3 runs (`role: stay_mailer`, all column grants + RLS + non-outbox denials, empty outbox `{}`).
+  - Added shared `resolveMailerDatabaseConfig` in `lib/email/mailer-readiness.ts`, updated `scripts/deliver-email.ts`, `scripts/check-mailer-database.ts`, `manual-mailer-check.yml`, and `manual-email-delivery.yml` to use `STAYPUNCH_MAILER_DATABASE_PASSWORD` + `vars.SUPABASE_POOLER_HOST` with zero production dependency on `STAYPUNCH_EMAIL_DATABASE_URL`.
+- Changed files: `lib/email/mailer-readiness.ts`, `scripts/check-mailer-database.ts`, `scripts/deliver-email.ts`, `.github/workflows/manual-mailer-check.yml`, `.github/workflows/manual-email-delivery.yml`, `tests/smtp.test.ts`, `docs/hostinger-smtp.md`, `docs/planning/requirements-register.json`, `docs/planning/current-task.md`, `docs/planning/handover.md`.
+- Tests/results/evidence: Local validation (`npm run format:check`, `npm run typecheck`, `npm run lint`, `npm test`) passed before push; authoritative full validation + GitGuardian run on GitHub PR CI. `EMAIL_SENDING_ENABLED` remains `false`; zero passwords reset, zero roles recreated, zero production rows modified.
+- Remaining work:
+  - Configure non-secret GitHub Environment variable `SUPABASE_POOLER_HOST` in `staypunch360-production`.
+  - Merge `feat/email-delivery-derived-config` PR after mandatory `Validate` and `GitGuardian Security Checks` pass and explicit owner approval.
+  - Run `manual-mailer-check.yml` (`VERIFY-STAYPUNCH-MAILER-DB`) on `main` to formally mark Step 5 complete.
+  - Obtain separate explicit approval for Step 6 (set `EMAIL_SENDING_ENABLED=true`, enqueue one controlled auth email since `email_outbox` is empty, run `manual-email-delivery.yml` with `DELIVER-STAYPUNCH-AUTH-EMAILS`, and confirm inbox receipt).
+  - Prepare Stage S1B implementation plan once SMTP readiness completes.
+- Blockers: Owner configuration of non-secret `vars.SUPABASE_POOLER_HOST`, PR merge approval, Step 5 verification run on `main`, and separate Step 6 approval.
+- Exact next command/action: Set `vars.SUPABASE_POOLER_HOST` in `staypunch360-production`, approve merge of the `feat/email-delivery-derived-config` PR once CI + GitGuardian are green, then run `gh workflow run manual-mailer-check.yml --ref main -f confirmation=VERIFY-STAYPUNCH-MAILER-DB`.
+- Approvals required: PR merge approval; Step 5 `manual-mailer-check.yml` verification run; separate Step 6 approval before setting `EMAIL_SENDING_ENABLED=true` or dispatching `manual-email-delivery.yml`.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-13 (Antigravity reconciliation)
 
 - Date/time UTC: 2026-12-13T12:50:00Z
 - Outgoing agent: Antigravity

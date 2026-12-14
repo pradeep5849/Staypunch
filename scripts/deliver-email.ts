@@ -1,10 +1,10 @@
 import { Pool } from "pg";
-import { databaseConfig } from "../lib/database-config";
 import {
   sendingEnabled,
   configuredProvider,
   emailLimits,
 } from "../lib/email/config";
+import { resolveMailerDatabaseConfig } from "../lib/email/mailer-readiness";
 import { deliverOne } from "../lib/email/worker";
 if (!sendingEnabled()) {
   console.log("Email sending disabled. No database or SMTP connection opened.");
@@ -16,7 +16,7 @@ if (!sendingEnabled()) {
     const limits = emailLimits();
     // Authenticate before touching queued rows; bad credentials must not exhaust the queue.
     await provider.verify?.();
-    pool = new Pool(databaseConfig("email"));
+    pool = new Pool(resolveMailerDatabaseConfig());
     let processed = 0;
     for (; processed < limits.batchSize; processed++)
       if (!(await deliverOne(pool, provider, limits.maxPerMinute))) break;

@@ -19,7 +19,6 @@ jobs:
     timeout-minutes: 5
     env:
       EMAIL_SENDING_ENABLED: "false"
-      EMAIL_DATABASE_URL: ${{ secrets.STAYPUNCH_EMAIL_DATABASE_URL }}
       STAYPUNCH_MAILER_DATABASE_PASSWORD: ${{ secrets.STAYPUNCH_MAILER_DATABASE_PASSWORD }}
       SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy
       SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
@@ -31,6 +30,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+      - name: Validate required mailer database inputs
+        run: |
+          if [ -z "$STAYPUNCH_MAILER_DATABASE_PASSWORD" ]; then
+            echo "::error::Configure STAYPUNCH_MAILER_DATABASE_PASSWORD in staypunch360-production."
+            exit 1
+          fi
+          if [ -z "$SUPABASE_POOLER_HOST" ]; then
+            echo "::error::Configure non-secret Environment variable SUPABASE_POOLER_HOST (Supabase Session pooler hostname) in staypunch360-production."
+            exit 1
+          fi
       - name: Install trusted database CA
         env:
           DATABASE_CA_PEM: ${{ secrets.STAYPUNCH_DATABASE_CA_CERT }}

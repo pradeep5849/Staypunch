@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-2 complete)
+## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-3 complete)
+
+- Date/time UTC: 2026-12-14T10:38:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of `S1B-1`–`S1B-4`)
+- Task and requirement IDs: Implement Stage S1B Slice `S1B-3` — Rate Plans, Derived Rates, Seasonal/Weekend/Event Pricing, Restrictions, Packages, Worldwide Configurable Tax Rules, Role-Based Override Approvals, OTA Rate Mappings, and Stale-Quote Revalidation (`B-05`–`B-09`, `B-11`–`B-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s1b-rates-restrictions-taxes` (from `main` `a2befdb`)
+- Pushed commit SHA (preceding `main` commit): `a2befdb` (PR #26 merge commit)
+- PR URL: Pending PR creation on `feat/s1b-rates-restrictions-taxes`
+- Completed work:
+  - Merged PR #26 (`S1B-2`, `a2befdb`) after green `Validate / foundation` (`49265269080`) + `GitGuardian Security Checks`.
+  - Added forward-only migration `db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql` (`rate_plans`, `rate_rules`, `rate_restrictions`, `tax_rules`, `packages`, `package_components`, `rate_override_requests`, `ota_rate_mappings`) with tenant RLS and least-privilege grants.
+  - Added pure BigInt deterministic pricing/tax/precedence/fingerprint engine (`lib/s1b/pricing-engine.ts`) and rate service (`lib/s1b/rate-service.ts`), wired into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s1b-pricing-engine.test.ts`) and PostgreSQL integration tests (`tests/integration/s1b-rates-taxes.test.ts`) covering 0/2/3-decimal currencies, worldwide tax regimes, derived plans, bulk copy, packages, role-based override approvals, stop-sell safety, stale-quote invalidation, and tenant RLS.
+- Tests/results/evidence: Full local validation verified before push; authoritative GitHub Actions `Validate` + `GitGuardian Security Checks` run on PR CI.
+- Remaining work: Merge `S1B-3` PR on green CI + GitGuardian, then execute final Slice `S1B-4` (`feat/s1b-workspace-onboarding-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S1B-3` PR checks, merge on green, then branch `feat/s1b-workspace-onboarding-ui` for Slice `S1B-4`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for `S1B-1`–`S1B-4` with merge after mandatory green checks.
+- Writer released: no (continuing autonomously to `S1B-4` after `S1B-3` merge)
+
+## Previous checkpoint — 2026-12-14 (Stage S1B Slice S1B-2 complete)
 
 - Date/time UTC: 2026-12-14T10:28:00Z
 - Outgoing agent: Antigravity

@@ -10,7 +10,31 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-3 complete)
+## Latest checkpoint — 2026-12-14 (Stage S1B COMPLETE — Slices S1B-1 through S1B-4)
+
+- Date/time UTC: 2026-12-14T10:48:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete Stage S1B Slice `S1B-4` — Global Property Onboarding Wizard, CSV Dry-Run Import, Multi-Property Owner Dashboard, Inventory/Rate/Tax/Quote Workspace UI, Responsive & WCAG 2.1 AA E2E Verification, and Stage S1B Exit Gate (`A-01`–`A-09`, `B-01`–`B-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s1b-workspace-onboarding-ui` (from `main` `47ec373`)
+- Pushed commit SHA (preceding `main` commit): `47ec373` (PR #27 merge commit)
+- PR URL: Pending PR creation on `feat/s1b-workspace-onboarding-ui`
+- Completed work:
+  - Merged PR #25 (`S1B-1`, `f46fd06`), PR #26 (`S1B-2`, `a2befdb`), and PR #27 (`S1B-3`, `47ec373`), each after green `Validate / foundation` + `GitGuardian Security Checks`.
+  - Added CSV dry-run validation/import & country-agnostic template application (`lib/s1b/onboarding-import.ts`, `/api/workspace/import-csv`, `/api/workspace/apply-template`, `tests/s1b-onboarding-import.test.ts`).
+  - Added interactive `GlobalOnboardingSetup` (advisory location suggestions + mandatory confirmation + full IANA timezone & ISO 4217 currency override + localization & business-date controls + templates + CSV preview) and `QuotePreviewSimulator` (`components/s1b-workspace-tools.tsx`).
+  - Enhanced `/app` workspace (`app/app/[[...section]]/page.tsx`, `components/workspace.tsx`) with multi-property portfolio overview, hierarchy, all accommodation & unit kinds, inventory blocks/allotments, rate plans/worldwide tax rules/quote simulator, and replaced legacy `"en-IN"` / `/ 100` formatting with `formatMinorCurrency`.
+  - Added Playwright E2E + responsive (1440px, 768px, 390px) + axe WCAG 2.1 AA accessibility test suite (`tests/e2e/s1b-workspace.spec.ts`).
+- Tests/results/evidence: Full local validation + GitHub Actions `Validate` (including Playwright E2E across all specs, PostgreSQL integration + concurrency tests, 54-table restore drill, and build) + `GitGuardian Security Checks`.
+- Remaining work:
+  - Separate explicit owner approval required before applying the 3 additive Stage S1B SQL migrations (`20261214101500`, `20261214102500`, `20261214103500`) and updated `db/runtime-grants.sql` to production Supabase via protected manual workflows (`manual-database-migrate.yml` + grants). Note: do NOT run production migrations without separate explicit approval!
+  - Pilot review & sign-off before opening Stage S2 (Direct Booking Engine & PMS Core). All 39 modules remain `coming_soon` (`approvedReleases` empty).
+- Blockers: Explicit owner approval required for production DB migration of the 3 new S1B migrations and for starting Stage S2.
+- Exact next command/action: Review Stage S1B completion report; authorize production S1B migration if ready for live Hostinger `/app` workspace usage, and confirm Stage S2 planning.
+- Approvals required: Separate approval for production migration (`manual-database-migrate.yml` + runtime grants); separate approval for any module release or Stage S2 kickoff.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-14 (Stage S1B Slice S1B-3 complete)
 
 - Date/time UTC: 2026-12-14T10:38:00Z
 - Outgoing agent: Antigravity

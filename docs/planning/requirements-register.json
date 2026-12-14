@@ -130,7 +130,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Registration/profile setup works; wizard/import/sample-data tooling absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-07: property onboarding wizard, sample data, guided setup and import from CSV/legacy PMS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-07: property onboarding wizard, sample data, guided setup and import from CSV/legacy PMS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-4",
+      "implemented": "Added GlobalOnboardingSetup workspace UI with advisory location->(IANA timezone, ISO 4217 currency, BCP 47 locale, tax jurisdiction) suggestions requiring confirmation & manual override, country-agnostic property template applier, and CSV dry-run preview/import.",
+      "evidence": "lib/s1b/onboarding-import.ts; components/s1b-workspace-tools.tsx; app/app/[[...section]]/page.tsx; tests/s1b-onboarding-import.test.ts; tests/e2e/s1b-workspace.spec.ts",
+      "remaining": "Legacy PMS file-format adapters (future stage) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-08",
@@ -145,10 +152,10 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate A-08: central owner dashboard and per-property operational access; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1B": {
-      "slice": "S1B-1",
-      "implemented": "Added multi-country organization/brand hierarchy and per-property independent timezone/currency/business-date APIs with strict owner/manager/staff role enforcement and RLS.",
-      "evidence": "lib/s1b/property-model.ts; app/api/workspace/[resource]/route.ts; tests/integration/s1b-property-model.test.ts",
-      "remaining": "Multi-property owner overview dashboard UI (S1B-4) and pilot sign-off.",
+      "slice": "S1B-1..S1B-4",
+      "implemented": "Added multi-country organization/brand hierarchy, per-property independent timezone/currency/business-date APIs, and multi-property portfolio overview table displaying each property's native country, IANA timezone, currency precision, and local business date without currency mixing.",
+      "evidence": "lib/s1b/property-model.ts; app/app/[[...section]]/page.tsx; tests/integration/s1b-property-model.test.ts; tests/e2e/s1b-workspace.spec.ts",
+      "remaining": "Cross-currency consolidated FX reporting (Stage S3+) and pilot sign-off.",
       "moduleReleased": false
     }
   },

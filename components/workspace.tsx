@@ -34,6 +34,8 @@ export function Workspace({
         "Dashboard",
         "Property",
         "Rooms",
+        "Inventory",
+        "Rates",
         "Staff",
         "Subscription",
         "Modules",

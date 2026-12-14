@@ -1709,9 +1709,9 @@
     "externalDependency": "Production email/SMS/WhatsApp configuration and consent rules remain outstanding.",
     "acceptance": "Demonstrate J-02: email/SMS/WhatsApp booking, pre-arrival, during-stay, post-stay journeys; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "Templates/provider architecture and Hostinger SMTP adapter verified in production for TLS/auth (Step 2), controlled single test inbox receipt with SPF/DKIM/DMARC PASS (Step 3), and additive safety migration (Step 4), with production sending disabled by default and no operational producers.",
-      "evidence": "lib/email/messages.ts; docs/email-readiness.md; docs/hostinger-smtp.md; tests/smtp.test.ts (PR #18); manual-smtp-check.yml runs 49120579027 (verify) & 49121573263 (send-test, owner-confirmed Gmail receipt SPF/DKIM/DMARC PASS); manual-database-migrate.yml run 49132577577",
-      "remaining": "Final Step 5 read-only stay_mailer production verification via unified password-derived config, owner-approved Step 6 bounded live auth-email batch, real SMS/WhatsApp providers, consent and operational journey implementation.",
+      "implemented": "Templates/provider architecture and Hostinger SMTP adapter verified in production for TLS/auth (Step 2), controlled single test inbox receipt with SPF/DKIM/DMARC PASS (Step 3), additive safety migration (Step 4), and unified password-derived restricted stay_mailer DB verification (Step 5), with production sending disabled by default and no operational producers.",
+      "evidence": "lib/email/messages.ts; docs/email-readiness.md; docs/hostinger-smtp.md; tests/smtp.test.ts (PRs #18, #20-#22); manual-smtp-check.yml runs 49120579027 (verify) & 49121573263 (send-test, owner-confirmed Gmail receipt SPF/DKIM/DMARC PASS); manual-database-migrate.yml run 49132577577; manual-mailer-check.yml run 49231490869",
+      "remaining": "Owner-approved Step 6 bounded live auth-email batch, real SMS/WhatsApp providers, consent and operational journey implementation.",
       "moduleReleased": false
     }
   },
@@ -2326,9 +2326,9 @@
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate M-07: transactional outbox, event processing, retries, DLQ and observability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
-      "implemented": "Email provider boundary, Hostinger SMTP adapter (disabled by default via EMAIL_SENDING_ENABLED), durable attempts/backoff, supersession/expiry/legacy suppression, shared per-minute attempt cap, terminal failed state, idempotency contract, loopback TLS SMTP tests, production TLS/auth verification (Step 2), controlled single test inbox receipt with SPF/DKIM/DMARC PASS (Step 3), and additive 20261115232412_smtp_delivery_safety.sql applied in production (Step 4).",
-      "evidence": "tests/email.test.ts; tests/smtp.test.ts; tests/e2e/email-auth.spec.ts; tests/integration/readiness.test.ts; db/migrations/20261115232412_smtp_delivery_safety.sql; manual-smtp-check.yml runs 49120579027 & 49121573263 (Gmail receipt SPF/DKIM/DMARC PASS); manual-database-migrate.yml run 49132577577; manual-mailer-check.yml runs 49144068633/49147582235/49152005035 (PRs #18, #20, #21)",
-      "remaining": "Final Step 5 read-only stay_mailer production check via unified password-derived config (without STAYPUNCH_EMAIL_DATABASE_URL), owner-approved Step 6 bounded live auth-email batch (0 runs), general operational event outbox, queue observability, bounce handling, and audited replay controls.",
+      "implemented": "Email provider boundary, Hostinger SMTP adapter (disabled by default via EMAIL_SENDING_ENABLED), durable attempts/backoff, supersession/expiry/legacy suppression, shared per-minute attempt cap, terminal failed state, idempotency contract, loopback TLS SMTP tests, production TLS/auth verification (Step 2), controlled single test inbox receipt with SPF/DKIM/DMARC PASS (Step 3), additive 20261115232412_smtp_delivery_safety.sql applied in production (Step 4), and unified password-derived restricted stay_mailer read-only verification passed in production (Step 5).",
+      "evidence": "tests/email.test.ts; tests/smtp.test.ts; tests/e2e/email-auth.spec.ts; tests/integration/readiness.test.ts; db/migrations/20261115232412_smtp_delivery_safety.sql; manual-smtp-check.yml runs 49120579027 & 49121573263 (Gmail receipt SPF/DKIM/DMARC PASS); manual-database-migrate.yml run 49132577577; manual-mailer-check.yml run 49231490869 (PRs #18, #20-#22)",
+      "remaining": "Owner-approved Step 6 bounded live auth-email batch (0 runs), general operational event outbox, queue observability, bounce handling, and audited replay controls.",
       "moduleReleased": false
     }
   },
@@ -2446,8 +2446,8 @@
     "acceptance": "Demonstrate M-12: automated tests, CI/CD, feature flags, staging, canary/rollback and audit evidence; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {
       "implemented": "CI includes hosted-role simulations, populated-baseline upgrade, recovery, verification/session, role-provisioning, app-password-rotation, read-only mailer-check and loopback SMTP tests, plus protected manual workflows for migrations, bootstrap, role provisioning, password rotation, read-only deployed admin Chromium checks, read-only stay_mailer checks, and SMTP verification/delivery.",
-      "evidence": "tests/integration/upgrade.test.ts; .github/workflows/validate.yml (PRs #3-#21); manual-admin-readiness.yml run 43762057398 (Issue #11 closed); manual-smtp-check.yml runs 49120579027 & 49121573263; manual-database-migrate.yml run 49132577577; .github/workflows/manual-*.yml",
-      "remaining": "Staging/canary/rollback operations, final Step 5 unified mailer verification + Step 6 live email delivery verification, and full pilot sign-off.",
+      "evidence": "tests/integration/upgrade.test.ts; .github/workflows/validate.yml (PRs #3-#22); manual-admin-readiness.yml run 43762057398 (Issue #11 closed); manual-smtp-check.yml runs 49120579027 & 49121573263; manual-database-migrate.yml run 49132577577; manual-mailer-check.yml run 49231490869; .github/workflows/manual-*.yml",
+      "remaining": "Staging/canary/rollback operations, owner-approved Step 6 live email delivery verification, and full pilot sign-off.",
       "moduleReleased": false
     }
   },

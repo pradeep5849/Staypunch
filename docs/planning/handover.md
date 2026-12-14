@@ -10,7 +10,32 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (SMTP Steps 1–4 verified; unified derived mailer config PR)
+## Latest checkpoint — 2026-12-14 (Hostinger SMTP Step 5 complete; Step 6 prepared)
+
+- Date/time UTC: 2026-12-14T07:02:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete Hostinger SMTP Step 5 production verification (`manual-mailer-check.yml` run `49231490869`), update handover/register docs, and prepare Step 6 for separate approval (`J-02`, `M-03`, `M-07`, `M-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/smtp-step5-complete` (docs-only checkpoint PR from `main` `174a86a`)
+- Pushed commit SHA (preceding `main` commit): `174a86a` (PR #22 merge commit; use GitHub PR head for exact branch commit)
+- PR URL: Pending docs-only PR creation on `docs/smtp-step5-complete`
+- Completed work:
+  - Merged PR #22 (`174a86a`) after confirming both `GitGuardian Security Checks` and `Validate / foundation` (`49229245439`) green.
+  - Confirmed zero production references to obsolete `STAYPUNCH_EMAIL_DATABASE_URL` (safe to delete from `staypunch360-production`).
+  - Verified Hostinger SMTP Step 5 on `main` (`174a86a`) via `manual-mailer-check.yml` (`VERIFY-STAYPUNCH-MAILER-DB`, run `49231490869`, `EMAIL_SENDING_ENABLED=false`): PASSED with `{"mode":"password_derived","role":"stay_mailer","outboxByStatus":{},"readyQueued":0,"attemptedCount":0}`.
+  - Updated `docs/planning/requirements-register.json`, `docs/planning/current-task.md`, and `docs/planning/handover.md` with Step 5 completion evidence (zero code changes).
+- Changed files: `docs/planning/requirements-register.json`, `docs/planning/current-task.md`, `docs/planning/handover.md`.
+- Tests/results/evidence: Production read-only check run `49231490869` passed; local `npm run format:check` and `npm test` (37/37 unit tests including scope test) passed before push; GitHub Actions `Validate` and `GitGuardian Security Checks` run on the docs PR. `EMAIL_SENDING_ENABLED` remains `false`; zero emails sent, zero passwords reset, zero DB rows modified.
+- Remaining work:
+  - Merge docs checkpoint PR after green CI and owner approval (or combine after Step 6 if preferred).
+  - Execute Step 6 only after separate explicit owner approval: confirm Hostinger mailbox sending limits, set `EMAIL_SENDING_ENABLED=true` in `staypunch360-production`, enqueue one controlled auth email (since `email_outbox` is empty), dispatch `manual-email-delivery.yml` (`DELIVER-STAYPUNCH-AUTH-EMAILS`), and confirm real inbox receipt.
+  - Prepare Stage S1B canonical inventory/rates implementation plan once SMTP readiness is complete.
+- Blockers: Explicit owner approval for Step 6 (enabling `EMAIL_SENDING_ENABLED=true` and dispatching `manual-email-delivery.yml`) and PR merge approval.
+- Exact next command/action: Review Step 5 completion report and confirm separate approval for Step 6 (and whether to merge this docs checkpoint PR now or after Step 6).
+- Approvals required: Separate explicit approval for Step 6 (`EMAIL_SENDING_ENABLED=true` + `manual-email-delivery.yml` dispatch); PR merge approval.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-14 (SMTP Steps 1–4 verified; unified derived mailer config PR)
 
 - Date/time UTC: 2026-12-14T06:40:00Z
 - Outgoing agent: Antigravity

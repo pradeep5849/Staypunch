@@ -47,6 +47,14 @@ try {
       "inventory_unit_nights",
       "overbooking_authorizations",
       "inventory_movements",
+      "rate_plans",
+      "rate_rules",
+      "rate_restrictions",
+      "tax_rules",
+      "packages",
+      "package_components",
+      "rate_override_requests",
+      "ota_rate_mappings",
     ];
     const tables = (
       await db.query(

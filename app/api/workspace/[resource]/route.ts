@@ -28,6 +28,19 @@ import {
   setCalendarCapacity,
 } from "../../../../lib/s1b/inventory-ledger";
 import {
+  calculateLiveQuote,
+  copyRatePlanRules,
+  createPackage,
+  createRatePlan,
+  createRateRestriction,
+  createRateRule,
+  createTaxRule,
+  requestRateOverride,
+  revalidateQuote,
+  reviewRateOverride,
+  upsertOtaRateMapping,
+} from "../../../../lib/s1b/rate-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -151,6 +164,59 @@ export async function GET(
         ).rows;
         return { movements: rows };
       }
+      if (resource === "rates-overview") {
+        const ratePlans = (
+          await db.query(
+            "SELECT * FROM rate_plans WHERE property_id=$1 ORDER BY code",
+            [pid],
+          )
+        ).rows;
+        const rateRules = (
+          await db.query(
+            "SELECT * FROM rate_rules WHERE property_id=$1 ORDER BY start_date DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        const restrictions = (
+          await db.query(
+            "SELECT * FROM rate_restrictions WHERE property_id=$1 ORDER BY start_date DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        const taxRules = (
+          await db.query(
+            "SELECT * FROM tax_rules WHERE property_id=$1 ORDER BY calculation_order,code",
+            [pid],
+          )
+        ).rows;
+        const packages = (
+          await db.query(
+            "SELECT * FROM packages WHERE property_id=$1 ORDER BY code",
+            [pid],
+          )
+        ).rows;
+        const overrides = (
+          await db.query(
+            "SELECT * FROM rate_override_requests WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const otaRateMappings = (
+          await db.query(
+            "SELECT * FROM ota_rate_mappings WHERE property_id=$1 ORDER BY provider_id,external_rate_id",
+            [pid],
+          )
+        ).rows;
+        return {
+          ratePlans,
+          rateRules,
+          restrictions,
+          taxRules,
+          packages,
+          overrides,
+          otaRateMappings,
+        };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -184,7 +250,9 @@ export async function POST(
           ? "staff.write"
           : ["support", "reply"].includes(resource)
             ? "support.write"
-            : "property.write",
+            : ["quote-preview", "quote-revalidate"].includes(resource)
+              ? "property.read"
+              : "property.write",
       );
       let record: unknown;
       if (resource === "property") {
@@ -245,6 +313,34 @@ export async function POST(
         );
       } else if (resource === "inventory-holds-expire") {
         record = await expireStaleHolds(db, u, pid);
+      } else if (resource === "rate-plans") {
+        record = await createRatePlan(db, u, pid, body);
+      } else if (resource === "rate-rules") {
+        record = await createRateRule(db, u, pid, body);
+      } else if (resource === "rate-rules-copy") {
+        record = await copyRatePlanRules(db, u, pid, body);
+      } else if (resource === "rate-restrictions") {
+        record = await createRateRestriction(db, u, pid, body);
+      } else if (resource === "tax-rules") {
+        record = await createTaxRule(db, u, pid, body);
+      } else if (resource === "packages") {
+        record = await createPackage(db, u, pid, body);
+      } else if (resource === "rate-overrides") {
+        record = await requestRateOverride(db, u, pid, body);
+      } else if (resource === "rate-overrides-review") {
+        record = await reviewRateOverride(db, u, access.role, pid, body);
+      } else if (resource === "ota-rate-mappings") {
+        record = await upsertOtaRateMapping(db, u, pid, body);
+      } else if (resource === "quote-preview") {
+        record = await calculateLiveQuote(db, pid, body);
+      } else if (resource === "quote-revalidate") {
+        record = await revalidateQuote(
+          db,
+          pid,
+          body,
+          z.string().min(16).parse(body.priorFingerprint),
+          z.string().min(1).parse(String(body.priorGrandTotalMinor)),
+        );
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

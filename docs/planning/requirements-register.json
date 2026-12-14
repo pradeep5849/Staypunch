@@ -263,7 +263,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-05: rate plans, base rates, occupancy pricing, child/extra-person fees, meal plans; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-05: rate plans, base rates, occupancy pricing, child/extra-person fees, meal plans; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Added rate_plans (channel-scoped direct/ota/corporate/wholesaler, meal plans, integer minor-unit base/occupancy/extra-adult/child/infant/extra-bed/age-band fees, strict property-currency matching) and ota_rate_mappings foundation.",
+      "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Workspace rate-plan configuration UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-06",
@@ -276,7 +283,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-06: derived rates, linked plans, seasonal/weekend/holiday/event pricing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-06: derived rates, linked plans, seasonal/weekend/holiday/event pricing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Implemented parent-derived rate plans (fixed minor-unit or basis-point offsets) and date/day-of-week seasonal, weekend, holiday, event, and date_override rate rules.",
+      "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Workspace seasonal/derived rule UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-07",
@@ -289,7 +303,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-07: min/max stay, CTA/CTD, stop sell, advance booking windows, closed dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-07: min/max stay, CTA/CTD, stop sell, advance booking windows, closed dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Added rate_restrictions enforcing min/max stay, CTA/CTD, stop sell, closed dates, and DST-safe property-local advance booking windows across room categories and rate plans (never bypassed by overrides).",
+      "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/pricing-engine.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Workspace restriction UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-08",
@@ -302,7 +323,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-08: bulk calendar, copy rates, rule precedence, rate override approvals; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-08: bulk calendar, copy rates, rule precedence, rate override approvals; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Implemented copyRatePlanRules, deterministic rule precedence (approved override > date_override > event > holiday > weekend > seasonal > derived > base), and owner-only audited rate_override_requests approval workflow.",
+      "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Bulk calendar & override review UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-09",
@@ -315,7 +343,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-09: packages combining rooms, meals, experiences, transport and activities; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-09: packages combining rooms, meals, experiences, transport and activities; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Added packages and package_components (meal, experience, transport, activity, spa, addon) with per_stay/per_night/per_person pricing bases and taxable/non-taxable tax evaluation.",
+      "evidence": "db/migrations/20261214103500_s1b_rates_restrictions_taxes.sql; lib/s1b/rate-service.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Workspace package configuration UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-10",
@@ -348,7 +383,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-11: tax-inclusive/exclusive price breakdown, rounding and currency precision; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-11: tax-inclusive/exclusive price breakdown, rounding and currency precision; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Implemented worldwide tax_rules (percentage, fixed per-night/per-person/per-stay, tiered tariff bands, inclusive extraction, exclusive, compound, effective-dated) using pure BigInt minor-unit arithmetic and deterministic rounding across 0/2/3-decimal currencies.",
+      "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/s1b-pricing-engine.test.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Workspace tax rule UI & quote simulator (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-12",
@@ -361,7 +403,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-12: availability cache invalidation, stale-quote prevention and price revalidation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-12: availability cache invalidation, stale-quote prevention and price revalidation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-3",
+      "implemented": "Added SHA-256 deterministic quoteFingerprint spanning inventory calendar versions, rate plan/rule/override/restriction/tax/package versions, and revalidateQuote proving immediate invalidation on any rate, tax, restriction, or inventory mutation.",
+      "evidence": "lib/s1b/pricing-engine.ts; lib/s1b/rate-service.ts; tests/integration/s1b-rates-taxes.test.ts",
+      "remaining": "Quote preview/revalidation UI (S1B-4) and Stage S2 checkout revalidation hook.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "C-01",

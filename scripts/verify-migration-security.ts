@@ -123,6 +123,12 @@ try {
       "package_components",
       "rate_override_requests",
       "ota_rate_mappings",
+      "guests",
+      "guest_consents",
+      "guest_notes",
+      "registration_card_templates",
+      "guest_registration_cards",
+      "promo_codes",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -188,7 +194,7 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements')`,
+         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents')`,
     );
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,

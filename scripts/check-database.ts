@@ -40,6 +40,13 @@ try {
       "inventory_units",
       "inventory_unit_links",
       "ota_room_mappings",
+      "inventory_calendar",
+      "inventory_allotments",
+      "inventory_blocks",
+      "inventory_holds",
+      "inventory_unit_nights",
+      "overbooking_authorizations",
+      "inventory_movements",
     ];
     const tables = (
       await db.query(

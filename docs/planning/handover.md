@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-1 complete)
+## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-2 complete)
+
+- Date/time UTC: 2026-12-14T10:28:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of `S1B-1`–`S1B-4`)
+- Task and requirement IDs: Implement Stage S1B Slice `S1B-2` — Canonical Append-Only Inventory Ledger, Blocks, Allotments, Overbooking Controls, Exclusivity Locking & Atomic Holds (`B-01`–`B-04`, `B-10`, `A-05` exclusivity; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s1b-inventory-ledger-holds` (from `main` `f46fd06`)
+- Pushed commit SHA (preceding `main` commit): `f46fd06` (PR #25 merge commit)
+- PR URL: Pending PR creation on `feat/s1b-inventory-ledger-holds`
+- Completed work:
+  - Merged PR #25 (`S1B-1`, `f46fd06`) after green `Validate / foundation` (`49263637454`) + `GitGuardian Security Checks`.
+  - Added forward-only migration `db/migrations/20261214102500_s1b_inventory_ledger_holds.sql` (`inventory_calendar`, `inventory_allotments`, `inventory_blocks`, `inventory_holds`, `inventory_unit_nights`, `overbooking_authorizations`, and append-only `inventory_movements` with immutability trigger) with tenant RLS and least-privilege grants.
+  - Added `lib/s1b/inventory-ledger.ts` and wired S1B-2 endpoints into `app/api/workspace/[resource]/route.ts`.
+  - Added `tests/integration/s1b-inventory-ledger.test.ts` proving 10-way parallel last-room contention (exactly 1 winner), parallel whole-villa vs suite exclusivity contention (exactly 1 winner), 5-way concurrent expiry/cancel single-release idempotency, overbooking guardrails, append-only ledger immutability, and cross-tenant RLS isolation.
+- Tests/results/evidence: Full local validation (formatting, typecheck, lint, unit tests, PostgreSQL integration + concurrency tests, restore drill, and `next build`) verified before push; authoritative GitHub Actions `Validate` + `GitGuardian Security Checks` run on PR CI.
+- Remaining work: Merge `S1B-2` PR on green CI + GitGuardian, then execute `S1B-3` and `S1B-4`.
+- Blockers: None.
+- Exact next command/action: Watch `S1B-2` PR checks, merge on green, then branch `feat/s1b-rates-restrictions-taxes` for Slice `S1B-3`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for `S1B-1`–`S1B-4` with merge after mandatory green checks.
+- Writer released: no (continuing autonomously to `S1B-3` after `S1B-2` merge)
+
+## Previous checkpoint — 2026-12-14 (Stage S1B Slice S1B-1 complete)
 
 - Date/time UTC: 2026-12-14T10:18:00Z
 - Outgoing agent: Antigravity

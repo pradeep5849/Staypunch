@@ -8,7 +8,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLI
 ALTER DEFAULT PRIVILEGES IN SCHEMA stay_private REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 GRANT USAGE ON SCHEMA public,stay_private TO stay_app;
 -- Clear legacy application grants, including future-table catch-all privileges.
-DO $$ DECLARE t text; r text; BEGIN FOREACH t IN ARRAY ARRAY['users','auth_identities','sessions','auth_tokens','roles','permissions','role_permissions','organizations','properties','memberships','room_types','rooms','amenities','plans','subscriptions','feature_registry','feature_entitlements','property_entitlements','leads','support_tickets','ticket_messages','ota_providers','integration_connections','audit_logs','platform_settings','staff_invitations','rate_limits','email_outbox','schema_migrations','auth_factors','auth_challenges','recovery_codes','brands','buildings','floors','property_images','inventory_units','inventory_unit_links','ota_room_mappings'] LOOP
+DO $$ DECLARE t text; r text; BEGIN FOREACH t IN ARRAY ARRAY['users','auth_identities','sessions','auth_tokens','roles','permissions','role_permissions','organizations','properties','memberships','room_types','rooms','amenities','plans','subscriptions','feature_registry','feature_entitlements','property_entitlements','leads','support_tickets','ticket_messages','ota_providers','integration_connections','audit_logs','platform_settings','staff_invitations','rate_limits','email_outbox','schema_migrations','auth_factors','auth_challenges','recovery_codes','brands','buildings','floors','property_images','inventory_units','inventory_unit_links','ota_room_mappings','inventory_calendar','inventory_allotments','inventory_blocks','inventory_holds','inventory_unit_nights','overbooking_authorizations','inventory_movements'] LOOP
  EXECUTE format('REVOKE ALL ON public.%I FROM stay_app',t);
  EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC',t);
  FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') LOOP
@@ -17,22 +17,23 @@ DO $$ DECLARE t text; r text; BEGIN FOREACH t IN ARRAY ARRAY['users','auth_ident
  END LOOP;
  FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') LOOP
   EXECUTE format('REVOKE ALL ON SEQUENCE public.audit_logs_id_seq FROM %I',r);
+  EXECUTE format('REVOKE ALL ON SEQUENCE public.inventory_movements_id_seq FROM %I',r);
   EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA stay_private FROM %I',r);
   EXECUTE format('REVOKE ALL ON SCHEMA stay_private FROM %I',r);
-  EXECUTE format('REVOKE ALL ON FUNCTION public.current_actor(),public.touch_updated_at() FROM %I',r);
+  EXECUTE format('REVOKE ALL ON FUNCTION public.current_actor(),public.touch_updated_at(),public.prevent_ledger_mutation() FROM %I',r);
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM %I',r);
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I',r);
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM %I',r);
  END LOOP;
 END $$;
-GRANT SELECT ON users,auth_identities,sessions,auth_tokens,roles,permissions,role_permissions,organizations,properties,memberships,room_types,rooms,amenities,plans,subscriptions,feature_registry,feature_entitlements,property_entitlements,leads,support_tickets,ticket_messages,ota_providers,integration_connections,audit_logs,platform_settings,staff_invitations,rate_limits,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings TO stay_app;
+GRANT SELECT ON users,auth_identities,sessions,auth_tokens,roles,permissions,role_permissions,organizations,properties,memberships,room_types,rooms,amenities,plans,subscriptions,feature_registry,feature_entitlements,property_entitlements,leads,support_tickets,ticket_messages,ota_providers,integration_connections,audit_logs,platform_settings,staff_invitations,rate_limits,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings,inventory_calendar,inventory_allotments,inventory_blocks,inventory_holds,inventory_unit_nights,overbooking_authorizations,inventory_movements TO stay_app;
 GRANT INSERT(id,email,name,password_hash) ON users TO stay_app;
 GRANT UPDATE(password_hash,status,email_verified_at,updated_at) ON users TO stay_app;
-GRANT INSERT ON auth_identities,sessions,auth_tokens,organizations,properties,memberships,room_types,rooms,amenities,subscriptions,feature_entitlements,property_entitlements,leads,support_tickets,ticket_messages,staff_invitations,rate_limits,audit_logs,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings TO stay_app;
-GRANT UPDATE ON properties,room_types,rooms,plans,subscriptions,feature_registry,feature_entitlements,property_entitlements,leads,support_tickets,platform_settings,rate_limits,brands,buildings,floors,property_images,inventory_units,ota_room_mappings TO stay_app;
+GRANT INSERT ON auth_identities,sessions,auth_tokens,organizations,properties,memberships,room_types,rooms,amenities,subscriptions,feature_entitlements,property_entitlements,leads,support_tickets,ticket_messages,staff_invitations,rate_limits,audit_logs,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings,inventory_calendar,inventory_allotments,inventory_blocks,inventory_holds,inventory_unit_nights,overbooking_authorizations,inventory_movements TO stay_app;
+GRANT UPDATE ON properties,room_types,rooms,plans,subscriptions,feature_registry,feature_entitlements,property_entitlements,leads,support_tickets,platform_settings,rate_limits,brands,buildings,floors,property_images,inventory_units,ota_room_mappings,inventory_calendar,inventory_allotments,inventory_blocks,inventory_holds,inventory_unit_nights,overbooking_authorizations TO stay_app;
 GRANT INSERT ON plans TO stay_app;
 GRANT DELETE ON sessions,auth_tokens,amenities,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings TO stay_app;
 GRANT INSERT(recipient,subject,body,kind) ON email_outbox TO stay_app;
-REVOKE ALL ON SEQUENCE audit_logs_id_seq FROM PUBLIC;
-GRANT USAGE,SELECT ON SEQUENCE audit_logs_id_seq TO stay_app;
+REVOKE ALL ON SEQUENCE audit_logs_id_seq,inventory_movements_id_seq FROM PUBLIC;
+GRANT USAGE,SELECT ON SEQUENCE audit_logs_id_seq,inventory_movements_id_seq TO stay_app;
 GRANT EXECUTE ON FUNCTION public.current_actor(),stay_private.is_platform_admin(),stay_private.has_property_access(uuid),stay_private.has_organization_access(uuid),stay_private.accept_staff_invitation(text,uuid) TO stay_app;

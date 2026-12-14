@@ -1,6 +1,19 @@
 import { enqueueEmail, accountLink } from "../../../../lib/email/messages";
 import { z } from "zod";
 import { transaction, audit } from "../../../../lib/db";
+import { suggestPropertyLocationDefaults } from "../../../../lib/global/suggestions";
+import {
+  createBrand,
+  createBuilding,
+  createFloor,
+  createInventoryUnit,
+  createPropertyImage,
+  createRoomCategory,
+  linkInventoryUnits,
+  PROPERTY_TEMPLATES,
+  updatePropertyGlobalProfile,
+  upsertOtaRoomMapping,
+} from "../../../../lib/s1b/property-model";
 import {
   checkOrigin,
   hash,
@@ -11,7 +24,104 @@ import {
   responseError,
   token,
 } from "../../../../lib/security";
-import { email, profileSchema, roomSchema } from "../../../../lib/validation";
+import { email } from "../../../../lib/validation";
+
+export async function GET(
+  req: Request,
+  { params }: { params: Promise<{ resource: string }> },
+) {
+  try {
+    const u = await requireActor();
+    const { resource } = await params;
+    const url = new URL(req.url);
+    if (resource === "templates") {
+      return Response.json({ templates: PROPERTY_TEMPLATES });
+    }
+    if (resource === "location-suggestions") {
+      const countryCode = url.searchParams.get("country") ?? "";
+      const region = url.searchParams.get("region") ?? undefined;
+      if (!/^[a-zA-Z]{2}$/.test(countryCode.trim())) {
+        throw new HttpError(400, "Valid 2-letter ISO country code required");
+      }
+      return Response.json({
+        suggestion: suggestPropertyLocationDefaults({ countryCode, region }),
+      });
+    }
+    const pid = z.string().uuid().parse(url.searchParams.get("propertyId"));
+    const data = await transaction(u.id, async (db) => {
+      await propertyAccess(db, u, pid, "property.read");
+      if (resource === "hierarchy") {
+        const property = (
+          await db.query("SELECT * FROM properties WHERE id=$1", [pid])
+        ).rows[0];
+        const brands = (
+          await db.query(
+            "SELECT * FROM brands WHERE organization_id=$1 ORDER BY name",
+            [property.organization_id],
+          )
+        ).rows;
+        const buildings = (
+          await db.query(
+            "SELECT * FROM buildings WHERE property_id=$1 ORDER BY sort_order,name",
+            [pid],
+          )
+        ).rows;
+        const floors = (
+          await db.query(
+            "SELECT * FROM floors WHERE property_id=$1 ORDER BY sort_order,level_number",
+            [pid],
+          )
+        ).rows;
+        const roomTypes = (
+          await db.query(
+            "SELECT * FROM room_types WHERE property_id=$1 ORDER BY name",
+            [pid],
+          )
+        ).rows;
+        const units = (
+          await db.query(
+            "SELECT * FROM inventory_units WHERE property_id=$1 ORDER BY unit_code",
+            [pid],
+          )
+        ).rows;
+        const links = (
+          await db.query(
+            "SELECT * FROM inventory_unit_links WHERE property_id=$1 ORDER BY created_at",
+            [pid],
+          )
+        ).rows;
+        const images = (
+          await db.query(
+            "SELECT * FROM property_images WHERE property_id=$1 ORDER BY sort_order,created_at",
+            [pid],
+          )
+        ).rows;
+        const otaMappings = (
+          await db.query(
+            "SELECT * FROM ota_room_mappings WHERE property_id=$1 ORDER BY provider_id,external_room_id",
+            [pid],
+          )
+        ).rows;
+        return {
+          property,
+          brands,
+          buildings,
+          floors,
+          roomTypes,
+          units,
+          links,
+          images,
+          otaMappings,
+        };
+      }
+      throw new HttpError(404, "Unknown resource");
+    });
+    return Response.json(data);
+  } catch (e) {
+    return responseError(e);
+  }
+}
+
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ resource: string }> },
@@ -21,9 +131,15 @@ export async function POST(
     const u = await requireActor();
     const { resource } = await params;
     const body = await req.json();
+
+    if (resource === "brands") {
+      const record = await transaction(u.id, (db) => createBrand(db, u, body));
+      return Response.json({ ok: true, message: "Brand saved.", record });
+    }
+
     const pid = z.string().uuid().parse(body.propertyId);
     const result = await transaction(u.id, async (db) => {
-      await propertyAccess(
+      const access = await propertyAccess(
         db,
         u,
         pid,
@@ -33,24 +149,29 @@ export async function POST(
             ? "support.write"
             : "property.write",
       );
+      let record: unknown;
       if (resource === "property") {
-        const d = profileSchema.parse(body);
-        await db.query(
-          "UPDATE properties SET name=$1,type=$2,email=$3,phone=$4,address=$5 WHERE id=$6",
-          [d.name, d.type, d.email, d.phone, d.address, pid],
+        record = await updatePropertyGlobalProfile(
+          db,
+          u,
+          access.role,
+          pid,
+          body,
         );
-        await db.query("DELETE FROM amenities WHERE property_id=$1", [pid]);
-        for (const name of [...new Set(d.amenities)])
-          await db.query(
-            "INSERT INTO amenities(property_id,name) VALUES($1,$2)",
-            [pid, name],
-          );
       } else if (resource === "rooms") {
-        const d = roomSchema.parse(body);
-        await db.query(
-          "INSERT INTO room_types(property_id,name,capacity,units) VALUES($1,$2,$3,$4)",
-          [pid, d.name, d.capacity, d.units],
-        );
+        record = await createRoomCategory(db, u, access.role, pid, body);
+      } else if (resource === "buildings") {
+        record = await createBuilding(db, u, pid, body);
+      } else if (resource === "floors") {
+        record = await createFloor(db, u, pid, body);
+      } else if (resource === "images") {
+        record = await createPropertyImage(db, u, pid, body);
+      } else if (resource === "units") {
+        record = await createInventoryUnit(db, u, pid, body);
+      } else if (resource === "unit-links") {
+        record = await linkInventoryUnits(db, u, pid, body);
+      } else if (resource === "ota-room-mappings") {
+        record = await upsertOtaRoomMapping(db, u, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })
@@ -98,6 +219,7 @@ export async function POST(
       await audit(db, u.id, `workspace.${resource}.save`, "property", pid);
       return {
         ok: true,
+        record,
         message:
           resource === "staff"
             ? "Invitation queued for email delivery."

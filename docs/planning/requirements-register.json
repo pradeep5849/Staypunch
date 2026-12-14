@@ -10,7 +10,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Organizations/properties/memberships and tenant RLS exist; brand/building/floor hierarchy absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-01: organization/tenant isolation; chain, brand, property, building, floor and room hierarchy; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-01: organization/tenant isolation; chain, brand, property, building, floor and room hierarchy; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added tenant-scoped brands, buildings, and floors tables with composite (id, organization_id)/(id, property_id) foreign keys, RLS, and /api/workspace hierarchy APIs supporting multi-country organizations.",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Workspace hierarchy UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-02",
@@ -23,7 +30,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "hotel/resort/homestay/other supported; full property templates absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-02: hotel/resort/homestay/hostel/villa/serviced apartment property templates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-02: hotel/resort/homestay/hostel/villa/serviced apartment property templates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Expanded property types (hotel, resort, homestay, hostel, villa, cottage, tent, serviced_apartment, other) and added country-agnostic PROPERTY_TEMPLATES + GET /api/workspace/templates.",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/s1b-global-foundation.test.ts",
+      "remaining": "Guided onboarding template selector UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-03",
@@ -36,7 +50,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Contact/address/amenities persist; policies/images/timezone/currency absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-03: property profile, policies, address, amenities, images, contacts, timezone and currency; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-03: property profile, policies, address, amenities, images, contacts, timezone and currency; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added full IANA timezone, ISO 4217 currency with minor-unit precision (0/2/3/4), BCP 47 locale, tax jurisdiction, business-date & night-audit settings, policies, property_images table, and advisory location suggestions requiring confirmation (D-010).",
+      "evidence": "lib/global/currency.ts; lib/global/time.ts; lib/global/localization.ts; lib/global/suggestions.ts; db/migrations/20261214101500_s1b_property_inventory_model.sql; tests/s1b-global-foundation.test.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Global property setup UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-04",
@@ -49,7 +70,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Room types/units schema exists; physical-unit UI, beds/resources and canonical ledger absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-04: physical room, pooled room type, bed, villa and bookable non-room space inventories; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-04: physical room, pooled room type, bed, villa and bookable non-room space inventories; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Extended room_types (room, pooled_category, cottage, villa, tent, dormitory, entire_property, non_room_space) and added inventory_units plus OTA room mapping foundation (ota_room_mappings, providers remain disabled).",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Canonical inventory ledger & holds (S1B-2) and workspace unit UI (S1B-4).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-05",
@@ -62,7 +90,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-05: room combinations, connecting rooms, dormitory beds and whole-property exclusivity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-05: room combinations, connecting rooms, dormitory beds and whole-property exclusivity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added inventory_unit_links supporting connecting, combination, exclusive_parent, dorm_bed_in_room, and space_subdivision links with composite property FKs and recursive cycle prevention.",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Atomic exclusivity lock enforcement during holds/blocks (S1B-2) and UI (S1B-4).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-06",
@@ -75,7 +110,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Room-type capacity exists; accessibility/extra beds/child policies absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-06: room attributes, accessible rooms, occupancy limits, extra beds, child/infant policies; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-06: room attributes, accessible rooms, occupancy limits, extra beds, child/infant policies; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added configurable per-property age_band_config and per-room-category base_occupancy, max_adults, max_children, max_infants, max_extra_beds, age_band_override, attributes, and is_accessible without hardcoded universal age limits.",
+      "evidence": "db/migrations/20261214101500_s1b_property_inventory_model.sql; lib/s1b/property-model.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Occupancy/child/extra-bed pricing evaluation (S1B-3) and setup UI (S1B-4).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-07",
@@ -101,7 +143,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Membership-based property switching exists; operational group management absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-08: central owner dashboard and per-property operational access; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-08: central owner dashboard and per-property operational access; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added multi-country organization/brand hierarchy and per-property independent timezone/currency/business-date APIs with strict owner/manager/staff role enforcement and RLS.",
+      "evidence": "lib/s1b/property-model.ts; app/api/workspace/[resource]/route.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Multi-property owner overview dashboard UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "A-09",
@@ -114,7 +163,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate A-09: multi-language labels, property-specific custom fields, templates and forms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate A-09: multi-language labels, property-specific custom fields, templates and forms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-1",
+      "implemented": "Added localized_labels, custom_fields, BCP 47 locale, date_format, time_format, and measurement_unit columns and formatting helpers across properties, brands, room_types, and property_images.",
+      "evidence": "lib/global/localization.ts; db/migrations/20261214101500_s1b_property_inventory_model.sql; tests/s1b-global-foundation.test.ts; tests/integration/s1b-property-model.test.ts",
+      "remaining": "Localized form/template UI controls (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-01",

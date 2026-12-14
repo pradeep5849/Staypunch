@@ -96,14 +96,18 @@ test("upgrading the populated original foundation preserves accounts, sessions, 
       ).rows[0];
       assert.equal(account.password_hash, "upgrade-fixture-hash");
       assert.equal(account.email_verified_at, null);
-      assert.equal(
-        (
-          await target.query("SELECT address FROM properties WHERE id=$1", [
-            property,
-          ])
-        ).rows[0].address,
-        "Preserved address",
-      );
+      const upgradedProperty = (
+        await target.query(
+          "SELECT address,country_code,timezone,currency_code,default_hold_ttl_minutes,overbooking_enabled FROM properties WHERE id=$1",
+          [property],
+        )
+      ).rows[0];
+      assert.equal(upgradedProperty.address, "Preserved address");
+      assert.equal(upgradedProperty.country_code, null);
+      assert.equal(upgradedProperty.timezone, null);
+      assert.equal(upgradedProperty.currency_code, null);
+      assert.equal(upgradedProperty.default_hold_ttl_minutes, 15);
+      assert.equal(upgradedProperty.overbooking_enabled, false);
       assert.ok(
         (
           await target.query("SELECT id FROM sessions WHERE token_hash=$1", [

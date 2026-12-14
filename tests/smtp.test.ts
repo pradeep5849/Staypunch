@@ -18,6 +18,7 @@ import {
   diagnoseMailerError,
   inspectMailerUrlShape,
   mailerConfigFromPassword,
+  resolveMailerDatabaseConfig,
 } from "../lib/email/mailer-readiness";
 const run = promisify(execFile);
 let folder: string, key: string, cert: string;
@@ -411,7 +412,7 @@ test("controlled SMTP workflow stays manual and cannot drain the outbox", async 
   );
 });
 
-test("delivery workflow requires separate enablement and has no automatic schedule or owner credentials", async () => {
+test("delivery workflow requires separate enablement and derives stay_mailer without STAYPUNCH_EMAIL_DATABASE_URL or owner credentials", async () => {
   const workflow = await readFile(
     ".github/workflows/manual-email-delivery.yml",
     "utf8",
@@ -421,13 +422,17 @@ test("delivery workflow requires separate enablement and has no automatic schedu
   assert.match(workflow, /test "\$EMAIL_SENDING_ENABLED" = "true"/);
   assert.match(workflow, /vars.EMAIL_SENDING_ENABLED \|\| 'false'/);
   assert.match(workflow, /DELIVER-STAYPUNCH-AUTH-EMAILS/);
+  assert.match(workflow, /STAYPUNCH_MAILER_DATABASE_PASSWORD/);
+  assert.match(workflow, /SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy/);
+  assert.match(workflow, /vars.SUPABASE_POOLER_HOST/);
+  assert.match(workflow, /STAYPUNCH_DATABASE_CA_CERT/);
   assert.doesNotMatch(
     workflow,
-    /schedule:|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|BOOTSTRAP_ADMIN/,
+    /schedule:|STAYPUNCH_EMAIL_DATABASE_URL|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
   );
 });
 
-test("mailer database check workflow stays manual, main-only, read-only and isolated from SMTP or owner secrets", async () => {
+test("mailer database check workflow stays manual, main-only, read-only and isolated from STAYPUNCH_EMAIL_DATABASE_URL, SMTP or owner secrets", async () => {
   const workflow = await readFile(
     ".github/workflows/manual-mailer-check.yml",
     "utf8",
@@ -436,15 +441,40 @@ test("mailer database check workflow stays manual, main-only, read-only and isol
   assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /EMAIL_SENDING_ENABLED: "false"/);
   assert.match(workflow, /VERIFY-STAYPUNCH-MAILER-DB/);
-  assert.match(workflow, /STAYPUNCH_EMAIL_DATABASE_URL/);
   assert.match(workflow, /STAYPUNCH_MAILER_DATABASE_PASSWORD/);
   assert.match(workflow, /SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy/);
+  assert.match(workflow, /vars.SUPABASE_POOLER_HOST/);
   assert.match(workflow, /STAYPUNCH_DATABASE_CA_CERT/);
   assert.match(workflow, /npm run db:check:mailer/);
   assert.doesNotMatch(
     workflow,
-    /schedule:|email:deliver|email:test|STAYPUNCH_SMTP_PASSWORD|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
+    /schedule:|STAYPUNCH_EMAIL_DATABASE_URL|email:deliver|email:test|STAYPUNCH_SMTP_PASSWORD|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
   );
+});
+
+test("resolveMailerDatabaseConfig prefers password-derived pooler config and falls back to EMAIL_DATABASE_URL for local CLI", () => {
+  const project = "urprqbipwzzezwaodriy";
+  const secret = "synthetic-mailer-secret-'@:/#?%+";
+  const poolerHost = "aws-0-ap-south-1.pooler.supabase.com";
+  const derived = resolveMailerDatabaseConfig({
+    STAYPUNCH_MAILER_DATABASE_PASSWORD: secret,
+    SUPABASE_PROJECT_REF: project,
+    SUPABASE_POOLER_HOST: poolerHost,
+    DATABASE_SSL: "true",
+    NODE_ENV: "production",
+  });
+  const parsedDerived = new URL(derived.connectionString!);
+  assert.equal(parsedDerived.hostname, poolerHost);
+  assert.equal(parsedDerived.port, "5432");
+  assert.equal(parsedDerived.username, `stay_mailer.${project}`);
+  assert.equal(decodeURIComponent(parsedDerived.password), secret);
+  assert.deepEqual(derived.ssl, { rejectUnauthorized: true });
+
+  const localFallback = resolveMailerDatabaseConfig({
+    EMAIL_DATABASE_URL: "postgresql://stay_mailer@localhost:5432/staypunch",
+  });
+  assert.equal(new URL(localFallback.connectionString!).hostname, "localhost");
+  assert.equal(localFallback.ssl, false);
 });
 
 test("mailerConfigFromPassword safely encodes password and enforces verified Supabase session pooler", () => {

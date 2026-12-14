@@ -235,6 +235,15 @@ export function mailerConfigFromPassword(
   });
 }
 
+export function resolveMailerDatabaseConfig(
+  env: Record<string, string | undefined> = process.env,
+): PoolConfig {
+  if (env.STAYPUNCH_MAILER_DATABASE_PASSWORD) {
+    return mailerConfigFromPassword(env);
+  }
+  return databaseConfig("email", env);
+}
+
 export async function checkMailerReadiness(
   pool: Pool,
 ): Promise<MailerReadinessResult> {

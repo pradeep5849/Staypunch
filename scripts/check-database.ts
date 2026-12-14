@@ -17,12 +17,40 @@ try {
       )
     ).rowCount;
     if (owner) throw new Error("Runtime role must not own application objects");
+    const requiredTables = [
+      "users",
+      "sessions",
+      "auth_tokens",
+      "organizations",
+      "properties",
+      "memberships",
+      "room_types",
+      "rooms",
+      "amenities",
+      "subscriptions",
+      "support_tickets",
+      "ticket_messages",
+      "email_outbox",
+      "auth_factors",
+      "schema_migrations",
+      "brands",
+      "buildings",
+      "floors",
+      "property_images",
+      "inventory_units",
+      "inventory_unit_links",
+      "ota_room_mappings",
+    ];
     const tables = (
       await db.query(
-        "SELECT c.relname,c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relname IN ('users','sessions','auth_tokens','organizations','properties','memberships','room_types','rooms','amenities','subscriptions','support_tickets','ticket_messages','email_outbox','auth_factors','schema_migrations')",
+        "SELECT c.relname,c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relname=ANY($1::text[])",
+        [requiredTables],
       )
     ).rows;
-    if (tables.length !== 15 || tables.some((t) => !t.relrowsecurity))
+    if (
+      tables.length !== requiredTables.length ||
+      tables.some((t) => !t.relrowsecurity)
+    )
       throw new Error("Required tables or RLS protections are missing");
     for (const role of ["anon", "authenticated", "service_role"]) {
       if (

@@ -29,14 +29,24 @@ export const leadSchema = z.object({
 });
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(160),
-  type: z.enum(["hotel", "resort", "homestay", "other"]),
+  type: z.enum([
+    "hotel",
+    "resort",
+    "homestay",
+    "hostel",
+    "villa",
+    "cottage",
+    "tent",
+    "serviced_apartment",
+    "other",
+  ]),
   email: email.or(z.literal("")),
   phone: z.string().max(40),
   address: z.string().max(500),
-  amenities: z.array(z.string().max(60)).max(30),
+  amenities: z.array(z.string().max(60)).max(50),
 });
 export const roomSchema = z.object({
   name: z.string().trim().min(2).max(100),
-  capacity: z.coerce.number().int().min(1).max(30),
+  capacity: z.coerce.number().int().min(1).max(5000),
   units: z.coerce.number().int().min(1).max(10000),
 });

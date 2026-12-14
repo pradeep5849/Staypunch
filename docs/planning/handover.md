@@ -10,7 +10,30 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Hostinger SMTP Step 6 complete; Stage S1B plan ready)
+## Latest checkpoint — 2026-12-14 (Stage S1B Slice S1B-1 complete)
+
+- Date/time UTC: 2026-12-14T10:18:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of `S1B-1`–`S1B-4`)
+- Task and requirement IDs: Implement Stage S1B Slice `S1B-1` — Global Property Configuration (`D-010`/`D-011`), Organization/Brand/Building/Floor Hierarchy, All Accommodation & Non-Room Inventory Units, Exclusivity Links, and OTA Room Mapping Foundation (`A-01`–`A-06`, `A-08`–`A-09`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s1b-property-inventory-model` (from `main` `edf1d52`)
+- Pushed commit SHA (preceding `main` commit): `edf1d52` (PR #24 merge commit)
+- PR URL: Pending PR creation on `feat/s1b-property-inventory-model`
+- Completed work:
+  - Merged PR #24 (`edf1d52`) after green CI + GitGuardian and explicit owner approval.
+  - Recorded `D-011` in `docs/planning/decision-log.md`.
+  - Added full global foundation libraries (`lib/global/currency.ts`, `lib/global/time.ts`, `lib/global/localization.ts`, `lib/global/suggestions.ts`) supporting all ISO 4217 currencies (0/2/3/4 minor units), all IANA timezones with DST-safe conversions & night-audit business dates, BCP 47 locales, and advisory location onboarding suggestions.
+  - Added forward-only migration `db/migrations/20261214101500_s1b_property_inventory_model.sql` (`brands`, `buildings`, `floors`, `property_images`, `inventory_units`, `inventory_unit_links`, `ota_room_mappings`, expanded `properties`/`room_types`) with all-table RLS, composite property FKs, and zero hardcoded country defaults.
+  - Updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `lib/validation.ts`, `lib/s1b/property-model.ts`, and `app/api/workspace/[resource]/route.ts`.
+  - Updated `docs/planning/requirements-register.json` (`A-01`–`A-06`, `A-08`, `A-09`).
+- Tests/results/evidence: Full local validation passed (`format:check`, `typecheck`, `lint`, 40/40 unit tests, 22/22 PostgreSQL integration tests including multi-country org + tenant RLS + populated-baseline upgrade, 39-table restore drill, and `next build`). Authoritative GitHub Actions `Validate` (including Playwright E2E) + `GitGuardian Security Checks` run on PR CI.
+- Remaining work: Verify PR CI + GitGuardian green, merge Slice `S1B-1` PR, and proceed sequentially to `S1B-2`, `S1B-3`, and `S1B-4`.
+- Blockers: None.
+- Exact next command/action: Watch `S1B-1` PR checks, merge on green, then branch `feat/s1b-inventory-ledger-holds` for Slice `S1B-2`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for `S1B-1`–`S1B-4` with merge after mandatory green checks.
+- Writer released: no (continuing autonomously to `S1B-2` after `S1B-1` merge)
+
+## Previous checkpoint — 2026-12-14 (Hostinger SMTP Step 6 complete; Stage S1B plan ready)
 
 - Date/time UTC: 2026-12-14T09:50:00Z
 - Outgoing agent: Antigravity

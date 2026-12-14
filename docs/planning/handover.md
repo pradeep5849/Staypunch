@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S1B COMPLETE + Cross-Category Multi-OTA Shared-Inventory Hardening)
+## Latest checkpoint — 2026-12-14 (Stage S1B Exit Verified in Production + Stage S2 Plan Ready)
+
+- Date/time UTC: 2026-12-14T13:17:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution through Stage S2)
+- Task and requirement IDs: Complete Stage S1B production migrations, runtime/mailer grants, security/SMTP/Super Admin health checks, Stage S1B exit verification (`A-01`–`A-09`, `B-01`–`B-12`), and author Stage S2 implementation plan (`C-01`–`C-12`, `D-01`–`D-14`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/s1b-exit-and-s2-plan` (from `main` `f1232b3`)
+- Pushed commit SHA (preceding `main` commit): `f1232b3` (PR #31 merge commit)
+- PR URL: Pending PR creation on `docs/s1b-exit-and-s2-plan`
+- Completed work:
+  - Merged PR #30 (`6763eb5`, cross-category multi-OTA exclusivity hardening) and PR #31 (`f1232b3`, added `npm run db:grants` + read-only `scripts/verify-migration-security.ts` to `manual-database-migrate.yml`).
+  - Executed `manual-database-migrate.yml` on `main` (`49294420980`): applied all 3 Stage S1B migrations (`20261214101500`, `20261214102500`, `20261214103500`), applied `db/runtime-grants.sql` + `db/email-worker-grants.sql`, and passed post-migration verification (`54/54` public tables with RLS, `0` unprotected, `0` Data API privileges, `39` Coming Soon modules with `0` released, `8` applied migrations).
+  - Verified live Hostinger app + `stay_app` + existing Super Admin post-migration (`manual-admin-readiness.yml`, `49294731061`), production `stay_mailer` (`manual-mailer-check.yml`, `49291999003`), and Hostinger SMTP TLS/auth (`manual-smtp-check.yml`, `49292003963`).
+  - Authored `docs/planning/s2-implementation-plan.md`, recorded `D-012` in `docs/planning/decision-log.md`, and updated `docs/planning/requirements-register.json` (`A-01`–`A-09`, `B-01`–`B-12`) + `docs/planning/current-task.md`.
+- Tests/results/evidence: Production runs `49294420980`, `49294731061`, `49291999003`, `49292003963` all PASSED; local `format:check` + `npm test` run before push; full CI `Validate` + `GitGuardian` on PR.
+- Remaining work: Merge `docs/s1b-exit-and-s2-plan` on green CI + GitGuardian, then implement Stage S2 sequentially across Slices `S2-1` (`feat/s2-guest-crm-consent`), `S2-2` (`feat/s2-reservations-pms-core`), `S2-3` (`feat/s2-folios-payments-refunds`), and `S2-4` (`feat/s2-booking-pms-ui`).
+- Blockers: None.
+- Exact next command/action: Merge S1B exit + S2 plan PR on green checks, then branch `feat/s2-guest-crm-consent` for Slice `S2-1`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for autonomous sequential Stage S2 execution with mandatory green CI + GitGuardian before merge.
+- Writer released: no (continuing autonomously to Slice `S2-1`)
+
+## Previous checkpoint — 2026-12-14 (Stage S1B COMPLETE + Cross-Category Multi-OTA Shared-Inventory Hardening)
 
 - Date/time UTC: 2026-12-14T11:05:00Z
 - Outgoing agent: Antigravity

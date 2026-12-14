@@ -2,9 +2,9 @@
 
 Updated 2026-12-14. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S1B plan](s1b-implementation-plan.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
-Current focus: **Stage S1B — Canonical Inventory & Rate Foundations** (owner approved `S1B-1`–`S1B-4`, `D-010`, `D-011`). Slices `S1B-1` (PR #25, `f46fd06`) and `S1B-2` (PR #26, `a2befdb`) are merged; Slice `S1B-3` (`feat/s1b-rates-restrictions-taxes`) is complete and undergoing PR validation; final slice is `S1B-4` (Global Onboarding Wizard, Multi-Property Workspace UI, Bulk Calendar & S1B Exit Gate). Hostinger SMTP production readiness Steps 1–6 remain **COMPLETE**.
+Current focus: **Stage S1B — Canonical Inventory & Rate Foundations (ALL 4 SLICES `S1B-1`–`S1B-4` COMPLETE)**. Slices `S1B-1` (PR #25), `S1B-2` (PR #26), and `S1B-3` (PR #27) are merged; Slice `S1B-4` (`feat/s1b-workspace-onboarding-ui`) completes Stage S1B onboarding, multi-property UI, inventory/rate/tax/quote simulator screens, and responsive + WCAG 2.1 AA E2E verification. Hostinger SMTP production readiness Steps 1–6 remain **COMPLETE**.
 
-Reconciled live GitHub & production status (`main` at `a2befdb`, PRs #19–#26 merged; Issue #11 closed 2026-12-13):
+Reconciled live GitHub & production status (`main` at `47ec373`, PRs #19–#27 merged; Issue #11 closed 2026-12-13):
 
 - **Verified on production (Foundation + Hostinger SMTP Steps 1–6 COMPLETE)**:
   - Super Admin & DB foundation: migrations 001–003 + `20261114053052_foundation_readiness.sql` (`43615001524`), one-time Super Admin bootstrap (`43616393604`), restricted `stay_app`/`stay_mailer` role provisioning (`43672387078`), `stay_app` password rotation (`43759478839`), and read-only deployed Chromium Super Admin validation (`43762057398`). Issue #11 closed.
@@ -19,5 +19,6 @@ Stage S1B execution ([s1b-implementation-plan.md](s1b-implementation-plan.md), d
 
 - **Slice `S1B-1`** (MERGED PR #25, `f46fd06`): Global IANA/ISO 4217/DST/localization libraries, hierarchy, accommodation/non-room units, exclusivity links, OTA room mappings (`A-01`–`A-06`, `A-08`–`A-09`).
 - **Slice `S1B-2`** (MERGED PR #26, `a2befdb`): Canonical date-level `inventory_calendar`, `inventory_unit_nights`, atomic `inventory_holds` (15-min default TTL), `inventory_blocks`, `inventory_allotments`, `overbooking_authorizations`, and append-only immutable `inventory_movements` ledger (`B-01`–`B-04`, `B-10`).
-- **Slice `S1B-3`** (`feat/s1b-rates-restrictions-taxes`): Rate plans (base/derived/channel-scoped), rate rules, bulk copy, restrictions (min/max stay, CTA/CTD, stop sell, advance windows), worldwide configurable tax rules, packages, role-based override approvals, OTA rate mappings, and SHA-256 stale-quote revalidation (`B-05`–`B-09`, `B-11`–`B-12`).
-- **Next**: Merge `S1B-3` PR on green CI + GitGuardian, then execute final Slice `S1B-4` (`feat/s1b-workspace-onboarding-ui`). Preserve all 39 Coming Soon modules and 146 requirement IDs.
+- **Slice `S1B-3`** (MERGED PR #27, `47ec373`): Rate plans (base/derived/channel-scoped), rate rules, bulk copy, restrictions (min/max stay, CTA/CTD, stop sell, advance windows), worldwide configurable tax rules, packages, role-based override approvals, OTA rate mappings, and SHA-256 stale-quote revalidation (`B-05`–`B-09`, `B-11`–`B-12`).
+- **Slice `S1B-4`** (`feat/s1b-workspace-onboarding-ui`): Global onboarding wizard (location suggestions + manual confirmation/override, template applier, CSV preview/import), multi-property global dashboard, inventory/rate/tax/quote simulator UI, responsive + WCAG 2.1 AA Playwright acceptance (`A-07`, `A-08`, `B-08`, S1B Exit Gate).
+- **Next after S1B-4 merge**: Obtain explicit owner approval before (a) applying the 3 new S1B SQL migrations to production via `manual-database-migrate.yml` + `db:grants`, (b) any module release gate review, or (c) planning/starting Stage S2 (Direct Booking Engine & PMS Core). All 39 modules remain `coming_soon` and all 146 requirement IDs are preserved.

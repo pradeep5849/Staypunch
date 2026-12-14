@@ -1,0 +1,250 @@
+import { Pool } from "pg";
+import { databaseConfig } from "../lib/database-config";
+
+const pool = new Pool(databaseConfig("migration"));
+
+try {
+  const db = await pool.connect();
+  try {
+    const tablesRes = await db.query<{
+      relname: string;
+      relrowsecurity: boolean;
+    }>(
+      `SELECT c.relname, c.relrowsecurity
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public' AND c.relkind = 'r'
+       ORDER BY c.relname`,
+    );
+
+    const unprotected = tablesRes.rows
+      .filter((row) => !row.relrowsecurity)
+      .map((row) => row.relname);
+    if (unprotected.length > 0) {
+      throw new Error(`Public tables missing RLS: ${unprotected.join(", ")}`);
+    }
+
+    for (const apiRole of ["anon", "authenticated", "service_role"]) {
+      const roleExists = await db.query(
+        "SELECT 1 FROM pg_roles WHERE rolname = $1",
+        [apiRole],
+      );
+      if (!roleExists.rowCount) continue;
+      const exposed = await db.query<{ relname: string }>(
+        `SELECT c.relname
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = 'public'
+           AND c.relkind = 'r'
+           AND has_table_privilege($1, c.oid, 'SELECT,INSERT,UPDATE,DELETE')
+         ORDER BY c.relname`,
+        [apiRole],
+      );
+      if (exposed.rowCount && exposed.rowCount > 0) {
+        throw new Error(
+          `Data API role ${apiRole} has privileges on: ${exposed.rows.map((r) => r.relname).join(", ")}`,
+        );
+      }
+    }
+
+    const leakyFunctions = await db.query<{ proname: string }>(
+      `SELECT p.proname
+       FROM pg_proc p
+       JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public'
+         AND p.prosecdef
+         AND p.proname IN ('is_platform_admin', 'has_property_access', 'accept_staff_invitation')`,
+    );
+    if (leakyFunctions.rowCount && leakyFunctions.rowCount > 0) {
+      throw new Error(
+        `Privileged helper functions found in public schema: ${leakyFunctions.rows.map((r) => r.proname).join(", ")}`,
+      );
+    }
+
+    const rolesRes = await db.query<{
+      rolname: string;
+      rolsuper: boolean;
+      rolbypassrls: boolean;
+    }>(
+      `SELECT rolname, rolsuper, rolbypassrls
+       FROM pg_roles
+       WHERE rolname IN ('stay_app', 'stay_mailer')
+       ORDER BY rolname`,
+    );
+    const rolesByName = new Map(rolesRes.rows.map((r) => [r.rolname, r]));
+    for (const requiredRole of ["stay_app", "stay_mailer"]) {
+      const info = rolesByName.get(requiredRole);
+      if (!info) {
+        throw new Error(`Expected restricted role ${requiredRole} is missing`);
+      }
+      if (info.rolsuper || info.rolbypassrls) {
+        throw new Error(
+          `Restricted role ${requiredRole} must be NOSUPERUSER NOBYPASSRLS`,
+        );
+      }
+      const owned = await db.query(
+        `SELECT 1
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname IN ('public', 'stay_private')
+           AND c.relowner = (SELECT oid FROM pg_roles WHERE rolname = $1)
+         LIMIT 1`,
+        [requiredRole],
+      );
+      if (owned.rowCount) {
+        throw new Error(
+          `Restricted role ${requiredRole} must not own application objects`,
+        );
+      }
+    }
+
+    const appRequiredTables = [
+      "properties",
+      "room_types",
+      "brands",
+      "buildings",
+      "floors",
+      "property_images",
+      "inventory_units",
+      "inventory_unit_links",
+      "ota_room_mappings",
+      "inventory_calendar",
+      "inventory_allotments",
+      "inventory_blocks",
+      "inventory_holds",
+      "inventory_unit_nights",
+      "overbooking_authorizations",
+      "inventory_movements",
+      "rate_plans",
+      "rate_rules",
+      "rate_restrictions",
+      "tax_rules",
+      "packages",
+      "package_components",
+      "rate_override_requests",
+      "ota_rate_mappings",
+    ];
+    const appPrivRes = await db.query<{
+      relname: string;
+      can_select: boolean;
+      can_insert: boolean;
+    }>(
+      `SELECT c.relname,
+              has_table_privilege('stay_app', c.oid, 'SELECT') AS can_select,
+              has_table_privilege('stay_app', c.oid, 'INSERT') AS can_insert
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public'
+         AND c.relkind = 'r'
+         AND c.relname = ANY($1::text[])`,
+      [appRequiredTables],
+    );
+    if (appPrivRes.rows.length !== appRequiredTables.length) {
+      throw new Error(
+        `Expected ${appRequiredTables.length} required tables, found ${appPrivRes.rows.length}`,
+      );
+    }
+    const missingAppPrivs = appPrivRes.rows.filter(
+      (r) => !r.can_select || !r.can_insert,
+    );
+    if (missingAppPrivs.length > 0) {
+      throw new Error(
+        `stay_app missing SELECT/INSERT grants on: ${missingAppPrivs.map((r) => r.relname).join(", ")}`,
+      );
+    }
+
+    const scopedPrivs = await db.query<{
+      users_select: boolean;
+      users_insert_email: boolean;
+      outbox_insert_recipient: boolean;
+      outbox_select: boolean;
+    }>(
+      `SELECT has_table_privilege('stay_app', 'public.users', 'SELECT') AS users_select,
+              has_column_privilege('stay_app', 'public.users', 'email', 'INSERT') AS users_insert_email,
+              has_column_privilege('stay_app', 'public.email_outbox', 'recipient', 'INSERT') AS outbox_insert_recipient,
+              has_table_privilege('stay_app', 'public.email_outbox', 'SELECT') AS outbox_select`,
+    );
+    const sp = scopedPrivs.rows[0];
+    if (
+      !sp?.users_select ||
+      !sp?.users_insert_email ||
+      !sp?.outbox_insert_recipient ||
+      sp?.outbox_select
+    ) {
+      throw new Error(
+        "stay_app column-scoped grants on users/email_outbox are invalid",
+      );
+    }
+
+    const appendOnlyCheck = await db.query<{
+      relname: string;
+      can_update: boolean;
+      can_delete: boolean;
+    }>(
+      `SELECT c.relname,
+              has_table_privilege('stay_app', c.oid, 'UPDATE') AS can_update,
+              has_table_privilege('stay_app', c.oid, 'DELETE') AS can_delete
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public'
+         AND c.relkind = 'r'
+         AND c.relname IN ('audit_logs', 'inventory_movements')`,
+    );
+    const mutableLedger = appendOnlyCheck.rows.filter(
+      (r) => r.can_update || r.can_delete,
+    );
+    if (mutableLedger.length > 0) {
+      throw new Error(
+        `Append-only tables must not allow stay_app UPDATE/DELETE: ${mutableLedger.map((r) => r.relname).join(", ")}`,
+      );
+    }
+
+    const mailerLeak = await db.query<{ relname: string }>(
+      `SELECT c.relname
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public'
+         AND c.relkind = 'r'
+         AND c.relname <> 'email_outbox'
+         AND has_table_privilege('stay_mailer', c.oid, 'SELECT,INSERT,UPDATE,DELETE')`,
+    );
+    if (mailerLeak.rowCount && mailerLeak.rowCount > 0) {
+      throw new Error(
+        `stay_mailer has unexpected table privileges on: ${mailerLeak.rows.map((r) => r.relname).join(", ")}`,
+      );
+    }
+
+    const registryRes = await db.query<{ total: number; released: number }>(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE release_state = 'released')::int AS released
+       FROM public.feature_registry`,
+    );
+    const registry = registryRes.rows[0];
+    if (!registry || registry.total < 39 || registry.released !== 0) {
+      throw new Error(
+        `Unexpected feature_registry state: total=${registry?.total ?? 0}, released=${registry?.released ?? -1}`,
+      );
+    }
+
+    const migrationsRes = await db.query<{ name: string }>(
+      "SELECT name FROM public.schema_migrations ORDER BY name ASC",
+    );
+
+    console.log(
+      JSON.stringify({
+        ok: true,
+        publicTablesWithRls: tablesRes.rows.length,
+        unprotectedPublicTables: 0,
+        featureRegistryTotal: registry.total,
+        featureRegistryReleased: registry.released,
+        appliedMigrationsCount: migrationsRes.rows.length,
+        latestMigration:
+          migrationsRes.rows[migrationsRes.rows.length - 1]?.name ?? null,
+      }),
+    );
+  } finally {
+    db.release();
+  }
+} finally {
+  await pool.end();
+}

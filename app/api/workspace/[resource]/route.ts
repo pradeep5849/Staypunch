@@ -15,6 +15,19 @@ import {
   upsertOtaRoomMapping,
 } from "../../../../lib/s1b/property-model";
 import {
+  authorizeOverbooking,
+  commitAvailabilityHold,
+  createAvailabilityHold,
+  createInventoryAllotment,
+  createInventoryBlock,
+  expireStaleHolds,
+  queryAvailabilitySnapshot,
+  releaseAvailabilityHold,
+  releaseDueAllotments,
+  releaseInventoryBlock,
+  setCalendarCapacity,
+} from "../../../../lib/s1b/inventory-ledger";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -114,6 +127,30 @@ export async function GET(
           otaMappings,
         };
       }
+      if (resource === "inventory-availability") {
+        const roomTypeId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("roomTypeId"));
+        const startDate = z.string().parse(url.searchParams.get("startDate"));
+        const endDate = z.string().parse(url.searchParams.get("endDate"));
+        return queryAvailabilitySnapshot(
+          db,
+          pid,
+          roomTypeId,
+          startDate,
+          endDate,
+        );
+      }
+      if (resource === "inventory-movements") {
+        const rows = (
+          await db.query(
+            "SELECT * FROM inventory_movements WHERE property_id=$1 ORDER BY id DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        return { movements: rows };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -172,6 +209,42 @@ export async function POST(
         record = await linkInventoryUnits(db, u, pid, body);
       } else if (resource === "ota-room-mappings") {
         record = await upsertOtaRoomMapping(db, u, pid, body);
+      } else if (resource === "inventory-capacity") {
+        record = await setCalendarCapacity(db, u, pid, body);
+      } else if (resource === "inventory-overbooking") {
+        record = await authorizeOverbooking(db, u, access.role, pid, body);
+      } else if (resource === "inventory-blocks") {
+        record = await createInventoryBlock(db, u, pid, body);
+      } else if (resource === "inventory-blocks-release") {
+        record = await releaseInventoryBlock(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.blockId),
+        );
+      } else if (resource === "inventory-allotments") {
+        record = await createInventoryAllotment(db, u, pid, body);
+      } else if (resource === "inventory-allotments-release") {
+        record = await releaseDueAllotments(db, u, pid);
+      } else if (resource === "inventory-holds") {
+        record = await createAvailabilityHold(db, u, pid, body);
+      } else if (resource === "inventory-holds-commit") {
+        record = await commitAvailabilityHold(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.holdId),
+        );
+      } else if (resource === "inventory-holds-release") {
+        record = await releaseAvailabilityHold(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.holdId),
+          body.action === "release" ? "release" : "cancel",
+        );
+      } else if (resource === "inventory-holds-expire") {
+        record = await expireStaleHolds(db, u, pid);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

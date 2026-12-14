@@ -183,7 +183,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-01: single canonical inventory ledger with date-level sellable capacity and allocations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-01: single canonical inventory ledger with date-level sellable capacity and allocations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-2",
+      "implemented": "Added date-level inventory_calendar with capacity CHECK invariants, monotonic version counters for centralized sync/cache invalidation, inventory_unit_nights locks, and append-only immutable inventory_movements ledger.",
+      "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
+      "remaining": "Workspace calendar UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-02",
@@ -196,7 +203,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-02: availability holds with expiry, atomic confirmation, cancellation and release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-02: availability holds with expiry, atomic confirmation, cancellation and release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-2",
+      "implemented": "Implemented idempotent availability holds (15-min configurable default TTL, UTC expires_at, property-local business_date), deadlock-free ordered row locking across nights & exclusive unit clusters, atomic commit, and single-release expiry/cancellation guards.",
+      "evidence": "lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts (10-way parallel last-room contention, villa-vs-suite exclusivity race, 5-way concurrent expiry/cancel single-release proof)",
+      "remaining": "Direct booking integration (Stage S2) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-03",
@@ -209,7 +223,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-03: overbooking protection, controlled authorized overbooking and conflict workflow; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-03: overbooking protection, controlled authorized overbooking and conflict workflow; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-2",
+      "implemented": "Enforced zero overbooking by default via DB CHECK constraint and role-gated owner-only overbooking_authorizations bounded by room_types.overbooking_limit with full audit and ledger trail.",
+      "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
+      "remaining": "Workspace overbooking controls UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-04",
@@ -222,7 +243,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-04: out-of-order/out-of-service blocks, maintenance blocks and owner blocks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-04: out-of-order/out-of-service blocks, maintenance blocks and owner blocks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-2",
+      "implemented": "Added inventory_blocks supporting OOO, OOS, maintenance, and owner blocks at room-category or exclusive physical-unit level with atomic single-release restoration and append-only ledger tracking.",
+      "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
+      "remaining": "Workspace block management UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-05",
@@ -300,7 +328,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate B-10: inventory allotments, corporate blocks, wholesaler allocations and release dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate B-10: inventory allotments, corporate blocks, wholesaler allocations and release dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS1B": {
+      "slice": "S1B-2",
+      "implemented": "Added inventory_allotments for corporate/wholesaler/OTA/group/travel-agent blocks with consumption tracking and property-local business-date release cutoffs.",
+      "evidence": "db/migrations/20261214102500_s1b_inventory_ledger_holds.sql; lib/s1b/inventory-ledger.ts; tests/integration/s1b-inventory-ledger.test.ts",
+      "remaining": "Workspace allotment UI (S1B-4) and pilot sign-off.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "B-11",

@@ -139,6 +139,12 @@ try {
       "front_desk_incidents",
       "lost_and_found_items",
       "night_audit_runs",
+      "folios",
+      "payment_intents",
+      "refunds",
+      "folio_line_items",
+      "payment_events",
+      "booking_outbox_events",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -204,7 +210,7 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs')`,
+         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events')`,
     );
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,

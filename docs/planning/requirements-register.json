@@ -643,7 +643,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-05: partial/full deposits, pay-at-property, UPI/cards/netbanking via PSP; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-05: partial/full deposits, pay-at-property, UPI/cards/netbanking via PSP; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_psp_boundary_disabled_live_pending_approval",
+      "slice": "S2-3",
+      "evidence": "payment_intents & resolvePaymentAdapter supporting deposit/full/pay_at_property/UPI/cards/netbanking via provider-agnostic boundary defaulting to disabled in production (lib/s2/payments-folio.ts, D-012)."
+    }
   },
   {
     "id": "C-06",
@@ -661,7 +666,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-06: payment success, failure, timeout, webhook and duplicate-callback handling; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-06: payment success, failure, timeout, webhook and duplicate-callback handling; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_and_verified_in_integration",
+      "slice": "S2-3",
+      "evidence": "Constant-time HMAC-SHA256 webhook verification, 10x duplicate-callback idempotency yielding 1 folio posting + 1 confirmation + 1 outbox event, timeout/uncertain -> pending_reconciliation -> reconcilePendingPayment verified in tests/integration/s2-payments-folios.test.ts."
+    }
   },
   {
     "id": "C-07",
@@ -705,8 +715,8 @@
     "acceptance": "Demonstrate C-08: self-service modify/cancel requests and refund eligibility calculations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
-      "slice": "S2-2",
-      "evidence": "modifyReservation, cancelReservation, and deterministic calculateCancellationRefundMinor verified in unit & PostgreSQL integration tests."
+      "slice": "S2-3",
+      "evidence": "Added requestAndProcessRefund (partial, full, and over-refund rejection with append-only folio refund postings) alongside modify/cancel eligibility from S2-2."
     }
   },
   {
@@ -743,7 +753,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-10: multi-language/multi-currency display with actual settlement currency clarity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-10: multi-language/multi-currency display with actual settlement currency clarity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_settlement_disclosure_pending_ui",
+      "slice": "S2-3",
+      "evidence": "formatSettlementDisclosure + display_currency_code/display_amount_minor/fx_rate_snapshot alongside authoritative settlement currency_code & minor_units (verified with 3-decimal KWD in integration tests)."
+    }
   },
   {
     "id": "C-11",

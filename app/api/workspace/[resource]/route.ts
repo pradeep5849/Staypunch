@@ -59,6 +59,29 @@ import {
   validatePromoCode,
 } from "../../../../lib/s2/guest-crm";
 import {
+  cancelReservation,
+  checkInReservation,
+  checkOutReservation,
+  closeFrontDeskShift,
+  confirmHeldReservation,
+  createGroupBooking,
+  createReservation,
+  createWaitlistEntry,
+  groupBulkCheckInOrOut,
+  markReservationNoShow,
+  modifyReservation,
+  moveOrUpgradeReservationRoom,
+  openFrontDeskShift,
+  recordFrontDeskIncident,
+  recordLostAndFoundItem,
+  reinstateCancelledReservation,
+  runNightAuditDayClose,
+  suggestRoomsForCheckIn,
+  sweepExpiredDepositDeadlines,
+  transferReservationAcrossProperties,
+  updateUnitHousekeepingStatus,
+} from "../../../../lib/s2/reservation-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -302,6 +325,99 @@ export async function GET(
         ).rows;
         return { promos };
       }
+      if (resource === "reservations") {
+        const reservations = (
+          await db.query(
+            `SELECT r.*,g.full_name AS guest_name,g.email AS guest_email,
+                    to_char(r.check_in_date,'YYYY-MM-DD') AS check_in_iso,
+                    to_char(r.check_out_date,'YYYY-MM-DD') AS check_out_iso
+             FROM reservations r
+             JOIN guests g ON g.id=r.primary_guest_id
+             WHERE r.property_id=$1
+             ORDER BY r.check_in_date DESC, r.created_at DESC
+             LIMIT 200`,
+            [pid],
+          )
+        ).rows;
+        const rooms = (
+          await db.query(
+            `SELECT rr.*,rt.name AS room_type_name,u.unit_code
+             FROM reservation_rooms rr
+             JOIN room_types rt ON rt.id=rr.room_type_id
+             LEFT JOIN inventory_units u ON u.id=rr.assigned_unit_id
+             WHERE rr.property_id=$1
+             ORDER BY rr.created_at DESC LIMIT 400`,
+            [pid],
+          )
+        ).rows;
+        return { reservations, rooms };
+      }
+      if (resource === "room-suggestions") {
+        const roomTypeId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("roomTypeId"));
+        const checkInDate = z
+          .string()
+          .parse(url.searchParams.get("checkInDate"));
+        const checkOutDate = z
+          .string()
+          .parse(url.searchParams.get("checkOutDate"));
+        const preferAccessible =
+          url.searchParams.get("preferAccessible") === "true";
+        return {
+          suggestions: await suggestRoomsForCheckIn(
+            db,
+            pid,
+            roomTypeId,
+            checkInDate,
+            checkOutDate,
+            preferAccessible,
+          ),
+        };
+      }
+      if (resource === "group-bookings") {
+        const groups = (
+          await db.query(
+            "SELECT * FROM group_bookings WHERE property_id=$1 ORDER BY arrival_date DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { groups };
+      }
+      if (resource === "front-desk") {
+        const shifts = (
+          await db.query(
+            "SELECT * FROM front_desk_shifts WHERE property_id=$1 ORDER BY opened_at DESC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        const incidents = (
+          await db.query(
+            "SELECT * FROM front_desk_incidents WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        const lostFound = (
+          await db.query(
+            "SELECT * FROM lost_and_found_items WHERE property_id=$1 ORDER BY found_at DESC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        const nightAudits = (
+          await db.query(
+            "SELECT * FROM night_audit_runs WHERE property_id=$1 ORDER BY closed_business_date DESC LIMIT 30",
+            [pid],
+          )
+        ).rows;
+        const waitlist = (
+          await db.query(
+            "SELECT * FROM waitlist_entries WHERE property_id=$1 ORDER BY priority ASC, created_at ASC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        return { shifts, incidents, lostFound, nightAudits, waitlist };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -468,6 +584,84 @@ export async function POST(
         record = await createPromoCode(db, u, pid, body);
       } else if (resource === "promo-validate") {
         record = await validatePromoCode(db, pid, body);
+      } else if (resource === "reservations") {
+        record = await createReservation(db, u, pid, body);
+      } else if (resource === "reservations-confirm") {
+        record = await confirmHeldReservation(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.reservationId),
+          typeof body.reason === "string" ? body.reason : "Confirmed",
+        );
+      } else if (resource === "reservations-modify") {
+        record = await modifyReservation(db, u, pid, body);
+      } else if (resource === "reservations-cancel") {
+        record = await cancelReservation(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.reservationId),
+          typeof body.reason === "string" ? body.reason : "Cancelled",
+        );
+      } else if (resource === "reservations-no-show") {
+        record = await markReservationNoShow(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.reservationId),
+          typeof body.reason === "string" ? body.reason : "No-show",
+        );
+      } else if (resource === "reservations-reinstate") {
+        record = await reinstateCancelledReservation(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.reservationId),
+          typeof body.reason === "string" ? body.reason : "Reinstated",
+        );
+      } else if (resource === "reservations-check-in") {
+        record = await checkInReservation(db, u, pid, body);
+      } else if (resource === "reservations-room-move") {
+        record = await moveOrUpgradeReservationRoom(db, u, pid, body);
+      } else if (resource === "reservations-check-out") {
+        record = await checkOutReservation(db, u, pid, body);
+      } else if (resource === "reservations-sweep-deposits") {
+        record = await sweepExpiredDepositDeadlines(db, u, pid);
+      } else if (resource === "reservations-crs-transfer") {
+        record = await transferReservationAcrossProperties(db, u, pid, body);
+      } else if (resource === "unit-housekeeping") {
+        record = await updateUnitHousekeepingStatus(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.unitId),
+          z.enum(["clean", "dirty", "inspected"]).parse(body.status),
+        );
+      } else if (resource === "group-bookings") {
+        record = await createGroupBooking(db, u, pid, body);
+      } else if (resource === "group-bookings-bulk") {
+        record = await groupBulkCheckInOrOut(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.groupBookingId),
+          z.enum(["check_in", "check_out"]).parse(body.action),
+        );
+      } else if (resource === "waitlist") {
+        record = await createWaitlistEntry(db, u, pid, body);
+      } else if (resource === "front-desk-shift-open") {
+        record = await openFrontDeskShift(db, u, pid, body);
+      } else if (resource === "front-desk-shift-close") {
+        record = await closeFrontDeskShift(db, u, pid, body);
+      } else if (resource === "front-desk-incidents") {
+        record = await recordFrontDeskIncident(db, u, pid, body);
+      } else if (resource === "lost-and-found") {
+        record = await recordLostAndFoundItem(db, u, pid, body);
+      } else if (resource === "night-audit-close") {
+        record = await runNightAuditDayClose(db, u, pid, {
+          markOverdueNoShows: Boolean(body.markOverdueNoShows),
+        });
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

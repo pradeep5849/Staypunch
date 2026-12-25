@@ -61,6 +61,16 @@ try {
       "registration_card_templates",
       "guest_registration_cards",
       "promo_codes",
+      "group_bookings",
+      "reservations",
+      "reservation_rooms",
+      "reservation_guests",
+      "reservation_status_history",
+      "waitlist_entries",
+      "front_desk_shifts",
+      "front_desk_incidents",
+      "lost_and_found_items",
+      "night_audit_runs",
     ];
     const tables = (
       await db.query(

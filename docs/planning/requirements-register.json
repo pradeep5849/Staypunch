@@ -597,7 +597,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-03: real-time availability/price recheck before payment and booking commit; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-03: real-time availability/price recheck before payment and booking commit; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "createReservation revalidates live S1B quote fingerprint & availability before acquiring atomic holds and committing (lib/s2/reservation-service.ts)."
+    }
   },
   {
     "id": "C-04",
@@ -674,7 +679,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-07: booking confirmation with reference, invoice/receipt, cancellation terms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-07: booking confirmation with reference, invoice/receipt, cancellation terms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Unique confirmation_code, quoted minor-unit totals, and immutable cancellation_policy_snapshot stored per reservation (reservations table)."
+    }
   },
   {
     "id": "C-08",
@@ -692,7 +702,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate C-08: self-service modify/cancel requests and refund eligibility calculations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate C-08: self-service modify/cancel requests and refund eligibility calculations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "modifyReservation, cancelReservation, and deterministic calculateCancellationRefundMinor verified in unit & PostgreSQL integration tests."
+    }
   },
   {
     "id": "C-09",
@@ -787,7 +802,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-01: reservation calendar/room diary, drag-and-drop with validation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-01: reservation calendar/room diary, drag-and-drop with validation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_backend_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Reservation calendar/room diary data model & validated room move/modify services implemented; interactive UI follows in S2-4."
+    }
   },
   {
     "id": "D-02",
@@ -805,7 +825,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-02: walk-in, phone, agent, group, corporate, OTA and direct reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-02: walk-in, phone, agent, group, corporate, OTA and direct reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Immutable booking_source supporting direct_web, direct_widget, walk_in, phone, travel_agent, group, corporate, ota, crs_transfer."
+    }
   },
   {
     "id": "D-03",
@@ -823,7 +848,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-03: booking lifecycle: tentative, held, confirmed, in-house, checked-out, cancelled, no-show; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-03: booking lifecycle: tentative, held, confirmed, in-house, checked-out, cancelled, no-show; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Strict reservation state machine (tentative, held, confirmed, in_house, checked_out, cancelled, no_show) + append-only reservation_status_history."
+    }
   },
   {
     "id": "D-04",
@@ -841,7 +871,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-04: check-in/check-out, early/late charges, room move, upgrade and extension; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-04: check-in/check-out, early/late charges, room move, upgrade and extension; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "checkInReservation, checkOutReservation (early/late fees), modifyReservation (extensions), and atomic cross-category moveOrUpgradeReservationRoom."
+    }
   },
   {
     "id": "D-05",
@@ -859,7 +894,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-05: room assignment suggestions, housekeeping status, clean/dirty/inspected; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-05: room assignment suggestions, housekeeping status, clean/dirty/inspected; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "inventory_units.housekeeping_status (clean/dirty/inspected), dirty-room check-in guard, and rankUnitAssignmentSuggestions."
+    }
   },
   {
     "id": "D-06",
@@ -877,7 +917,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-06: multi-room, shared-room, linked and split-stay reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-06: multi-room, shared-room, linked and split-stay reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Multi-room reservation_rooms, sharer reservation_guests, and linked/split-stay parent_reservation_id."
+    }
   },
   {
     "id": "D-07",
@@ -918,7 +963,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-08: group check-in/out, rooming lists, room blocks, pickup and attrition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-08: group check-in/out, rooming lists, room blocks, pickup and attrition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "group_bookings (blocks/pickup/attrition), group rooming reservations, and groupBulkCheckInOrOut."
+    }
   },
   {
     "id": "D-09",
@@ -936,7 +986,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-09: waitlist, cancellation reinstatement and deposit deadline auto-release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-09: waitlist, cancellation reinstatement and deposit deadline auto-release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "waitlist_entries, reinstateCancelledReservation, and sweepExpiredDepositDeadlines."
+    }
   },
   {
     "id": "D-10",
@@ -954,7 +1009,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-10: day-use/hourly stay, long stay, complimentary and house-use bookings; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-10: day-use/hourly stay, long stay, complimentary and house-use bookings; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "stay_type supporting overnight, day_use, hourly, long_stay, complimentary, house_use with wall-time windows."
+    }
   },
   {
     "id": "D-11",
@@ -972,7 +1032,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-11: front-desk shift handover, cash drawer, lost-and-found and guest incidents; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-11: front-desk shift handover, cash drawer, lost-and-found and guest incidents; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "front_desk_shifts (cash drawer variance), front_desk_incidents, and lost_and_found_items."
+    }
   },
   {
     "id": "D-12",
@@ -1013,7 +1078,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-13: night audit, business date, cashier close and immutable day-close history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-13: night audit, business date, cashier close and immutable day-close history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Append-only night_audit_runs ledger + timezone-aware property current_business_date rollover (runNightAuditDayClose)."
+    }
   },
   {
     "id": "D-14",
@@ -1031,7 +1101,12 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate D-14: central reservations across properties with permission-based transfers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate D-14: central reservations across properties with permission-based transfers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS2": {
+      "status": "implemented_foundation_pending_ui_and_release",
+      "slice": "S2-2",
+      "evidence": "Permission-checked cross-property transferReservationAcrossProperties preserving immutable booking_source and canonical inventory authority."
+    }
   },
   {
     "id": "E-01",

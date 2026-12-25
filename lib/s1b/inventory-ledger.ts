@@ -496,7 +496,13 @@ async function appendMovement(
     businessDate: string;
     movementType: string;
     quantityDelta: number;
-    referenceType: "calendar" | "hold" | "block" | "allotment" | "overbooking";
+    referenceType:
+      | "calendar"
+      | "hold"
+      | "block"
+      | "allotment"
+      | "overbooking"
+      | "reservation";
     referenceId: string;
     calendarVersion: string | number;
     actorId: string | null;
@@ -1543,4 +1549,304 @@ export async function queryAvailabilitySnapshot(
     roomTypeName: rt.name,
     days,
   };
+}
+
+/**
+ * Atomically releases a committed hold (e.g. on reservation cancel, no-show, or modification)
+ * exactly once, decrementing committed_count, freeing unit-night locks, bumping coupled exclusive
+ * category versions, and appending immutable inventory_movements entries.
+ */
+export async function releaseCommittedInventoryHold(
+  db: PoolClient,
+  user: Actor | null,
+  propertyId: string,
+  holdId: string,
+  movementType:
+    "reservation_cancel" | "reservation_no_show" | "reservation_modify",
+  reservationId: string,
+  reason = "",
+  nowUtc = new Date(),
+) {
+  const hold = (
+    await db.query(
+      `SELECT id,room_type_id,unit_id,quantity,status,
+              to_char(check_in_date,'YYYY-MM-DD') AS check_in_date,
+              to_char(check_out_date,'YYYY-MM-DD') AS check_out_date
+       FROM inventory_holds WHERE id=$1 AND property_id=$2 FOR UPDATE`,
+      [holdId, propertyId],
+    )
+  ).rows[0];
+  if (!hold) throw new HttpError(404, "Committed hold not found");
+  if (hold.status !== "committed") {
+    return { released: false, status: hold.status as string };
+  }
+
+  const nextStatus =
+    movementType === "reservation_modify" ? "released" : "cancelled";
+  const claimed = await db.query(
+    "UPDATE inventory_holds SET status=$2,resolved_at=$3,resolution_reason=$4 WHERE id=$1 AND status='committed' RETURNING id",
+    [hold.id, nextStatus, nowUtc, reason || movementType],
+  );
+  if (!claimed.rowCount) {
+    return { released: false, status: "already_released" };
+  }
+
+  const ctx = await propertyTimingContext(db, propertyId, nowUtc);
+  const nights = enumerateStayDates(hold.check_in_date, hold.check_out_date);
+  const graph = await resolveCategoryExclusivityGraph(
+    db,
+    propertyId,
+    hold.room_type_id,
+  );
+  const coupledCalendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    graph.coupledRoomTypeIds,
+    nights,
+  );
+  const calRows = coupledCalendars.get(hold.room_type_id) ?? [];
+
+  await db.query(
+    "UPDATE inventory_unit_nights SET state='available',hold_id=NULL,version=version+1 WHERE property_id=$1 AND hold_id=$2",
+    [propertyId, hold.id],
+  );
+
+  for (const row of calRows) {
+    const updated = (
+      await db.query(
+        "UPDATE inventory_calendar SET committed_count=GREATEST(0,committed_count-$1),version=version+1 WHERE id=$2 RETURNING version",
+        [hold.quantity, row.id],
+      )
+    ).rows[0];
+    await appendMovement(db, {
+      propertyId,
+      roomTypeId: hold.room_type_id,
+      unitId: hold.unit_id ?? null,
+      stayDate: row.stay_date,
+      businessDate: ctx.businessDate,
+      movementType,
+      quantityDelta: hold.quantity,
+      referenceType: "reservation",
+      referenceId: reservationId,
+      calendarVersion: updated.version,
+      actorId: user?.id ?? null,
+      notes: reason,
+    });
+  }
+
+  for (const coupledRtId of graph.coupledRoomTypeIds) {
+    if (coupledRtId === hold.room_type_id) continue;
+    await db.query(
+      "UPDATE inventory_calendar SET version=version+1 WHERE property_id=$1 AND room_type_id=$2 AND stay_date = ANY($3::date[])",
+      [propertyId, coupledRtId, nights],
+    );
+  }
+
+  return { released: true, status: nextStatus };
+}
+
+/**
+ * Atomically moves or upgrades a committed reservation's physical unit assignment,
+ * enforcing exclusive parent/child unit conflict safety and cross-category calendar accounting.
+ */
+export async function moveCommittedUnitAssignment(
+  db: PoolClient,
+  user: Actor,
+  propertyId: string,
+  holdId: string,
+  targetUnitId: string,
+  reservationId: string,
+  reason = "room_move",
+  nowUtc = new Date(),
+) {
+  const hold = (
+    await db.query(
+      `SELECT id,room_type_id,unit_id,quantity,status,
+              to_char(check_in_date,'YYYY-MM-DD') AS check_in_date,
+              to_char(check_out_date,'YYYY-MM-DD') AS check_out_date
+       FROM inventory_holds WHERE id=$1 AND property_id=$2 FOR UPDATE`,
+      [holdId, propertyId],
+    )
+  ).rows[0];
+  if (!hold) throw new HttpError(404, "Hold not found for room move");
+  if (hold.status !== "committed" && hold.status !== "held") {
+    throw new HttpError(
+      409,
+      `Cannot move unit for hold in status ${hold.status}`,
+    );
+  }
+
+  const targetUnit = (
+    await db.query(
+      "SELECT id,room_type_id,is_sellable,status FROM inventory_units WHERE id=$1 AND property_id=$2",
+      [targetUnitId, propertyId],
+    )
+  ).rows[0];
+  if (
+    !targetUnit ||
+    !targetUnit.is_sellable ||
+    targetUnit.status !== "active"
+  ) {
+    throw new HttpError(409, "Target inventory unit is not sellable");
+  }
+
+  const ctx = await propertyTimingContext(db, propertyId, nowUtc);
+  const nights = enumerateStayDates(hold.check_in_date, hold.check_out_date);
+
+  const oldRtId = String(hold.room_type_id);
+  const newRtId = String(targetUnit.room_type_id);
+  const oldGraph = await resolveCategoryExclusivityGraph(
+    db,
+    propertyId,
+    oldRtId,
+  );
+  const newGraph =
+    newRtId === oldRtId
+      ? oldGraph
+      : await resolveCategoryExclusivityGraph(db, propertyId, newRtId);
+  const allRtIds = [
+    ...new Set([
+      ...oldGraph.coupledRoomTypeIds,
+      ...newGraph.coupledRoomTypeIds,
+    ]),
+  ].sort();
+
+  const calendars = await ensureAndLockCoupledCalendars(
+    db,
+    propertyId,
+    allRtIds,
+    nights,
+  );
+
+  // Lock target unit's full exclusive cluster and verify every night is available (or already held by this hold).
+  const targetCluster = await resolveExclusiveUnitCluster(
+    db,
+    propertyId,
+    targetUnitId,
+  );
+  const lockedUnits = await ensureAndLockUnitNights(
+    db,
+    propertyId,
+    targetCluster,
+    nights,
+  );
+  const conflict = lockedUnits.find(
+    (un) => un.state !== "available" && un.hold_id !== hold.id,
+  );
+  if (conflict) {
+    throw new HttpError(
+      409,
+      `Target unit or exclusive cluster is already ${conflict.state} on ${conflict.stay_date}`,
+    );
+  }
+
+  // If moving across room categories (upgrade/downgrade), check destination category capacity & transfer committed_count.
+  if (newRtId !== oldRtId) {
+    const newCalRows = calendars.get(newRtId) ?? [];
+    const oldCalRows = calendars.get(oldRtId) ?? [];
+    for (const row of newCalRows) {
+      const avail =
+        row.total_capacity +
+        row.authorized_overbooking -
+        row.blocked_count -
+        row.allotted_count -
+        row.held_count -
+        row.committed_count;
+      if (avail < hold.quantity) {
+        throw new HttpError(
+          409,
+          `Target category has insufficient availability on ${row.stay_date}`,
+        );
+      }
+    }
+    const countCol =
+      hold.status === "committed" ? "committed_count" : "held_count";
+    for (const row of oldCalRows) {
+      const upd = (
+        await db.query(
+          `UPDATE inventory_calendar SET ${countCol}=GREATEST(0,${countCol}-$1),version=version+1 WHERE id=$2 RETURNING version`,
+          [hold.quantity, row.id],
+        )
+      ).rows[0];
+      await appendMovement(db, {
+        propertyId,
+        roomTypeId: oldRtId,
+        unitId: hold.unit_id ?? null,
+        stayDate: row.stay_date,
+        businessDate: ctx.businessDate,
+        movementType: "room_move",
+        quantityDelta: hold.quantity,
+        referenceType: "reservation",
+        referenceId: reservationId,
+        calendarVersion: upd.version,
+        actorId: user.id,
+        notes: `move_out:${reason}`,
+      });
+    }
+    for (const row of newCalRows) {
+      const upd = (
+        await db.query(
+          `UPDATE inventory_calendar SET ${countCol}=${countCol}+$1,version=version+1 WHERE id=$2 RETURNING version`,
+          [hold.quantity, row.id],
+        )
+      ).rows[0];
+      await appendMovement(db, {
+        propertyId,
+        roomTypeId: newRtId,
+        unitId: targetUnitId,
+        stayDate: row.stay_date,
+        businessDate: ctx.businessDate,
+        movementType: "room_move",
+        quantityDelta: -hold.quantity,
+        referenceType: "reservation",
+        referenceId: reservationId,
+        calendarVersion: upd.version,
+        actorId: user.id,
+        notes: `move_in:${reason}`,
+      });
+    }
+  } else {
+    const calRows = calendars.get(oldRtId) ?? [];
+    for (const row of calRows) {
+      const upd = (
+        await db.query(
+          "UPDATE inventory_calendar SET version=version+1 WHERE id=$1 RETURNING version",
+          [row.id],
+        )
+      ).rows[0];
+      await appendMovement(db, {
+        propertyId,
+        roomTypeId: oldRtId,
+        unitId: targetUnitId,
+        stayDate: row.stay_date,
+        businessDate: ctx.businessDate,
+        movementType: "room_move",
+        quantityDelta: 0,
+        referenceType: "reservation",
+        referenceId: reservationId,
+        calendarVersion: upd.version,
+        actorId: user.id,
+        notes: reason,
+      });
+    }
+  }
+
+  // Release prior unit-nights and claim target unit-nights.
+  await db.query(
+    "UPDATE inventory_unit_nights SET state='available',hold_id=NULL,version=version+1 WHERE property_id=$1 AND hold_id=$2",
+    [propertyId, hold.id],
+  );
+  const nextUnitState = hold.status === "committed" ? "committed" : "held";
+  for (const dt of nights) {
+    await db.query(
+      "UPDATE inventory_unit_nights SET state=$1,hold_id=$2,version=version+1 WHERE property_id=$3 AND unit_id=$4 AND stay_date=$5",
+      [nextUnitState, hold.id, propertyId, targetUnitId, dt],
+    );
+  }
+  await db.query(
+    "UPDATE inventory_holds SET room_type_id=$1,unit_id=$2 WHERE id=$3",
+    [newRtId, targetUnitId, hold.id],
+  );
+
+  return { moved: true, fromUnitId: hold.unit_id, toUnitId: targetUnitId };
 }

@@ -82,6 +82,14 @@ import {
   updateUnitHousekeepingStatus,
 } from "../../../../lib/s2/reservation-service";
 import {
+  createPaymentIntent,
+  openOrGetReservationFolio,
+  postFolioLineItem,
+  reconcilePendingPayment,
+  requestAndProcessRefund,
+  reverseFolioLineItem,
+} from "../../../../lib/s2/payments-folio";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -418,6 +426,53 @@ export async function GET(
         ).rows;
         return { shifts, incidents, lostFound, nightAudits, waitlist };
       }
+      if (resource === "folios") {
+        const folios = (
+          await db.query(
+            "SELECT * FROM folios WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const intents = (
+          await db.query(
+            "SELECT * FROM payment_intents WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const refunds = (
+          await db.query(
+            "SELECT * FROM refunds WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const outbox = (
+          await db.query(
+            "SELECT * FROM booking_outbox_events WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { folios, intents, refunds, outbox };
+      }
+      if (resource === "folio-detail") {
+        const folioId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("folioId"));
+        const folio = (
+          await db.query(
+            "SELECT * FROM folios WHERE id=$1 AND property_id=$2",
+            [folioId, pid],
+          )
+        ).rows[0];
+        if (!folio) throw new HttpError(404, "Folio not found");
+        const items = (
+          await db.query(
+            "SELECT * FROM folio_line_items WHERE folio_id=$1 AND property_id=$2 ORDER BY id ASC",
+            [folioId, pid],
+          )
+        ).rows;
+        return { folio, items };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -662,6 +717,30 @@ export async function POST(
         record = await runNightAuditDayClose(db, u, pid, {
           markOverdueNoShows: Boolean(body.markOverdueNoShows),
         });
+      } else if (resource === "folios-open") {
+        record = await openOrGetReservationFolio(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.reservationId),
+        );
+      } else if (resource === "folio-line-items") {
+        record = await postFolioLineItem(db, u, pid, body);
+      } else if (resource === "folio-reverse") {
+        record = await reverseFolioLineItem(
+          db,
+          u,
+          pid,
+          z.coerce.bigint().parse(body.lineItemId),
+          z.string().trim().min(2).max(240).parse(body.reason),
+          z.string().trim().min(4).max(140).parse(body.idempotencyKey),
+        );
+      } else if (resource === "payment-intents") {
+        record = await createPaymentIntent(db, u, pid, body);
+      } else if (resource === "payment-reconcile") {
+        record = await reconcilePendingPayment(db, u, pid, body);
+      } else if (resource === "refunds") {
+        record = await requestAndProcessRefund(db, u, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

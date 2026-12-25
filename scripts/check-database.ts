@@ -71,6 +71,12 @@ try {
       "front_desk_incidents",
       "lost_and_found_items",
       "night_audit_runs",
+      "folios",
+      "payment_intents",
+      "refunds",
+      "folio_line_items",
+      "payment_events",
+      "booking_outbox_events",
     ];
     const tables = (
       await db.query(

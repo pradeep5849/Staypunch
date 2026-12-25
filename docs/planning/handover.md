@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S2 Slice S2-2 — Canonical Reservations, PMS Core, Groups, Night Audit & CRS)
+## Latest checkpoint — 2026-12-25 (Stage S2 Slice S2-3 — Folios, Append-Only Financial Ledger, PSP Boundary, Reconciliation & Refunds)
+
+- Date/time UTC: 2026-12-25T07:16:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution through Stage S2)
+- Task and requirement IDs: Implement Stage S2 Slice `S2-3` — Folios, append-only financial postings, provider-agnostic PSP adapter (`disabled` default in production; zero live charges), HMAC-SHA256 webhook verification & duplicate-callback idempotency, `pending_reconciliation` resolution, partial/full/over-refund protection, multi-currency settlement clarity, and durable booking outbox (`C-05`, `C-06`, `C-08`, `C-10`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s2-folios-payments-refunds` (from `main` `82696a7`)
+- Pushed commit SHA (preceding `main` commit): `82696a7` (PR #34 merge commit)
+- PR URL: Pending PR creation on `feat/s2-folios-payments-refunds`
+- Completed work:
+  - Merged PR #34 (`S2-2`, `82696a7`) after green `Validate` (`51745003968`) + `GitGuardian`.
+  - Added forward-only migration `db/migrations/20261214142000_s2_folios_payments_refunds.sql` (`folios`, append-only `folio_line_items`, `payment_intents`, append-only `payment_events`, `refunds`, `booking_outbox_events`) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Added `lib/s2/payments-folio.ts` and wired folio/payment/reconciliation/refund endpoints into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s2-payments-reconciliation.test.ts`) and PostgreSQL integration tests (`tests/integration/s2-payments-folios.test.ts`).
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+`test:integration`+76-table `db:restore-drill`, and `next build`) verified before push; authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S2-3` PR on green CI + GitGuardian, then implement final Stage S2 Slice `S2-4` (`feat/s2-booking-pms-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S2-3` PR checks, merge on green, then branch `feat/s2-booking-pms-ui` for Slice `S2-4`.
+- Approvals required: Pre-approved by owner for autonomous sequential Stage S2 execution with mandatory green CI + GitGuardian before merge.
+- Writer released: no (continuing autonomously to Slice `S2-4`)
+
+## Previous checkpoint — 2026-12-14 (Stage S2 Slice S2-2 — Canonical Reservations, PMS Core, Groups, Night Audit & CRS)
 
 - Date/time UTC: 2026-12-14T13:40:00Z
 - Outgoing agent: Antigravity

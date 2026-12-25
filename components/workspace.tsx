@@ -36,12 +36,31 @@ export function Workspace({
         "Rooms",
         "Inventory",
         "Rates",
+        "Reservations",
+        "Guests",
+        "Front Desk",
         "Staff",
         "Subscription",
         "Modules",
         "Support",
         "Settings",
       ];
+  const icons = [
+    "◫",
+    "⌂",
+    "▦",
+    "♧",
+    "◷",
+    "▤",
+    "◎",
+    "⚑",
+    "◇",
+    "☷",
+    "⌘",
+    "◉",
+    "⚙",
+    "≡",
+  ];
   return (
     <div className="workspace">
       <aside className="workspace-sidebar">
@@ -50,23 +69,22 @@ export function Workspace({
           {admin ? "PLATFORM CONTROL" : "PROPERTY WORKSPACE"}
         </div>
         <nav aria-label={admin ? "Administration" : "Property navigation"}>
-          {links.map((label, i) => (
-            <Link
-              key={label}
-              className={section === label.toLowerCase() ? "active" : ""}
-              href={i === 0 ? base : `${base}/${label.toLowerCase()}`}
-            >
-              <span className="nav-icon" aria-hidden="true">
-                {
-                  ["◫", "⌂", "▦", "♧", "◷", "◇", "☷", "⌘", "◉", "›", "⚙", "≡"][
-                    i
-                  ]
-                }
-              </span>
-              {admin && label === "Customers" ? "Users" : label}
-              {label === "Modules" && <span className="nav-dot" />}
-            </Link>
-          ))}
+          {links.map((label, i) => {
+            const slug = label.toLowerCase().replace(/\s+/g, "-");
+            return (
+              <Link
+                key={label}
+                className={section === slug ? "active" : ""}
+                href={i === 0 ? base : `${base}/${slug}`}
+              >
+                <span className="nav-icon" aria-hidden="true">
+                  {icons[i % icons.length]}
+                </span>
+                {admin && label === "Customers" ? "Users" : label}
+                {label === "Modules" && <span className="nav-dot" />}
+              </Link>
+            );
+          })}
         </nav>
         <details className="roadmap-navigation">
           <summary>All 39 planned modules</summary>

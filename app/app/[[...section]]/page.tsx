@@ -23,6 +23,11 @@ import {
   GlobalOnboardingSetup,
   QuotePreviewSimulator,
 } from "../../../components/s1b-workspace-tools";
+import {
+  S2FrontDeskWorkbench,
+  S2GuestWorkbench,
+  S2ReservationWorkbench,
+} from "../../../components/s2-workspace-tools";
 import { Workspace } from "../../../components/workspace";
 import { PageTitle, Panel, Empty, Badge } from "../../../components/ui";
 import { Form, Field, Select, Textarea } from "../../../components/forms";
@@ -44,6 +49,9 @@ export default async function Customer({
       "rooms",
       "inventory",
       "rates",
+      "reservations",
+      "guests",
+      "front-desk",
       "staff",
       "subscription",
       "modules",
@@ -56,7 +64,7 @@ export default async function Customer({
   const data = await transaction(u.id, async (db) => {
     const properties = (
       await db.query(
-        "SELECT p.*,m.role FROM properties p JOIN memberships m ON m.property_id=p.id WHERE m.user_id=$1 ORDER BY p.created_at",
+        "SELECT p.*,m.role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p JOIN memberships m ON m.property_id=p.id WHERE m.user_id=$1 ORDER BY p.created_at",
         [u.id],
       )
     ).rows;
@@ -69,12 +77,17 @@ export default async function Customer({
         [p.id],
       )
     ).rows;
-    const s1bSchema = (
+    const schemaFlags = (
       await db.query(
-        "SELECT to_regclass('public.inventory_units') IS NOT NULL AS has_s1b1, to_regclass('public.inventory_blocks') IS NOT NULL AS has_s1b2, to_regclass('public.rate_plans') IS NOT NULL AS has_s1b3",
+        `SELECT to_regclass('public.inventory_units') IS NOT NULL AS has_s1b1,
+                to_regclass('public.inventory_blocks') IS NOT NULL AS has_s1b2,
+                to_regclass('public.rate_plans') IS NOT NULL AS has_s1b3,
+                to_regclass('public.guests') IS NOT NULL AS has_s21,
+                to_regclass('public.reservations') IS NOT NULL AS has_s22,
+                to_regclass('public.folios') IS NOT NULL AS has_s23`,
       )
     ).rows[0];
-    const units = s1bSchema.has_s1b1
+    const units = schemaFlags.has_s1b1
       ? (
           await db.query(
             "SELECT u.*,rt.name AS room_type_name FROM inventory_units u JOIN room_types rt ON rt.id=u.room_type_id WHERE u.property_id=$1 ORDER BY u.unit_code LIMIT 100",
@@ -82,7 +95,7 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const buildings = s1bSchema.has_s1b1
+    const buildings = schemaFlags.has_s1b1
       ? (
           await db.query(
             "SELECT * FROM buildings WHERE property_id=$1 ORDER BY sort_order,name",
@@ -90,7 +103,7 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const blocks = s1bSchema.has_s1b2
+    const blocks = schemaFlags.has_s1b2
       ? (
           await db.query(
             "SELECT b.*,rt.name AS room_type_name,to_char(b.start_date,'YYYY-MM-DD') AS start_iso,to_char(b.end_date,'YYYY-MM-DD') AS end_iso FROM inventory_blocks b JOIN room_types rt ON rt.id=b.room_type_id WHERE b.property_id=$1 ORDER BY b.created_at DESC LIMIT 30",
@@ -98,7 +111,7 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const allotments = s1bSchema.has_s1b2
+    const allotments = schemaFlags.has_s1b2
       ? (
           await db.query(
             "SELECT a.*,rt.name AS room_type_name,to_char(a.start_date,'YYYY-MM-DD') AS start_iso,to_char(a.end_date,'YYYY-MM-DD') AS end_iso,to_char(a.release_date,'YYYY-MM-DD') AS release_iso FROM inventory_allotments a JOIN room_types rt ON rt.id=a.room_type_id WHERE a.property_id=$1 ORDER BY a.created_at DESC LIMIT 30",
@@ -106,7 +119,7 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const ratePlans = s1bSchema.has_s1b3
+    const ratePlans = schemaFlags.has_s1b3
       ? (
           await db.query(
             "SELECT rp.*,rt.name AS room_type_name FROM rate_plans rp JOIN room_types rt ON rt.id=rp.room_type_id WHERE rp.property_id=$1 ORDER BY rp.code",
@@ -114,7 +127,7 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const taxRules = s1bSchema.has_s1b3
+    const taxRules = schemaFlags.has_s1b3
       ? (
           await db.query(
             "SELECT *,to_char(effective_from,'YYYY-MM-DD') AS eff_from,to_char(effective_to,'YYYY-MM-DD') AS eff_to FROM tax_rules WHERE property_id=$1 ORDER BY calculation_order,code",
@@ -122,10 +135,101 @@ export default async function Customer({
           )
         ).rows
       : [];
-    const overrides = s1bSchema.has_s1b3
+    const overrides = schemaFlags.has_s1b3
       ? (
           await db.query(
             "SELECT r.*,rp.code AS rate_plan_code,to_char(r.stay_date,'YYYY-MM-DD') AS stay_iso FROM rate_override_requests r JOIN rate_plans rp ON rp.id=r.rate_plan_id WHERE r.property_id=$1 ORDER BY r.created_at DESC LIMIT 30",
+            [p.id],
+          )
+        ).rows
+      : [];
+    const guests = schemaFlags.has_s21
+      ? (
+          await db.query(
+            "SELECT id,full_name,email,phone,vip_tier FROM guests WHERE organization_id=$1 AND merged_into_guest_id IS NULL ORDER BY created_at DESC LIMIT 100",
+            [p.organization_id],
+          )
+        ).rows
+      : [];
+    const regTemplates = schemaFlags.has_s21
+      ? (
+          await db.query(
+            "SELECT id,name,locale FROM registration_card_templates WHERE property_id=$1 ORDER BY is_default DESC,name",
+            [p.id],
+          )
+        ).rows
+      : [];
+    const regCards = schemaFlags.has_s21
+      ? (
+          await db.query(
+            "SELECT id,reservation_ref,signed_by_name,to_char(business_date,'YYYY-MM-DD') AS business_date_iso FROM guest_registration_cards WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+            [p.id],
+          )
+        ).rows
+      : [];
+    const promoCodes = schemaFlags.has_s21
+      ? (
+          await db.query(
+            "SELECT id,code,kind,name,discount_type,discount_value::text,currency_code,used_count FROM promo_codes WHERE property_id=$1 ORDER BY active DESC,code",
+            [p.id],
+          )
+        ).rows
+      : [];
+    const reservations = schemaFlags.has_s22
+      ? (
+          await db.query(
+            `SELECT r.id,r.confirmation_code,g.full_name AS guest_name,r.booking_source,r.stay_type,
+                    r.status,r.payment_status,r.channel_sync_status,
+                    to_char(r.check_in_date,'YYYY-MM-DD') AS check_in_iso,
+                    to_char(r.check_out_date,'YYYY-MM-DD') AS check_out_iso,
+                    r.currency_code,r.quoted_total_minor::text
+             FROM reservations r
+             JOIN guests g ON g.id=r.primary_guest_id
+             WHERE r.property_id=$1
+             ORDER BY r.check_in_date DESC, r.created_at DESC LIMIT 100`,
+            [p.id],
+          )
+        ).rows
+      : [];
+    const groupBookings = schemaFlags.has_s22
+      ? (
+          await db.query(
+            `SELECT id,group_code,name,status,
+                    to_char(arrival_date,'YYYY-MM-DD') AS arrival_iso,
+                    to_char(departure_date,'YYYY-MM-DD') AS departure_iso,
+                    contracted_rooms,picked_up_rooms
+             FROM group_bookings WHERE property_id=$1 ORDER BY arrival_date DESC LIMIT 50`,
+            [p.id],
+          )
+        ).rows
+      : [];
+    const shiftsCount = schemaFlags.has_s22
+      ? Number(
+          (
+            await db.query(
+              "SELECT count(*)::int AS c FROM front_desk_shifts WHERE property_id=$1",
+              [p.id],
+            )
+          ).rows[0].c,
+        )
+      : 0;
+    const nightAuditsCount = schemaFlags.has_s22
+      ? Number(
+          (
+            await db.query(
+              "SELECT count(*)::int AS c FROM night_audit_runs WHERE property_id=$1",
+              [p.id],
+            )
+          ).rows[0].c,
+        )
+      : 0;
+    const folios = schemaFlags.has_s23
+      ? (
+          await db.query(
+            `SELECT id,folio_number,reservation_id,currency_code,settlement_currency_code,status,
+                    total_charges_minor::text,total_taxes_minor::text,
+                    total_payments_minor::text,balance_minor::text
+             FROM folios WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50`,
             [p.id],
           )
         ).rows
@@ -174,6 +278,15 @@ export default async function Customer({
       ratePlans,
       taxRules,
       overrides,
+      guests,
+      regTemplates,
+      regCards,
+      promoCodes,
+      reservations,
+      groupBookings,
+      shiftsCount,
+      nightAuditsCount,
+      folios,
       amenities,
       staff,
       invitations,
@@ -207,6 +320,15 @@ export default async function Customer({
     ratePlans,
     taxRules,
     overrides,
+    guests,
+    regTemplates,
+    regCards,
+    promoCodes,
+    reservations,
+    groupBookings,
+    shiftsCount,
+    nightAuditsCount,
+    folios,
     amenities,
     staff,
     invitations,
@@ -235,6 +357,18 @@ export default async function Customer({
     rates: [
       "Global rate & tax foundations.",
       "Configure currency-native rate plans, worldwide tax rules, overrides and deterministic quote previews. Live sales remain Coming Soon.",
+    ],
+    reservations: [
+      "Reservations & folio foundations.",
+      "Canonical stay lifecycle, atomic inventory commits, append-only folios and hosted booking preview. Live PSP & OTA modules remain Coming Soon.",
+    ],
+    guests: [
+      "Guest CRM & consent foundations.",
+      "Manage organization-scoped profiles, append-only privacy consents, printable registration cards and promo/voucher codes.",
+    ],
+    "front-desk": [
+      "Front desk & night audit foundations.",
+      "Housekeeping readiness, group blocks, shift cash-drawer handover and immutable business-date day-close.",
     ],
     staff: [
       "Great stays start with your team.",
@@ -1298,6 +1432,54 @@ export default async function Customer({
             </Form>
           </Panel>
         </div>
+      )}
+      {section === "reservations" && (
+        <S2ReservationWorkbench
+          propertyId={p.id}
+          propertyName={p.name}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+          ratePlans={ratePlans.map((rp) => ({
+            id: rp.id,
+            code: rp.code,
+            name: rp.name,
+            room_type_id: rp.room_type_id,
+            base_rate_minor: String(rp.base_rate_minor),
+          }))}
+          guests={guests}
+          reservations={reservations}
+          folios={folios}
+        />
+      )}
+      {section === "guests" && (
+        <S2GuestWorkbench
+          propertyId={p.id}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          guests={guests}
+          templates={regTemplates}
+          cards={regCards}
+          promos={promoCodes}
+        />
+      )}
+      {section === "front-desk" && (
+        <S2FrontDeskWorkbench
+          propertyId={p.id}
+          businessDate={
+            p.business_date_iso || new Date().toISOString().slice(0, 10)
+          }
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          units={units.map((u) => ({
+            id: u.id,
+            unit_code: u.unit_code,
+            name: u.name,
+            room_type_name: u.room_type_name,
+            housekeeping_status: u.housekeeping_status,
+          }))}
+          groups={groupBookings}
+          shiftsCount={shiftsCount}
+          nightAuditsCount={nightAuditsCount}
+        />
       )}
       {section === "settings" && <AccountSecurity user={u} />}
       {section === "settings" && (

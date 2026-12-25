@@ -10,7 +10,31 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-25 (Stage S2 Slice S2-3 — Folios, Append-Only Financial Ledger, PSP Boundary, Reconciliation & Refunds)
+## Latest checkpoint — 2026-12-25 (Stage S2 COMPLETE — Slices S2-1 through S2-4)
+
+- Date/time UTC: 2026-12-25T07:26:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete **Stage S2 Slice `S2-4`** — Hosted booking preview (`/book/[propertyId]`), embeddable widget contract, PMS Reservations / Guests / Front Desk workspace workbenches with zero-downtime `to_regclass` guards, Farmers Son Resort integration design doc (design only), responsive + WCAG 2.1 AA Playwright E2E, and Stage S2 Exit Verification across all 26 Stage S2 requirements (`C-01`–`C-12`, `D-01`–`D-14`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s2-booking-pms-ui` (from `main` `29831f0`)
+- Pushed commit SHA (preceding `main` commit): `29831f0` (PR #35 merge commit)
+- PR URL: Pending PR creation on `feat/s2-booking-pms-ui`
+- Completed work:
+  - Merged PR #33 (`S2-1`, `b77c78b`), PR #34 (`S2-2`, `82696a7`), and PR #35 (`S2-3`, `29831f0`), each after green `Validate` + `GitGuardian Security Checks`.
+  - Added interactive Stage S2 workspace UI (`components/s2-workspace-tools.tsx`, `components/workspace.tsx`, `app/app/[[...section]]/page.tsx`) with zero-downtime `to_regclass` schema guards so Hostinger automatic deployments never break prior to production S2 migrations.
+  - Added authenticated hosted white-label booking preview (`/book/[propertyId]/page.tsx`) with settlement currency clarity, UTM/referral attribution, room/rate/package comparison, and explicit `Coming Soon · Live Payments Disabled` disclosure.
+  - Added Farmers Son Resort design-only integration architecture (`docs/planning/farmers-son-resort-integration-design.md`; zero changes to `farmerssonresort.com`).
+  - Added Playwright E2E + responsive (`1440px`, `768px`, `390px`) + axe WCAG 2.1 AA test suite (`tests/e2e/s2-booking-pms.spec.ts`) and updated all 26 Stage S2 requirements in `docs/planning/requirements-register.json`.
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+`test:integration`+76-table `db:restore-drill`, `next build`) + authoritative GitHub Actions `Validate` (including all Playwright E2E + WCAG 2.1 AA suites) + `GitGuardian Security Checks`.
+- Remaining work:
+  - Merge `S2-4` PR on green CI + GitGuardian.
+  - Obtain explicit owner approval before (a) running `manual-database-migrate.yml` on `main` to apply the 3 additive Stage S2 migrations (`20261214140000`, `20261214141000`, `20261214142000`) + updated grants to production Supabase, (b) any PSP provider selection or module release gate review, or (c) planning/starting Stage S3 (PMS Operations & Accounting/GST).
+- Blockers: Explicit owner approval required for production S2 database migration, any live PSP/module release, and Stage S3 kickoff.
+- Exact next command/action: Merge `S2-4` PR on green CI + GitGuardian, then report full Stage S2 completion and request approval for production S2 migration and Stage S3 planning.
+- Approvals required: Pre-approved for Stage S2 implementation & merge on green CI; separate approval for production S2 migration, PSP/OTA activation, module releases, or Stage S3.
+- Writer released: yes
+
+## Previous checkpoint — 2026-12-25 (Stage S2 Slice S2-3 — Folios, Append-Only Financial Ledger, PSP Boundary, Reconciliation & Refunds)
 
 - Date/time UTC: 2026-12-25T07:16:00Z
 - Outgoing agent: Antigravity

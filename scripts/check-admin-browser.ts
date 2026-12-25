@@ -24,8 +24,12 @@ try {
     `Production admin browser validation passed: ${JSON.stringify(result)}`,
   );
 } catch (error) {
+  const details =
+    error instanceof AdminValidationError && error.diagnostics
+      ? ` Diagnostics: ${JSON.stringify(error.diagnostics)}`
+      : "";
   console.error(
-    `Admin browser validation failed at ${error instanceof AdminValidationError ? error.stage : startupStage}. No page data or credentials were logged.`,
+    `Admin browser validation failed at ${error instanceof AdminValidationError ? error.stage : startupStage}.${details} No page data or credentials were logged.`,
   );
   process.exitCode = 1;
 } finally {

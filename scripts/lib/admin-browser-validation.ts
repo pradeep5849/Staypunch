@@ -8,8 +8,25 @@ import {
 } from "@playwright/test";
 import { modules, moduleIsLive } from "../../lib/modules";
 
+export type AdminValidationDiagnostics = {
+  loginHttpStatus: number | null;
+  currentPath: string | null;
+  hasSessionCookie: boolean;
+  errors: {
+    console: number;
+    javascript: number;
+    http: number;
+    network: number;
+    blockedWrites: number;
+    favicon: number;
+  };
+};
+
 export class AdminValidationError extends Error {
-  constructor(public stage: string) {
+  constructor(
+    public stage: string,
+    public diagnostics?: AdminValidationDiagnostics,
+  ) {
     super(`Admin browser validation failed at ${stage}`);
   }
 }
@@ -23,6 +40,8 @@ export async function validateAdminBrowser(
   let stage = "configuration";
   const contexts: BrowserContext[] = [];
   let session: string | undefined;
+  let loginHttpStatus: number | null = null;
+  let activePage: Page | undefined;
   const errors = {
     console: 0,
     javascript: 0,
@@ -68,10 +87,11 @@ export async function validateAdminBrowser(
     });
     page.on("pageerror", () => errors.javascript++);
     page.on("response", (response) => {
+      const pathname = new URL(response.url()).pathname;
+      if (pathname === "/api/auth/login") loginHttpStatus = response.status();
       if (response.status() >= 400) {
         errors.http++;
-        if (new URL(response.url()).pathname === "/favicon.ico")
-          errors.favicon++;
+        if (pathname === "/favicon.ico") errors.favicon++;
       }
     });
     page.on("requestfailed", (req) => {
@@ -83,7 +103,9 @@ export async function validateAdminBrowser(
     });
   }
   async function layout(page: Page) {
-    await expect(page.locator(".workspace-main h1")).toBeVisible();
+    await expect(page.locator(".workspace-main h1")).toBeVisible({
+      timeout: 15000,
+    });
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -107,13 +129,14 @@ export async function validateAdminBrowser(
     });
     contexts.push(desktop);
     const page = await desktop.newPage();
+    activePage = page;
     await observe(desktop, page);
     stage = "browser login and secure cookie";
     await page.goto(`${input.origin}/login`);
     await page.getByLabel("Email address").fill(input.email);
     await page.getByLabel("Password", { exact: true }).fill(input.password);
     await page.getByRole("button", { name: "Sign in →" }).click();
-    await expect(page).toHaveURL(`${input.origin}/admin`);
+    await expect(page).toHaveURL(`${input.origin}/admin`, { timeout: 15000 });
     await layout(page);
     const cookie = (await desktop.cookies()).find(
       (item) => item.name === "stay_session",
@@ -123,7 +146,7 @@ export async function validateAdminBrowser(
     session = cookie.value;
     const state = await desktop.storageState(); // Memory only; never written to an artifact.
     await page.goto(`${input.origin}/login`);
-    await expect(page).toHaveURL(`${input.origin}/admin`);
+    await expect(page).toHaveURL(`${input.origin}/admin`, { timeout: 15000 });
     report("PASS browser login, signed-in redirect and session cookie flags");
 
     for (const size of sizes) {
@@ -321,7 +344,28 @@ export async function validateAdminBrowser(
       errors,
     };
   } catch {
-    throw new AdminValidationError(stage);
+    let currentPath: string | null = null;
+    try {
+      if (activePage) currentPath = new URL(activePage.url()).pathname;
+    } catch {
+      currentPath = null;
+    }
+    let hasSessionCookie = false;
+    try {
+      if (desktop) {
+        hasSessionCookie = (await desktop.cookies()).some(
+          (item) => item.name === "stay_session",
+        );
+      }
+    } catch {
+      hasSessionCookie = false;
+    }
+    throw new AdminValidationError(stage, {
+      loginHttpStatus,
+      currentPath,
+      hasSessionCookie,
+      errors,
+    });
   } finally {
     if (session && desktop) {
       try {

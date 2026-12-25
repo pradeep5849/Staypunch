@@ -67,7 +67,7 @@ export default async function HostedBookingPreviewPage({
     const packages = hasPackages
       ? (
           await db.query(
-            "SELECT id,code,name,description FROM packages WHERE property_id=$1 AND is_active=true ORDER BY code",
+            "SELECT id,code,name,currency_code,to_char(start_date,'YYYY-MM-DD') AS start_iso,to_char(end_date,'YYYY-MM-DD') AS end_iso FROM packages WHERE property_id=$1 AND is_active=true ORDER BY code",
             [prop.id],
           )
         ).rows
@@ -189,7 +189,8 @@ export default async function HostedBookingPreviewPage({
             <ul>
               {data.packages.map((pkg) => (
                 <li key={pkg.id}>
-                  <strong>{pkg.name}</strong> ({pkg.code}) — {pkg.description}
+                  <strong>{pkg.name}</strong> ({pkg.code}) · {pkg.currency_code}{" "}
+                  · {pkg.start_iso} → {pkg.end_iso}
                 </li>
               ))}
             </ul>

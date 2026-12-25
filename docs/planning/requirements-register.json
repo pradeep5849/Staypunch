@@ -565,7 +565,12 @@
     "stageS2": {
       "status": "implemented_preview_coming_soon_pending_release",
       "slice": "S2-4",
-      "evidence": "Authenticated white-label hosted booking preview (/book/[propertyId]), embeddable iframe widget generator in S2ReservationWorkbench, and Farmers Son Resort design-only architecture (docs/planning/farmers-son-resort-integration-design.md)."
+      "evidence": "Authenticated white-label hosted booking preview (/book/[propertyId]), embeddable iframe widget generator in S2ReservationWorkbench, and Farmers Son Resort design-only architecture (docs/planning/farmers-son-resort-integration-design.md).",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -588,7 +593,12 @@
     "stageS2": {
       "status": "implemented_preview_coming_soon_pending_release",
       "slice": "S2-4",
-      "evidence": "Responsive room/rate comparison and packages/upsells preview in /book/[propertyId] and S1B/S2 quote preview tools verified across 1440px/768px/390px."
+      "evidence": "Responsive room/rate comparison and packages/upsells preview in /book/[propertyId] and S1B/S2 quote preview tools verified across 1440px/768px/390px.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -611,7 +621,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "createReservation revalidates live S1B quote fingerprint & availability before acquiring atomic holds and committing (lib/s2/reservation-service.ts)."
+      "evidence": "createReservation revalidates live S1B quote fingerprint & availability before acquiring atomic holds and committing (lib/s2/reservation-service.ts).",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -634,7 +649,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_booking_flow",
       "slice": "S2-1",
-      "evidence": "Guest details, append-only policy/marketing consent ledger, and property-scoped promo_codes (promo, voucher, gift_card, referral, member_rate) with integer minor-unit balance tracking in lib/s2/guest-crm.ts."
+      "evidence": "Guest details, append-only policy/marketing consent ledger, and property-scoped promo_codes (promo, voucher, gift_card, referral, member_rate) with integer minor-unit balance tracking in lib/s2/guest-crm.ts.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -657,7 +677,12 @@
     "stageS2": {
       "status": "implemented_psp_boundary_disabled_live_pending_approval",
       "slice": "S2-3",
-      "evidence": "payment_intents & resolvePaymentAdapter supporting deposit/full/pay_at_property/UPI/cards/netbanking via provider-agnostic boundary defaulting to disabled in production (lib/s2/payments-folio.ts, D-012)."
+      "evidence": "payment_intents & resolvePaymentAdapter supporting deposit/full/pay_at_property/UPI/cards/netbanking via provider-agnostic boundary defaulting to disabled in production (lib/s2/payments-folio.ts, D-012).",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -680,7 +705,12 @@
     "stageS2": {
       "status": "implemented_and_verified_in_integration",
       "slice": "S2-3",
-      "evidence": "Constant-time HMAC-SHA256 webhook verification, 10x duplicate-callback idempotency yielding 1 folio posting + 1 confirmation + 1 outbox event, timeout/uncertain -> pending_reconciliation -> reconcilePendingPayment verified in tests/integration/s2-payments-folios.test.ts."
+      "evidence": "Constant-time HMAC-SHA256 webhook verification, 10x duplicate-callback idempotency yielding 1 folio posting + 1 confirmation + 1 outbox event, timeout/uncertain -> pending_reconciliation -> reconcilePendingPayment verified in tests/integration/s2-payments-folios.test.ts.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -703,7 +733,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Unique confirmation_code, quoted minor-unit totals, and immutable cancellation_policy_snapshot stored per reservation (reservations table)."
+      "evidence": "Unique confirmation_code, quoted minor-unit totals, and immutable cancellation_policy_snapshot stored per reservation (reservations table).",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -726,7 +761,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-3",
-      "evidence": "Added requestAndProcessRefund (partial, full, and over-refund rejection with append-only folio refund postings) alongside modify/cancel eligibility from S2-2."
+      "evidence": "Added requestAndProcessRefund (partial, full, and over-refund rejection with append-only folio refund postings) alongside modify/cancel eligibility from S2-2.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -749,7 +789,12 @@
     "stageS2": {
       "status": "implemented_attribution_foundation_pending_release",
       "slice": "S2-4",
-      "evidence": "UTM source/medium/campaign & referral attribution capture on reservations.attribution and /book/[propertyId], plus GA4/Ads PostMessage contract documented in integration design."
+      "evidence": "UTM source/medium/campaign & referral attribution capture on reservations.attribution and /book/[propertyId], plus GA4/Ads PostMessage contract documented in integration design.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -772,7 +817,12 @@
     "stageS2": {
       "status": "implemented_and_verified_in_e2e",
       "slice": "S2-4",
-      "evidence": "Multi-currency display-vs-settlement disclosure verified in /book/[propertyId] Playwright E2E and KWD 3-decimal integration tests."
+      "evidence": "Multi-currency display-vs-settlement disclosure verified in /book/[propertyId] Playwright E2E and KWD 3-decimal integration tests.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -795,7 +845,12 @@
     "stageS2": {
       "status": "implemented_preview_fundamentals_pending_release",
       "slice": "S2-4",
-      "evidence": "Fast SSR mobile-first /book/[propertyId] preview, social/UTM booking link & widget snippet, and zero horizontal overflow at 390px verified by Playwright."
+      "evidence": "Fast SSR mobile-first /book/[propertyId] preview, social/UTM booking link & widget snippet, and zero horizontal overflow at 390px verified by Playwright.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -818,7 +873,12 @@
     "stageS2": {
       "status": "implemented_promo_referral_foundation_pending_s5",
       "slice": "S2-4",
-      "evidence": "Member-rate and referral codes in promo_codes + ?ref= attribution capture in /book/[propertyId]; full loyalty points/abandoned recovery continues in Stage S5."
+      "evidence": "Member-rate and referral codes in promo_codes + ?ref= attribution capture in /book/[propertyId]; full loyalty points/abandoned recovery continues in Stage S5.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -841,7 +901,12 @@
     "stageS2": {
       "status": "implemented_foundation_ui_verified_in_e2e",
       "slice": "S2-4",
-      "evidence": "Interactive reservation diary, validated lifecycle actions, and room move/modify backend verified via Playwright E2E and WCAG 2.1 AA axe audit."
+      "evidence": "Interactive reservation diary, validated lifecycle actions, and room move/modify backend verified via Playwright E2E and WCAG 2.1 AA axe audit.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -864,7 +929,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Immutable booking_source supporting direct_web, direct_widget, walk_in, phone, travel_agent, group, corporate, ota, crs_transfer."
+      "evidence": "Immutable booking_source supporting direct_web, direct_widget, walk_in, phone, travel_agent, group, corporate, ota, crs_transfer.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -887,7 +957,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Strict reservation state machine (tentative, held, confirmed, in_house, checked_out, cancelled, no_show) + append-only reservation_status_history."
+      "evidence": "Strict reservation state machine (tentative, held, confirmed, in_house, checked_out, cancelled, no_show) + append-only reservation_status_history.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -910,7 +985,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "checkInReservation, checkOutReservation (early/late fees), modifyReservation (extensions), and atomic cross-category moveOrUpgradeReservationRoom."
+      "evidence": "checkInReservation, checkOutReservation (early/late fees), modifyReservation (extensions), and atomic cross-category moveOrUpgradeReservationRoom.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -933,7 +1013,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "inventory_units.housekeeping_status (clean/dirty/inspected), dirty-room check-in guard, and rankUnitAssignmentSuggestions."
+      "evidence": "inventory_units.housekeeping_status (clean/dirty/inspected), dirty-room check-in guard, and rankUnitAssignmentSuggestions.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -956,7 +1041,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Multi-room reservation_rooms, sharer reservation_guests, and linked/split-stay parent_reservation_id."
+      "evidence": "Multi-room reservation_rooms, sharer reservation_guests, and linked/split-stay parent_reservation_id.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -979,7 +1069,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-1",
-      "evidence": "Migration 20261214140000_s2_guest_crm_consent.sql (guests, append-only guest_consents, guest_notes) + lib/s2/guest-crm.ts (normalization, duplicate scoring, non-destructive merge, anonymization) + unit & PostgreSQL RLS integration tests."
+      "evidence": "Migration 20261214140000_s2_guest_crm_consent.sql (guests, append-only guest_consents, guest_notes) + lib/s2/guest-crm.ts (normalization, duplicate scoring, non-destructive merge, anonymization) + unit & PostgreSQL RLS integration tests.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1002,7 +1097,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "group_bookings (blocks/pickup/attrition), group rooming reservations, and groupBulkCheckInOrOut."
+      "evidence": "group_bookings (blocks/pickup/attrition), group rooming reservations, and groupBulkCheckInOrOut.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1025,7 +1125,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "waitlist_entries, reinstateCancelledReservation, and sweepExpiredDepositDeadlines."
+      "evidence": "waitlist_entries, reinstateCancelledReservation, and sweepExpiredDepositDeadlines.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1048,7 +1153,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "stay_type supporting overnight, day_use, hourly, long_stay, complimentary, house_use with wall-time windows."
+      "evidence": "stay_type supporting overnight, day_use, hourly, long_stay, complimentary, house_use with wall-time windows.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1071,7 +1181,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "front_desk_shifts (cash drawer variance), front_desk_incidents, and lost_and_found_items."
+      "evidence": "front_desk_shifts (cash drawer variance), front_desk_incidents, and lost_and_found_items.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1094,7 +1209,12 @@
     "stageS2": {
       "status": "implemented_foundation_ui_verified_in_e2e",
       "slice": "S2-4",
-      "evidence": "Configurable registration card template & printable snapshot capture UI in /app/guests verified via Playwright E2E."
+      "evidence": "Configurable registration card template & printable snapshot capture UI in /app/guests verified via Playwright E2E.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1117,7 +1237,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Append-only night_audit_runs ledger + timezone-aware property current_business_date rollover (runNightAuditDayClose)."
+      "evidence": "Append-only night_audit_runs ledger + timezone-aware property current_business_date rollover (runNightAuditDayClose).",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1140,7 +1265,12 @@
     "stageS2": {
       "status": "implemented_foundation_pending_ui_and_release",
       "slice": "S2-2",
-      "evidence": "Permission-checked cross-property transferReservationAcrossProperties preserving immutable booking_source and canonical inventory authority."
+      "evidence": "Permission-checked cross-property transferReservationAcrossProperties preserving immutable booking_source and canonical inventory authority.",
+      "productionMigrationRunId": "51749313797",
+      "mailerCheckRunId": "51749557782",
+      "smtpVerifyRunId": "51749560612",
+      "productionDatabaseVerified": true,
+      "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); stay_mailer (51749557782) and SMTP TLS/auth (51749560612) passed. Live Hostinger admin browser re-check pending timeout/telemetry update."
     }
   },
   {
@@ -1160,7 +1290,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate E-01: two-way reservations, modifications, cancellations, rates and availability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-01: two-way reservations, modifications, cancellations, rates and availability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.1", "E-03.8", "E-03.9"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-02",
@@ -1179,7 +1316,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-02: oTA mapping: property, room type, rate plan, occupancy, currency and tax basis; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-02: oTA mapping: property, room type, rate plan, occupancy, currency and tax basis; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.5", "E-03.6"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-03",
@@ -1198,7 +1342,89 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate E-03: adapter framework for Booking.com, Expedia, Agoda, MakeMyTrip, Goibibo, Airbnb and others; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-03: adapter framework for Booking.com, Expedia, Agoda, MakeMyTrip, Goibibo, Airbnb and others; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": [
+        "E-03.1",
+        "E-03.2",
+        "E-03.3",
+        "E-03.4",
+        "E-03.5",
+        "E-03.6",
+        "E-03.7",
+        "E-03.8",
+        "E-03.9",
+        "E-03.10",
+        "E-03.11",
+        "E-03.12"
+      ],
+      "amendments": [
+        {
+          "id": "E-03.1",
+          "decision": "D-013",
+          "requirement": "Common provider-independent OTA adapter interface decoupled from core PMS, inventory, rates, reservations and booking engine."
+        },
+        {
+          "id": "E-03.2",
+          "decision": "D-013",
+          "requirement": "SU API supported as an optional connectivity provider without introducing SU-specific dependencies into core PMS."
+        },
+        {
+          "id": "E-03.3",
+          "decision": "D-013",
+          "requirement": "AxisRooms and alternative connectivity providers supported behind the same adapter contract, subject to API availability and commercial approval."
+        },
+        {
+          "id": "E-03.4",
+          "decision": "D-013",
+          "requirement": "Direct OTA adapters for Booking.com, Agoda, Expedia, Airbnb, MakeMyTrip, Goibibo and other approved channels."
+        },
+        {
+          "id": "E-03.5",
+          "decision": "D-013",
+          "requirement": "Property-wise and OTA-wise connectivity provider selection and routing."
+        },
+        {
+          "id": "E-03.6",
+          "decision": "D-013",
+          "requirement": "Provider-specific capabilities, credentials, room/rate mappings and certification tracking."
+        },
+        {
+          "id": "E-03.7",
+          "decision": "D-013",
+          "requirement": "Controlled zero-duplicate migration cutover between third-party connectivity providers and direct OTA integrations."
+        },
+        {
+          "id": "E-03.8",
+          "decision": "D-013",
+          "requirement": "Structural prevention of duplicate synchronization, duplicate reservations and inventory conflicts (enforced active single-provider route per property/channel and canonical inventory locking)."
+        },
+        {
+          "id": "E-03.9",
+          "decision": "D-013",
+          "requirement": "Provider-independent canonical reservation identifiers, reconciliation and immutable audit history."
+        },
+        {
+          "id": "E-03.10",
+          "decision": "D-013",
+          "requirement": "Future direct connectivity with TravelPunch360 without expanding current OTA marketplace development scope."
+        },
+        {
+          "id": "E-03.11",
+          "decision": "D-013",
+          "requirement": "Mock adapters and contract tests enabling full Stage S4 development and verification without external API credentials."
+        },
+        {
+          "id": "E-03.12",
+          "decision": "D-013",
+          "requirement": "Provider-specific sandbox testing and certification before any production activation."
+        }
+      ],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-04",
@@ -1217,7 +1443,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-04: per-channel rules: markup, net rates, restrictions, stop-sell and promotions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-04: per-channel rules: markup, net rates, restrictions, stop-sell and promotions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.1", "E-03.6"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-05",
@@ -1236,7 +1469,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-05: message delivery queue, idempotency, retry/backoff, dead-letter queue; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-05: message delivery queue, idempotency, retry/backoff, dead-letter queue; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.8", "E-03.9"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-06",
@@ -1255,7 +1495,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-06: webhook/polling adapters, cursor checkpoints, out-of-order event reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-06: webhook/polling adapters, cursor checkpoints, out-of-order event reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.8", "E-03.9"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-07",
@@ -1274,7 +1521,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Provider connection/error structure exists; no real sync/latency/alerts.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-07: per-channel sync status, last success, latency, failure alerts and incident dashboard; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-07: per-channel sync status, last success, latency, failure alerts and incident dashboard; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.5", "E-03.6"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-08",
@@ -1293,7 +1547,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-08: full-year ARI horizon, unmapped-room warnings, future sellability checks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-08: full-year ARI horizon, unmapped-room warnings, future sellability checks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.1", "E-03.8"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-09",
@@ -1312,7 +1573,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-09: manual reconciliation, resync, replay and OTA extranet comparison tools; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-09: manual reconciliation, resync, replay and OTA extranet comparison tools; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.7", "E-03.9"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-10",
@@ -1331,7 +1599,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate E-10: oTA content/photos/amenities sync only when supported by partner APIs; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-10: oTA content/photos/amenities sync only when supported by partner APIs; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.6"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-11",
@@ -1350,7 +1625,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate E-11: b2B bed banks, tour operators, GDS and wholesale allocations where contracted; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-11: b2B bed banks, tour operators, GDS and wholesale allocations where contracted; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.3", "E-03.4", "E-03.10"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-12",
@@ -1369,7 +1651,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-12: channel commission, taxes, payout, reconciliation and source attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-12: channel commission, taxes, payout, reconciliation and source attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.9"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-13",
@@ -1388,7 +1677,14 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Provider catalogue exists; authorization and certification evidence absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-13: connection onboarding, authorization, certification evidence and audit trail; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-13: connection onboarding, authorization, certification evidence and audit trail; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.6", "E-03.7", "E-03.12"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "E-14",
@@ -1407,7 +1703,14 @@
     "auditStatus": "completed_and_tested",
     "auditEvidence": "Unreleased catalogue and fail-closed handler tests; no live-provider claims.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate E-14: do not advertise live OTA support before each connection is approved and tested; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate E-14: do not advertise live OTA support before each connection is approved and tested; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS4Architecture": {
+      "decision": "D-013",
+      "recordedOn": "2026-12-25",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "traceableSubRequirements": ["E-03.11", "E-03.12"],
+      "liveActivationAllowed": false
+    }
   },
   {
     "id": "F-01",

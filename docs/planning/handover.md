@@ -10,7 +10,33 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-25 (Stage S2 COMPLETE — Slices S2-1 through S2-4)
+## Latest checkpoint — 2026-12-25 (Stage S2 Production Migration Verified, D-013 Recorded, Stage S3 Plan Ready)
+
+- Date/time UTC: 2026-12-25T07:52:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved Stage S2 production migration/exit verification, `D-013`, and sequential Stage S3 planning & implementation)
+- Task and requirement IDs: Verify Stage S2 production database migration & security invariants (`C-01`–`C-12`, `D-01`–`D-14`), audit S1B/S2 for Provider-Independent OTA Connectivity Architecture (`D-013`), expand `E-03` (`E-03.1`–`E-03.12`) & `E-01`–`E-14`, author Stage S3 implementation plan (`G-01`–`G-12`, `H-01`–`H-07`, `L-01`–`L-08`), and add secret-free diagnostic telemetry + 15s login timeout to `scripts/lib/admin-browser-validation.ts` for live admin readiness re-check (all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/s2-exit-d013-s3-plan` (from `main` `98ea503`)
+- Pushed commit SHA (preceding `main` commit): `98ea503` (PR #36 merge commit)
+- PR URL: Pending PR creation on `docs/s2-exit-d013-s3-plan`
+- Completed work:
+  - Merged PR #36 (`S2-4`, `98ea503`) after green `Validate` (`51748312003`) + `GitGuardian Security Checks`.
+  - Executed `manual-database-migrate.yml` on `main` (`51749313797`): **PASSED** — applied all 3 Stage S2 migrations (`20261214140000`, `20261214141000`, `20261214142000`), applied updated `db/runtime-grants.sql` + `db/email-worker-grants.sql`, and passed post-migration security verification (`76/76` public tables with RLS, `0` unprotected, `0` Data API privileges, `39` Coming Soon modules with `0` released, `11` applied migrations).
+  - Verified read-only production `stay_mailer` DB check (`manual-mailer-check.yml`, `51749557782`) and Hostinger SMTP TLS/auth (`manual-smtp-check.yml`, `51749560612`) — both **PASSED**.
+  - Audited S1B and S2 schema/services against Provider-Independent OTA Connectivity Architecture (`D-013`): confirmed zero core PMS architectural blockers and zero SU-specific dependencies; recorded `D-013` in `docs/planning/decision-log.md` and expanded `E-03` (`E-03.1`–`E-03.12`) & `E-01`–`E-14` in `docs/planning/requirements-register.json`.
+  - Authored `docs/planning/s3-implementation-plan.md` covering all 27 Stage S3 requirements across 4 bounded PR slices (`S3-1`–`S3-4`).
+  - Added 15s `expect` timeouts and secret-free numeric/pathname failure telemetry to `scripts/lib/admin-browser-validation.ts` and `scripts/check-admin-browser.ts` after `manual-admin-readiness.yml` (`51749554994`, `51749874425`) failed at `browser login and secure cookie`.
+- Tests/results/evidence: Production runs `51749313797` (migration+grants+76-table RLS), `51749557782` (mailer), `51749560612` (SMTP) PASSED; local `format:check`, `typecheck`, `lint`, and unit tests verified before push; authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work:
+  - Merge `docs/s2-exit-d013-s3-plan` on green `Validate` + `GitGuardian`.
+  - Re-run `manual-admin-readiness.yml` on `main` to confirm live Hostinger Super Admin login passes (or inspect safe numeric HTTP status diagnostic if an auth/credential mismatch exists).
+  - Execute Stage S3 sequentially across Slices `S3-1` (`feat/s3-housekeeping-maintenance-qr`), `S3-2` (`feat/s3-accounting-gst-ledgers`), `S3-3` (`feat/s3-reports-analytics-lineage`), and `S3-4` (`feat/s3-operations-finance-reports-ui`).
+- Blockers: Pending post-merge live `manual-admin-readiness.yml` verification before finalizing S2 live admin health sign-off.
+- Exact next command/action: Watch PR checks, merge on green, re-run `gh workflow run manual-admin-readiness.yml --ref main`, then proceed with Slice `S3-1`.
+- Approvals required: Pre-approved by owner on 2026-12-25 for Stage S2 exit verification, `D-013`, and sequential Stage S3 implementation; separate owner approval required before production S3 migrations, live PSP/OTA activation, connectivity purchases, or Farmers Son Resort website changes.
+- Writer released: no (continuing autonomously through admin readiness re-check and Stage S3)
+
+## Previous checkpoint — 2026-12-25 (Stage S2 COMPLETE — Slices S2-1 through S2-4)
 
 - Date/time UTC: 2026-12-25T07:26:00Z
 - Outgoing agent: Antigravity

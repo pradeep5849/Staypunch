@@ -10,7 +10,29 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-14 (Stage S2 Slice S2-1 — Guest CRM, Consent Ledger, Registration Cards & Promo Codes)
+## Latest checkpoint — 2026-12-14 (Stage S2 Slice S2-2 — Canonical Reservations, PMS Core, Groups, Night Audit & CRS)
+
+- Date/time UTC: 2026-12-14T13:40:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution through Stage S2)
+- Task and requirement IDs: Implement Stage S2 Slice `S2-2` — Canonical reservation state machine, stay lifecycle, room assignment/move/upgrade, housekeeping readiness, group bookings/rooming lists/attrition, waitlist, deposit deadline sweep, front-desk shifts/incidents/lost-and-found, immutable night audit day-close, and permission-checked CRS cross-property transfers (`D-01`–`D-06`, `D-08`–`D-11`, `D-13`–`D-14`, `C-03`, `C-07`, `C-08`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s2-reservations-pms-core` (from `main` `b77c78b`)
+- Pushed commit SHA (preceding `main` commit): `b77c78b` (PR #33 merge commit)
+- PR URL: Pending PR creation on `feat/s2-reservations-pms-core`
+- Completed work:
+  - Merged PR #33 (`S2-1`, `b77c78b`) after green `Validate` (`49297413949`) + `GitGuardian`.
+  - Added forward-only migration `db/migrations/20261214141000_s2_reservations_pms_core.sql` (`group_bookings`, `reservations` with immutable `booking_source` trigger, `reservation_rooms`, `reservation_guests`, append-only `reservation_status_history`, `waitlist_entries`, `front_desk_shifts`, `front_desk_incidents`, `lost_and_found_items`, append-only `night_audit_runs`, `inventory_units.housekeeping_status`, and extended `inventory_movements` types) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Extended `lib/s1b/inventory-ledger.ts` with atomic `releaseCommittedInventoryHold` and cross-category exclusivity-safe `moveCommittedUnitAssignment`.
+  - Added `lib/s2/reservation-service.ts` and wired S2-2 endpoints into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s2-reservation-state-machine.test.ts`) and PostgreSQL integration & concurrency tests (`tests/integration/s2-reservations-pms.test.ts`).
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+`test:integration`+70-table `db:restore-drill`, and `next build`) verified before push; authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S2-2` PR on green CI + GitGuardian, then implement `S2-3` (`feat/s2-folios-payments-refunds`) and `S2-4` (`feat/s2-booking-pms-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S2-2` PR checks, merge on green, then branch `feat/s2-folios-payments-refunds` for Slice `S2-3`.
+- Approvals required: Pre-approved by owner on 2026-12-14 for autonomous sequential Stage S2 execution with mandatory green CI + GitGuardian before merge.
+- Writer released: no (continuing autonomously to Slice `S2-3`)
+
+## Previous checkpoint — 2026-12-14 (Stage S2 Slice S2-1 — Guest CRM, Consent Ledger, Registration Cards & Promo Codes)
 
 - Date/time UTC: 2026-12-14T13:26:00Z
 - Outgoing agent: Antigravity

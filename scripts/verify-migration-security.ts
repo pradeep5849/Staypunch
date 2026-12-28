@@ -154,6 +154,19 @@ try {
       "guest_service_tokens",
       "guest_service_requests",
       "staff_task_comments",
+      "corporate_accounts",
+      "city_ledger_entries",
+      "tax_invoices",
+      "tax_invoice_lines",
+      "payment_links",
+      "payment_disputes",
+      "cash_bank_ledger_entries",
+      "vendor_expenses",
+      "agent_commissions",
+      "accounting_journal_batches",
+      "accounting_journal_lines",
+      "saas_subscription_invoices",
+      "saas_dunning_events",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -219,7 +232,7 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments')`,
+         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events')`,
     );
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,

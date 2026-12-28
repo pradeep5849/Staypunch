@@ -1970,7 +1970,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-01: unified folio: room, F&B, activity, tax, fees, discounts, adjustments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-01: unified folio: room, F&B, activity, tax, fees, discounts, adjustments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Unified folio widened additively to include fb_charge and activity_charge alongside room_charge, tax, package, extra_fee, early_checkin, late_checkout, discount, adjustment, payment, refund, and reversal.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-02",
@@ -1988,7 +1994,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-02: split bills, multiple payers, corporate billing and city ledger; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-02: split bills, multiple payers, corporate billing and city ledger; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Split bills, multiple payers, corporate_accounts (with credit limits & GSTIN), child split folios, and city_ledger_entries settlement implemented & verified (lib/s3/accounting-gst-service.ts).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-03",
@@ -2006,7 +2018,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-03: deposits, pre-authorizations where PSP supports, refunds and partial refunds; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-03: deposits, pre-authorizations where PSP supports, refunds and partial refunds; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Deposits, pre_authorization intent type, partial/full refunds, and over-refund guards preserved behind D-012 provider-agnostic PSP boundary.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-04",
@@ -2024,7 +2042,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-04: payment links, payment reminders, reconciliation and settlement status; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-04: payment links, payment reminders, reconciliation and settlement status; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "payment_links tracking link generation (enforcing D-012 disabled default in production), reminders, settlement_status, and settlement_reference reconciliation.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-05",
@@ -2042,7 +2066,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-05: chargebacks/disputes with evidence and audit records; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-05: chargebacks/disputes with evidence and audit records; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "payment_disputes chargeback/dispute lifecycle with captured-amount guard, structured evidence_items bundle, resolution notes, and audit trail.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-06",
@@ -2060,7 +2090,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-06: india GST invoices, credit/debit notes and configurable tax rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-06: india GST invoices, credit/debit notes and configurable tax rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Sequential fiscal-year India GST tax_invoices, credit_notes (with cumulative over-credit guard), debit_notes, and bill_of_supply with append-only tax_invoice_lines.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-07",
@@ -2078,7 +2114,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-07: gSTIN capture, B2B/B2C distinctions, place-of-supply review and exports; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-07: gSTIN capture, B2B/B2C distinctions, place-of-supply review and exports; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Official 15-char Indian GSTIN regex + Mod-36 checksum validation, B2B/B2C/export/SEZ supply classification, intra-state CGST+SGST vs inter-state IGST place-of-supply split, plus non-India global tax_jurisdiction support (D-010).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-08",
@@ -2096,7 +2138,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-08: tax rate effective dates, exemptions and tax-on-tax handling where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-08: tax rate effective dates, exemptions and tax-on-tax handling where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Effective-dated S1B tax rules, exemption codes/reasons, compound tax-on-tax (cess/levy) calculation, and exact BigInt integer rounding with zero penny drift.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-09",
@@ -2114,7 +2162,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-09: cash/bank/UPI/card ledger, petty cash, expense and vendor bills; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-09: cash/bank/UPI/card ledger, petty cash, expense and vendor bills; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Append-only cash_bank_ledger_entries (cash drawer, petty cash, bank, UPI clearing, card clearing) and vendor_expenses bills with partial/full payout tracking.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-10",
@@ -2132,7 +2186,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-10: aR/AP, receivables aging, agent commissions and payout reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-10: aR/AP, receivables aging, agent commissions and payout reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "AR/AP aging buckets (current, 1-30, 31-60, 61-90, 90+ days) across city_ledger_entries & vendor_expenses plus agent_commissions accrual and payout variance reconciliation.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-11",
@@ -2150,7 +2210,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-11: night audit, accounting journal export and later full accounting module; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-11: night audit, accounting journal export and later full accounting module; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Append-only double-entry accounting_journal_batches & accounting_journal_lines enforcing total_debit_minor === total_credit_minor linked to business dates/night audit with formula-safe CSV export.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-12",
@@ -2168,7 +2234,13 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Plan/trial/subscription assignments exist; invoicing, charging and dunning absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate G-12: subscription billing, plan entitlements, trial, invoice and dunning for StayPunch SaaS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate G-12: subscription billing, plan entitlements, trial, invoice and dunning for StayPunch SaaS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-2",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "StayPunch SaaS subscription billing foundation (saas_subscription_invoices + append-only saas_dunning_events state machine) without enabling live payment collection (D-012).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "H-01",

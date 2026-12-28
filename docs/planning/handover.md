@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-25 (Stage S2 Exit 100% Verified + Stage S3 Slice S3-1 Complete)
+## Latest checkpoint — 2026-12-28 (Stage S3 Slice S3-2 — Accounting, India GST & Global Tax Invoicing, City Ledger, AR/AP, Double-Entry Journals & SaaS Billing)
+
+- Date/time UTC: 2026-12-28T06:22:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of Stage S3)
+- Task and requirement IDs: Implement **Stage S3 Slice `S3-2`** — Unified folio F&B/activity postings, split bills & corporate city ledger, sequential India GST & global tax invoices/credit/debit notes (GSTIN checksum, CGST+SGST vs IGST, exemptions, compound tax), payment links (`D-012` boundary) & chargeback disputes, cash/bank/expense/AR-AP/commission ledgers, double-entry night-audit journals with formula-safe CSV export, and StayPunch SaaS subscription billing/dunning foundation (`G-01`–`G-12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s3-accounting-gst-ledgers` (from `main` `d5118ba`)
+- Pushed commit SHA (preceding `main` commit): `d5118ba` (PR #38 merge commit)
+- PR URL: Pending PR creation on `feat/s3-accounting-gst-ledgers`
+- Completed work:
+  - Merged PR #38 (`S3-1`, `d5118ba`) after green `Validate` (`52236658748`) + `GitGuardian`.
+  - Added forward-only migration `db/migrations/20261225091000_s3_accounting_gst_ledgers.sql` (13 new RLS tables -> 98 total; 5 new append-only immutable ledgers -> 15 total: `tax_invoice_lines`, `cash_bank_ledger_entries`, `accounting_journal_batches`, `accounting_journal_lines`, `saas_dunning_events`; widened `folio_line_items.entry_type` & `payment_intents.intent_type`; added seller GSTIN & split-folio payer columns) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Added `lib/s3/accounting-gst-service.ts`, widened `FOLIO_ENTRY_TYPES` in `lib/s2/payments-folio.ts`, and wired S3-2 endpoints into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s3-accounting-gst.test.ts`) and PostgreSQL integration tests (`tests/integration/s3-accounting-gst.test.ts`).
+- Tests/results/evidence: Full local validation passed (`format:check`, `typecheck`, `lint`, 58/58 unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+34/34 integration tests+98-table `db:restore-drill`, and `next build`); authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S3-2` PR on green CI + GitGuardian, then implement `S3-3` (`feat/s3-reports-analytics-lineage`) and `S3-4` (`feat/s3-operations-finance-reports-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S3-2` PR checks, merge on green, then branch `feat/s3-reports-analytics-lineage` for Slice `S3-3`.
+- Approvals required: Pre-approved by owner on 2026-12-25 for autonomous sequential Stage S3 implementation with mandatory green CI + GitGuardian before merge; separate owner approval required before production S3 migrations, live PSP/OTA activation, connectivity purchases, or Farmers Son Resort changes.
+- Writer released: no (continuing autonomously to Slice `S3-3`)
+
+## Previous checkpoint — 2026-12-25 (Stage S2 Exit 100% Verified + Stage S3 Slice S3-1 Complete)
 
 - Date/time UTC: 2026-12-25T08:17:00Z
 - Outgoing agent: Antigravity

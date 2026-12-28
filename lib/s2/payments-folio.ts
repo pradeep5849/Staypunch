@@ -30,6 +30,8 @@ export const PAYMENT_METHOD_TYPES = [
 
 export const FOLIO_ENTRY_TYPES = [
   "room_charge",
+  "fb_charge",
+  "activity_charge",
   "tax",
   "package",
   "extra_fee",

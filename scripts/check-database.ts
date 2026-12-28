@@ -86,6 +86,19 @@ try {
       "guest_service_tokens",
       "guest_service_requests",
       "staff_task_comments",
+      "corporate_accounts",
+      "city_ledger_entries",
+      "tax_invoices",
+      "tax_invoice_lines",
+      "payment_links",
+      "payment_disputes",
+      "cash_bank_ledger_entries",
+      "vendor_expenses",
+      "agent_commissions",
+      "accounting_journal_batches",
+      "accounting_journal_lines",
+      "saas_subscription_invoices",
+      "saas_dunning_events",
     ];
     const tables = (
       await db.query(

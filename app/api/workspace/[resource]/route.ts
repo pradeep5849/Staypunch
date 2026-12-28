@@ -162,6 +162,20 @@ import {
   upsertRevenueBudget,
 } from "../../../../lib/s5/revenue-intelligence";
 import {
+  askGroundedPropertyAssistant,
+  createGuestJourney,
+  createGuestMessageTemplate,
+  dispatchConsentGatedGuestMessage,
+  enrollGuestLoyaltyAccount,
+  getGuestGrowthOverview,
+  recordGuestReviewSurvey,
+  recordLoyaltyPointsMovement,
+  resolveGuestReviewIssue,
+  submitDigitalCheckinKyc,
+  upsertKnowledgeBaseEntry,
+  upsertLoyaltyProgram,
+} from "../../../../lib/s5/guest-growth-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -819,6 +833,9 @@ export async function GET(
         const endDate = url.searchParams.get("endDate") ?? startDate;
         return computeRevenueIntelligenceSnapshot(db, pid, startDate, endDate);
       }
+      if (resource === "guest-growth-overview") {
+        return getGuestGrowthOverview(db, pid);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1319,6 +1336,58 @@ export async function POST(
         });
       } else if (resource === "forecast-backtest") {
         record = await runForecastBacktest(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "message-templates") {
+        record = await createGuestMessageTemplate(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "guest-journeys") {
+        record = await createGuestJourney(db, u, { ...body, propertyId: pid });
+      } else if (resource === "guest-messages-dispatch") {
+        record = await dispatchConsentGatedGuestMessage(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "guest-reviews") {
+        record = await recordGuestReviewSurvey(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "guest-reviews-resolve") {
+        record = await resolveGuestReviewIssue(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "loyalty-program") {
+        record = await upsertLoyaltyProgram(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "loyalty-enroll") {
+        record = await enrollGuestLoyaltyAccount(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "loyalty-points") {
+        record = await recordLoyaltyPointsMovement(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "knowledge-base") {
+        record = await upsertKnowledgeBaseEntry(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "ai-concierge-ask") {
+        record = await askGroundedPropertyAssistant(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "digital-checkin") {
+        record = await submitDigitalCheckinKyc(db, u, {
           ...body,
           propertyId: pid,
         });

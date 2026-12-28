@@ -3063,7 +3063,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate J-01: whatsApp template messaging via approved provider, consent and opt-out; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-01: whatsApp template messaging via approved provider, consent and opt-out; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-02",
@@ -3091,6 +3098,13 @@
       "evidence": "lib/email/messages.ts; docs/email-readiness.md; docs/hostinger-smtp.md; tests/smtp.test.ts (PRs #18, #20-#23); manual-smtp-check.yml runs 49120579027 & 49121573263; manual-database-migrate.yml run 49132577577; manual-mailer-check.yml runs 49231490869, 49236747646 & 49240591344; manual-email-delivery.yml run 49236973555 (owner-confirmed inbox receipt)",
       "remaining": "Optional future owner-approved email worker scheduling, real SMS/WhatsApp providers, consent and operational journey implementation.",
       "moduleReleased": false
+    },
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
     }
   },
   {
@@ -3113,7 +3127,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate J-03: unified inbox for permitted OTA, email, WhatsApp and guest messages; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-03: unified inbox for permitted OTA, email, WhatsApp and guest messages; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-04",
@@ -3135,7 +3156,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-04: guest segments, repeat-stay preferences and marketing attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-04: guest segments, repeat-stay preferences and marketing attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-05",
@@ -3157,7 +3185,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-05: review requests, feedback surveys, issue resolution and reputation insights; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-05: review requests, feedback surveys, issue resolution and reputation insights; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-06",
@@ -3179,7 +3214,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-06: loyalty points, tiers, referral, vouchers, member-only rates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-06: loyalty points, tiers, referral, vouchers, member-only rates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-07",
@@ -3201,7 +3243,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-07: aI chatbot with human handoff, grounded property FAQs and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-07: aI chatbot with human handoff, grounded property FAQs and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-08",
@@ -3223,7 +3272,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-08: aI-assisted replies, translation and knowledge-base management; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-08: aI-assisted replies, translation and knowledge-base management; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-09",
@@ -3245,7 +3301,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate J-09: guest self-service portal, digital check-in/KYC where lawful; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-09: guest self-service portal, digital check-in/KYC where lawful; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-10",
@@ -3267,7 +3330,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate J-10: kiosk, digital keys and smart-lock integrations as optional hardware features; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate J-10: kiosk, digital keys and smart-lock integrations as optional hardware features; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-01",

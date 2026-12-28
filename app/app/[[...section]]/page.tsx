@@ -39,12 +39,20 @@ import {
   S3ReportsWorkbench,
 } from "../../../components/s3-workspace-tools";
 import { S4ChannelManagerWorkbench } from "../../../components/s4-workspace-tools";
+import {
+  S5GrowthDistributionWorkbench,
+  S5MessagingLoyaltyWorkbench,
+  S5RevenueWorkbench,
+} from "../../../components/s5-workspace-tools";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
   getOwnerMultiPropertyRollup,
 } from "../../../lib/s3/reports-service";
 import { getChannelSyncHealthSummary } from "../../../lib/s4/sync-engine";
+import { computeRevenueIntelligenceSnapshot } from "../../../lib/s5/revenue-intelligence";
+import { getGuestGrowthOverview } from "../../../lib/s5/guest-growth-service";
+import { getDistributionGrowthOverview } from "../../../lib/s5/distribution-growth-service";
 import { Workspace } from "../../../components/workspace";
 import { PageTitle, Panel, Empty, Badge } from "../../../components/ui";
 import { Form, Field, Select, Textarea } from "../../../components/forms";
@@ -74,6 +82,9 @@ export default async function Customer({
       "maintenance",
       "accounting",
       "reports",
+      "revenue",
+      "messaging",
+      "growth",
       "staff",
       "subscription",
       "modules",
@@ -123,7 +134,10 @@ export default async function Customer({
                 to_regclass('public.housekeeping_tasks') IS NOT NULL AS has_s31,
                 to_regclass('public.tax_invoices') IS NOT NULL AS has_s32,
                 to_regclass('public.report_definitions') IS NOT NULL AS has_s33,
-                to_regclass('public.property_channel_routes') IS NOT NULL AS has_s41`,
+                to_regclass('public.property_channel_routes') IS NOT NULL AS has_s41,
+                to_regclass('public.revenue_budgets') IS NOT NULL AS has_s51,
+                to_regclass('public.growth_provider_boundaries') IS NOT NULL AS has_s52,
+                to_regclass('public.contracted_partner_rates') IS NOT NULL AS has_s53`,
       )
     ).rows[0];
     const units = schemaFlags.has_s1b1
@@ -569,6 +583,23 @@ export default async function Customer({
       schemaFlags.has_s41 && section === "channels"
         ? (await getChannelSyncHealthSummary(db, p.id)).alerts
         : [];
+    const s5RevenueSnapshot =
+      schemaFlags.has_s51 && section === "revenue"
+        ? await computeRevenueIntelligenceSnapshot(
+            db,
+            p.id,
+            activeBusinessDate,
+            activeBusinessDate,
+          )
+        : null;
+    const s5GuestGrowth =
+      schemaFlags.has_s52 && section === "messaging"
+        ? await getGuestGrowthOverview(db, p.id)
+        : null;
+    const s5DistributionGrowth =
+      schemaFlags.has_s53 && section === "growth"
+        ? await getDistributionGrowthOverview(db, p.id)
+        : null;
     const amenities = (
       await db.query("SELECT name FROM amenities WHERE property_id=$1", [p.id])
     ).rows;
@@ -636,6 +667,9 @@ export default async function Customer({
       ownerRollup,
       exportRuns,
       hasS41: schemaFlags.has_s41,
+      hasS51: schemaFlags.has_s51,
+      hasS52: schemaFlags.has_s52,
+      hasS53: schemaFlags.has_s53,
       s4Channels,
       s4Providers,
       s4Routes,
@@ -648,6 +682,9 @@ export default async function Customer({
       s4Reconciliations,
       s4Payouts,
       s4HealthAlerts,
+      s5RevenueSnapshot,
+      s5GuestGrowth,
+      s5DistributionGrowth,
       amenities,
       staff,
       invitations,
@@ -708,6 +745,9 @@ export default async function Customer({
     ownerRollup,
     exportRuns,
     hasS41,
+    hasS51,
+    hasS52,
+    hasS53,
     s4Channels,
     s4Providers,
     s4Routes,
@@ -720,6 +760,9 @@ export default async function Customer({
     s4Reconciliations,
     s4Payouts,
     s4HealthAlerts,
+    s5RevenueSnapshot,
+    s5GuestGrowth,
+    s5DistributionGrowth,
     amenities,
     staff,
     invitations,
@@ -752,6 +795,18 @@ export default async function Customer({
     channels: [
       "Provider-independent OTA connectivity.",
       "Configure per-OTA provider routes, encrypted credentials, room/rate mappings, 365-day ARI sync, controlled provider migrations and reconciliation (D-013).",
+    ],
+    revenue: [
+      "Revenue intelligence & dynamic pricing.",
+      "Reconciled TRevPAR/GOPPAR KPIs, demand event overlays, competitor parity, guardrailed dynamic pricing rules and immutable forecast backtests (Stage S5).",
+    ],
+    messaging: [
+      "Guest messaging, loyalty & grounded AI concierge.",
+      "Consent-gated sandbox messaging, unified inbox, reviews, loyalty ledger, property-grounded AI FAQ concierge and masked digital KYC (Stage S5).",
+    ],
+    growth: [
+      "Distribution, metasearch, SEO & group sales.",
+      "Contracted partner rates, fail-closed Google Hotel Ads/GDS feeds, parity monitoring, ROAS campaigns, SEO JSON-LD, OTA localization and group sales pipeline (Stage S5).",
     ],
     reservations: [
       "Reservations & folio foundations.",
@@ -2064,6 +2119,44 @@ export default async function Customer({
           reconciliations={s4Reconciliations}
           payouts={s4Payouts}
           healthAlerts={s4HealthAlerts}
+        />
+      )}
+      {section === "revenue" && (
+        <S5RevenueWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          schemaReady={hasS51}
+          rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+          snapshot={s5RevenueSnapshot}
+        />
+      )}
+      {section === "messaging" && (
+        <S5MessagingLoyaltyWorkbench
+          propertyId={p.id}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          countryCode={(p.country_code || "US").toUpperCase()}
+          writable={writable}
+          schemaReady={hasS52}
+          guests={guests.map((g) => ({
+            id: g.id,
+            first_name: g.first_name,
+            last_name: g.last_name,
+          }))}
+          overview={s5GuestGrowth}
+        />
+      )}
+      {section === "growth" && (
+        <S5GrowthDistributionWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          schemaReady={hasS53}
+          overview={s5DistributionGrowth}
         />
       )}
       {section === "settings" && <AccountSecurity user={u} />}

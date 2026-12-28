@@ -3357,7 +3357,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-01: corporate and agent accounts, contracted net rates and commission schedules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-01: corporate and agent accounts, contracted net rates and commission schedules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-02",
@@ -3377,7 +3384,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate K-02: gDS and wholesale distribution subject to commercial agreements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-02: gDS and wholesale distribution subject to commercial agreements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-03",
@@ -3397,7 +3411,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate K-03: google Hotel Ads/free booking links through approved partner or own approved integration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-03: google Hotel Ads/free booking links through approved partner or own approved integration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-04",
@@ -3417,7 +3438,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-04: price feed accuracy, hotel content, landing-page parity and eligibility monitoring; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-04: price feed accuracy, hotel content, landing-page parity and eligibility monitoring; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-05",
@@ -3437,7 +3465,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-05: google Ads attribution, direct-booking ROAS and conversion funnels; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-05: google Ads attribution, direct-booking ROAS and conversion funnels; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-06",
@@ -3457,7 +3492,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-06: promotions, coupons, email campaigns and abandoned-cart recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-06: promotions, coupons, email campaigns and abandoned-cart recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-07",
@@ -3477,7 +3519,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-07: hotel website builder, landing pages, SEO schema and AI-search discoverability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-07: hotel website builder, landing pages, SEO schema and AI-search discoverability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-08",
@@ -3497,7 +3546,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-08: oTA content localization, channel promotions and content health score; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-08: oTA content localization, channel promotions and content health score; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "K-09",
@@ -3517,7 +3573,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate K-09: group/event sales pipeline and sales-team performance; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate K-09: group/event sales pipeline and sales-team performance; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-3",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-01",

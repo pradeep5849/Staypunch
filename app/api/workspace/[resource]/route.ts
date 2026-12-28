@@ -176,6 +176,18 @@ import {
   upsertLoyaltyProgram,
 } from "../../../../lib/s5/guest-growth-service";
 import {
+  getDistributionGrowthOverview,
+  recordAbandonedBookingCart,
+  recordPriceParityCheck,
+  triggerAbandonedCartRecovery,
+  upsertContractedPartnerRate,
+  upsertGroupSalesLead,
+  upsertMarketingCampaign,
+  upsertMetasearchFeedProfile,
+  upsertOtaContentLocalization,
+  upsertPropertyWebsitePage,
+} from "../../../../lib/s5/distribution-growth-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -836,6 +848,9 @@ export async function GET(
       if (resource === "guest-growth-overview") {
         return getGuestGrowthOverview(db, pid);
       }
+      if (resource === "distribution-growth-overview") {
+        return getDistributionGrowthOverview(db, pid);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1388,6 +1403,51 @@ export async function POST(
         });
       } else if (resource === "digital-checkin") {
         record = await submitDigitalCheckinKyc(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "contracted-partner-rates") {
+        record = await upsertContractedPartnerRate(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "metasearch-feed-profiles") {
+        record = await upsertMetasearchFeedProfile(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "price-parity-checks") {
+        record = await recordPriceParityCheck(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "marketing-campaigns") {
+        record = await upsertMarketingCampaign(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "abandoned-carts") {
+        record = await recordAbandonedBookingCart(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "abandoned-carts-recover") {
+        record = await triggerAbandonedCartRecovery(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "website-pages") {
+        record = await upsertPropertyWebsitePage(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "ota-content-localizations") {
+        record = await upsertOtaContentLocalization(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "group-sales-leads") {
+        record = await upsertGroupSalesLead(db, u, {
           ...body,
           propertyId: pid,
         });

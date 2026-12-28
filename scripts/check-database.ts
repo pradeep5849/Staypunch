@@ -131,6 +131,14 @@ try {
       "loyalty_points_ledger",
       "property_knowledge_base",
       "digital_checkin_submissions",
+      "contracted_partner_rates",
+      "metasearch_feed_profiles",
+      "price_parity_checks",
+      "marketing_campaigns",
+      "abandoned_booking_carts",
+      "property_website_pages",
+      "ota_content_localizations",
+      "group_sales_leads",
     ];
     const tables = (
       await db.query(

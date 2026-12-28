@@ -2,9 +2,9 @@
 
 Updated 2026-12-28. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S1B plan](s1b-implementation-plan.md), [Stage S2 plan](s2-implementation-plan.md), [Stage S3 plan](s3-implementation-plan.md), [Stage S4 plan](s4-implementation-plan.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
-Current focus: **Stage S4 Slice `S4-1` (`feat/s4-ota-connectivity-schema`, ready for PR) — Proceeding sequentially to `S4-2`, `S4-3`, and `S4-4` (`D-013`)**.
+Current focus: **Stage S4 Slice `S4-1` (PR #43) MERGED; Slice `S4-2` (`feat/s4-adapter-interface-and-mocks`, ready for PR) — Proceeding sequentially to `S4-3` and `S4-4` (`D-013`)**.
 
-Reconciled live GitHub & production status (`main` at `e57bf9b`, PRs #19–#42 merged; Issue #11 closed 2026-12-13):
+Reconciled live GitHub & production status (`main` at `19ac1f1`, PRs #19–#43 merged; Issue #11 closed 2026-12-13):
 
 - **Verified on production (Foundation + Hostinger SMTP Steps 1–6 + Stage S1B + Stage S2 + Stage S3 COMPLETE)**:
   - Super Admin & DB foundation: migrations 001–003 + `20261114053052_foundation_readiness.sql` (`43615001524`), one-time Super Admin bootstrap (`43616393604`), restricted `stay_app`/`stay_mailer` role provisioning (`43672387078`), `stay_app` password rotation (`43759478839`). Issue #11 closed.

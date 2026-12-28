@@ -120,6 +120,17 @@ try {
       "dynamic_pricing_rules",
       "rate_recommendations",
       "forecast_backtest_runs",
+      "growth_provider_boundaries",
+      "guest_message_templates",
+      "guest_journeys",
+      "unified_inbox_threads",
+      "unified_inbox_messages",
+      "guest_reviews_surveys",
+      "loyalty_programs",
+      "loyalty_accounts",
+      "loyalty_points_ledger",
+      "property_knowledge_base",
+      "digital_checkin_submissions",
     ];
     const tables = (
       await db.query(

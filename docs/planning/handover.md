@@ -10,7 +10,32 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S4 Slice S4-3 — Two-Way Sync Engine, Retry/DLQ, Webhook/Polling Dedupe, Controlled Provider Migration & Extranet Reconciliation)
+## Latest checkpoint — 2026-12-28 (Stage S4 COMPLETE — Slice S4-4 Channels Workbench, Super Admin Connectivity Governance & WCAG 2.1 AA E2E)
+
+- Date/time UTC: 2026-12-28T13:24:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete **Stage S4 Slice `S4-4`** — Property Channel Manager & OTA Connectivity workbench (`/app/channels`), Super Admin provider-independent connectivity governance (`/admin/integrations`), zero-downtime `to_regclass` guards, responsive (`1440px`/`768px`/`390px`) & WCAG 2.1 AA Playwright E2E, and complete Stage S4 handover checkpoint across all 14 Stage S4 requirements (`E-01`–`E-14`, `E-03.1`–`E-03.12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s4-connectivity-ui-admin-e2e` (from `main` `bc96d2f`)
+- Pushed commit SHA (preceding `main` commit): `bc96d2f` (PR #45 merge commit, `Validate` `52302315214` PASS)
+- PR URL: Pending PR creation on `feat/s4-connectivity-ui-admin-e2e`
+- Completed work:
+  - Merged PR #43 (`S4-1`, `19ac1f1`, `Validate` `52297778363`), PR #44 (`S4-2`, `9d069fa`, `Validate` `52299404450`), and PR #45 (`S4-3`, `bc96d2f`, `Validate` `52302315214`), each with green `Validate` + `GitGuardian Security Checks`.
+  - Added `S4ChannelManagerWorkbench` and `S4AdminConnectivityGovernance` in `components/s4-workspace-tools.tsx`, wired `/app/channels` (non-admin sidebar only) in `components/workspace.tsx` and `app/app/[[...section]]/page.tsx`, and wired Super Admin governance in `app/admin/[[...section]]/page.tsx` — all guarded by `to_regclass` for zero-downtime Hostinger auto-deploy safety prior to production Stage S4 migration.
+  - Added Playwright E2E + responsive (`1440px`, `768px`, `390px`) + `@axe-core/playwright` WCAG 2.1 AA test suite (`tests/e2e/s4-connectivity-channels.spec.ts`) and updated all 14 Stage S4 requirements in `docs/planning/requirements-register.json`.
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, 68/68 unit/contract tests, `next build`, and local S4 Playwright E2E + axe WCAG 2.1 AA) + authoritative GitHub Actions `Validate` (full Playwright E2E suite, 37 integration tests, 113-table restore drill) + `GitGuardian Security Checks`.
+- Remaining work:
+  - Merge `S4-4` PR on green CI + GitGuardian.
+  - **Pause for explicit owner approval** before:
+    1. Executing `manual-database-migrate.yml` on `main` to apply Stage S4 migration `20261228090000_s4_ota_connectivity_schema.sql` + updated `db/runtime-grants.sql` (`100` -> `113` RLS tables, `18` append-only ledgers, `0` live production providers) and running post-migration read-only health verification (`manual-admin-readiness.yml`, `manual-mailer-check.yml`, `manual-smtp-check.yml`).
+    2. Implementing verified external provider adapters (SU API / AxisRooms / Direct OTAs) separately once official API specs & sandbox credentials are supplied.
+    3. Planning and starting **Stage S5 (Commercial Intelligence & Guest Growth)** per the master roadmap.
+- Blockers: None (awaiting explicit owner approval for Stage S4 production migration and Stage S5 start).
+- Exact next command/action: After owner approval, run `gh workflow run manual-database-migrate.yml --ref main -f confirmation=MIGRATE-STAYPUNCH360`, verify 113/113 RLS + live admin/mailer/SMTP readiness, then begin Stage S5 planning.
+- Approvals required: Separate explicit owner approval required before production Stage S4 migration, connectivity purchases, live OTA activation, live payments, module releases, or Farmers Son Resort edits.
+- Writer released: yes (after PR #46 merge)
+
+## Previous checkpoint — 2026-12-28 (Stage S4 Slice S4-3 — Two-Way Sync Engine, Retry/DLQ, Webhook/Polling Dedupe, Controlled Provider Migration & Extranet Reconciliation)
 
 - Date/time UTC: 2026-12-28T13:06:00Z
 - Outgoing agent: Antigravity

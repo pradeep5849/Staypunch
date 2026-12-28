@@ -34,11 +34,13 @@ import {
   S3MaintenanceWorkbench,
   S3ReportsWorkbench,
 } from "../../../components/s3-workspace-tools";
+import { S4ChannelManagerWorkbench } from "../../../components/s4-workspace-tools";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
   getOwnerMultiPropertyRollup,
 } from "../../../lib/s3/reports-service";
+import { getChannelSyncHealthSummary } from "../../../lib/s4/sync-engine";
 import { Workspace } from "../../../components/workspace";
 import { PageTitle, Panel, Empty, Badge } from "../../../components/ui";
 import { Form, Field, Select, Textarea } from "../../../components/forms";
@@ -60,6 +62,7 @@ export default async function Customer({
       "rooms",
       "inventory",
       "rates",
+      "channels",
       "reservations",
       "guests",
       "front-desk",
@@ -102,7 +105,8 @@ export default async function Customer({
                 to_regclass('public.folios') IS NOT NULL AS has_s23,
                 to_regclass('public.housekeeping_tasks') IS NOT NULL AS has_s31,
                 to_regclass('public.tax_invoices') IS NOT NULL AS has_s32,
-                to_regclass('public.report_definitions') IS NOT NULL AS has_s33`,
+                to_regclass('public.report_definitions') IS NOT NULL AS has_s33,
+                to_regclass('public.property_channel_routes') IS NOT NULL AS has_s41`,
       )
     ).rows[0];
     const units = schemaFlags.has_s1b1
@@ -400,6 +404,154 @@ export default async function Customer({
             )
           ).rows
         : [];
+    const s4Channels =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              "SELECT id, name, channel_kind, supports_content_sync FROM ota_channels WHERE is_active=true ORDER BY channel_kind, name",
+            )
+          ).rows
+        : [];
+    const s4Providers =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, name, provider_kind, supported_channels, certification_status,
+                      sandbox_enabled, live_production_enabled
+               FROM connectivity_providers
+               ORDER BY provider_kind, name`,
+            )
+          ).rows
+        : [];
+    const s4Routes =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT r.id, r.channel_id, c.name AS channel_name,
+                      r.connectivity_provider_id, cp.name AS provider_name,
+                      r.environment_mode, r.route_status, r.external_property_id,
+                      r.sync_mode, r.last_latency_ms, r.consecutive_failures, r.last_error_code
+               FROM property_channel_routes r
+               JOIN ota_channels c ON c.id=r.channel_id
+               JOIN connectivity_providers cp ON cp.id=r.connectivity_provider_id
+               WHERE r.property_id=$1
+               ORDER BY c.name, r.created_at DESC`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4Credentials =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, route_id, connectivity_provider_id, storage_mode,
+                      credential_label, secret_fingerprint, status
+               FROM provider_credentials
+               WHERE property_id=$1
+               ORDER BY created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4RoomMappings =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT m.id, m.route_id, m.channel_id, rt.name AS room_type_name,
+                      m.external_room_id, m.mapping_status
+               FROM channel_room_mappings m
+               JOIN room_types rt ON rt.id=m.room_type_id
+               WHERE m.property_id=$1
+               ORDER BY m.channel_id, rt.name`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4RateMappings =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT m.id, m.route_id, m.channel_id, rp.code AS rate_plan_code,
+                      m.external_rate_id, m.currency_code, m.tax_basis
+               FROM channel_rate_mappings m
+               JOIN rate_plans rp ON rp.id=m.rate_plan_id
+               WHERE m.property_id=$1
+               ORDER BY m.channel_id, rp.code`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4CommercialRules =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, channel_id, rule_name, markup_bps, stop_sell,
+                      to_char(start_date,'YYYY-MM-DD') AS start_iso,
+                      to_char(end_date,'YYYY-MM-DD') AS end_iso
+               FROM channel_commercial_rules
+               WHERE property_id=$1
+               ORDER BY priority ASC, created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4Outbox =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, route_id, channel_id, connectivity_provider_id, operation_type,
+                      status, attempt_count, last_http_status, last_error_code
+               FROM channel_sync_outbox
+               WHERE property_id=$1
+               ORDER BY id DESC LIMIT 40`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4Migrations =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, channel_id, status, outbox_drained_count,
+                      mappings_copied_count, reconciliation_passed
+               FROM channel_route_migrations
+               WHERE property_id=$1
+               ORDER BY created_at DESC LIMIT 20`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4Reconciliations =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, channel_id, reconciliation_type, checked_items_count,
+                      mismatch_count, replayed_count, status
+               FROM channel_reconciliation_runs
+               WHERE property_id=$1
+               ORDER BY id DESC LIMIT 20`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4Payouts =
+      schemaFlags.has_s41 && section === "channels"
+        ? (
+            await db.query(
+              `SELECT id, channel_id, external_reservation_id, currency_code,
+                      gross_booking_minor::text, commission_minor::text,
+                      net_payout_minor::text, variance_minor::text, settlement_status
+               FROM channel_commission_payouts
+               WHERE property_id=$1
+               ORDER BY business_date DESC, created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const s4HealthAlerts =
+      schemaFlags.has_s41 && section === "channels"
+        ? (await getChannelSyncHealthSummary(db, p.id)).alerts
+        : [];
     const amenities = (
       await db.query("SELECT name FROM amenities WHERE property_id=$1", [p.id])
     ).rows;
@@ -466,6 +618,18 @@ export default async function Customer({
       managerReport,
       ownerRollup,
       exportRuns,
+      s4Channels,
+      s4Providers,
+      s4Routes,
+      s4Credentials,
+      s4RoomMappings,
+      s4RateMappings,
+      s4CommercialRules,
+      s4Outbox,
+      s4Migrations,
+      s4Reconciliations,
+      s4Payouts,
+      s4HealthAlerts,
       amenities,
       staff,
       invitations,
@@ -521,6 +685,18 @@ export default async function Customer({
     managerReport,
     ownerRollup,
     exportRuns,
+    s4Channels,
+    s4Providers,
+    s4Routes,
+    s4Credentials,
+    s4RoomMappings,
+    s4RateMappings,
+    s4CommercialRules,
+    s4Outbox,
+    s4Migrations,
+    s4Reconciliations,
+    s4Payouts,
+    s4HealthAlerts,
     amenities,
     staff,
     invitations,
@@ -549,6 +725,10 @@ export default async function Customer({
     rates: [
       "Global rate & tax foundations.",
       "Configure currency-native rate plans, worldwide tax rules, overrides and deterministic quote previews. Live sales remain Coming Soon.",
+    ],
+    channels: [
+      "Provider-independent OTA connectivity.",
+      "Configure per-OTA provider routes, encrypted credentials, room/rate mappings, 365-day ARI sync, controlled provider migrations and reconciliation (D-013).",
     ],
     reservations: [
       "Reservations & folio foundations.",
@@ -1741,6 +1921,33 @@ export default async function Customer({
           managerReport={managerReport}
           ownerRollup={ownerRollup}
           exportRuns={exportRuns}
+        />
+      )}
+      {section === "channels" && (
+        <S4ChannelManagerWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          channels={s4Channels}
+          providers={s4Providers}
+          routes={s4Routes}
+          credentials={s4Credentials}
+          rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+          ratePlans={ratePlans.map((rp) => ({
+            id: rp.id,
+            code: rp.code,
+            name: rp.name,
+          }))}
+          roomMappings={s4RoomMappings}
+          rateMappings={s4RateMappings}
+          commercialRules={s4CommercialRules}
+          outbox={s4Outbox}
+          migrations={s4Migrations}
+          reconciliations={s4Reconciliations}
+          payouts={s4Payouts}
+          healthAlerts={s4HealthAlerts}
         />
       )}
       {section === "settings" && <AccountSecurity user={u} />}

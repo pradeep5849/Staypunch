@@ -1351,14 +1351,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1387,14 +1389,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_1_schema_and_foundation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1"],
-      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
+      "completedSlices": ["S4-1", "S4-2", "S4-3", "S4-4"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1498,16 +1502,18 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-2", "S4-3"],
+      "completedSlices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
       "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts).",
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1536,15 +1542,17 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-3"],
+      "completedSlices": ["S4-1", "S4-3", "S4-2", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1573,14 +1581,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1609,14 +1619,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1645,14 +1657,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1681,14 +1695,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1717,14 +1733,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1753,16 +1771,18 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-2", "S4-3"],
+      "completedSlices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
       "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts).",
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1791,15 +1811,17 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_2_adapter_interface_and_mocks",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-2"],
+      "completedSlices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
-      "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts)."
+      "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts).",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1828,14 +1850,16 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-3"],
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "completedSlices": ["S4-3", "S4-1", "S4-2", "S4-4"],
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1864,15 +1888,17 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_3_sync_migration_reconciliation",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-3"],
+      "completedSlices": ["S4-1", "S4-3", "S4-2", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
-      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts."
+      "s43Evidence": "Two-way sync engine (lib/s4/sync-engine.ts): 365-day ARI publisher with commercial rules & unmapped warnings, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with out-of-order revision protection & provider-independent reservation deduplication, controlled provider migration state machine, extranet drift reconciliation & auto-replay, commission payout variance reconciliation, and sync health alerts; verified by tests/s4-sync-engine.test.ts and tests/integration/s4-sync-migration-reconciliation.test.ts.",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1901,15 +1927,17 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "implemented_s4_2_adapter_interface_and_mocks",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
       "liveOtaActivationAllowed": false,
-      "completedSlices": ["S4-1", "S4-2"],
+      "completedSlices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts.",
-      "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts)."
+      "s42Evidence": "Universal OtaConnectivityAdapter interface (lib/s4/adapter-interface.ts), central adapter registry with capability discovery and production lock (lib/s4/adapter-registry.ts), deterministic MockOtaConnectivityAdapter with fault injection & HMAC verification (lib/s4/mock-adapter.ts), fail-closed SU API/AxisRooms/Direct OTA/GDS/TravelPunch360 boundaries with zero hardcoded unverified URLs (lib/s4/provider-boundaries.ts), and contract test suite (tests/s4-adapter-contracts.test.ts).",
+      "s44Evidence": "Property /app/channels workbench (S4ChannelManagerWorkbench) and Super Admin /admin/integrations provider governance (S4AdminConnectivityGovernance) wired with zero-downtime to_regclass guards; verified by tests/e2e/s4-connectivity-channels.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S4 migration and any live OTA activation await separate explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {

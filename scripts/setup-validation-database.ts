@@ -78,7 +78,8 @@ try {
     await pool.end();
   }
   const appURL = connection("stay_app", appPassword, port),
-    mailURL = connection("stay_mailer", mailPassword, port);
+    mailURL = connection("stay_mailer", mailPassword, port),
+    credentialEncryptionKey = randomBytes(32).toString("hex");
   if (process.env.GITHUB_ACTIONS === "true")
     for (const secret of [
       ownerPassword,
@@ -87,6 +88,7 @@ try {
       ownerURL,
       appURL,
       mailURL,
+      credentialEncryptionKey,
     ])
       console.log(`::add-mask::${secret}`);
   await appendFile(
@@ -97,6 +99,7 @@ try {
       DATABASE_URL: appURL,
       TEST_DATABASE_URL: appURL,
       TEST_EMAIL_DATABASE_URL: mailURL,
+      STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY: credentialEncryptionKey,
       PG_TOOLS_CONTAINER: name,
     })
       .map(([k, v]) => `${k}=${v}`)

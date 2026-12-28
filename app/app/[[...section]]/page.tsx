@@ -28,6 +28,17 @@ import {
   S2GuestWorkbench,
   S2ReservationWorkbench,
 } from "../../../components/s2-workspace-tools";
+import {
+  S3AccountingWorkbench,
+  S3HousekeepingWorkbench,
+  S3MaintenanceWorkbench,
+  S3ReportsWorkbench,
+} from "../../../components/s3-workspace-tools";
+import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
+import {
+  getDailyManagerReport,
+  getOwnerMultiPropertyRollup,
+} from "../../../lib/s3/reports-service";
 import { Workspace } from "../../../components/workspace";
 import { PageTitle, Panel, Empty, Badge } from "../../../components/ui";
 import { Form, Field, Select, Textarea } from "../../../components/forms";
@@ -52,6 +63,10 @@ export default async function Customer({
       "reservations",
       "guests",
       "front-desk",
+      "housekeeping",
+      "maintenance",
+      "accounting",
+      "reports",
       "staff",
       "subscription",
       "modules",
@@ -84,7 +99,10 @@ export default async function Customer({
                 to_regclass('public.rate_plans') IS NOT NULL AS has_s1b3,
                 to_regclass('public.guests') IS NOT NULL AS has_s21,
                 to_regclass('public.reservations') IS NOT NULL AS has_s22,
-                to_regclass('public.folios') IS NOT NULL AS has_s23`,
+                to_regclass('public.folios') IS NOT NULL AS has_s23,
+                to_regclass('public.housekeeping_tasks') IS NOT NULL AS has_s31,
+                to_regclass('public.tax_invoices') IS NOT NULL AS has_s32,
+                to_regclass('public.report_definitions') IS NOT NULL AS has_s33`,
       )
     ).rows[0];
     const units = schemaFlags.has_s1b1
@@ -234,6 +252,154 @@ export default async function Customer({
           )
         ).rows
       : [];
+    const activeBusinessDate =
+      p.business_date_iso || new Date().toISOString().slice(0, 10);
+    const inHouseStays =
+      schemaFlags.has_s22 && section === "housekeeping"
+        ? (
+            await db.query(
+              `SELECT r.id AS reservation_id, r.confirmation_code, g.full_name AS guest_name,
+                      rr.assigned_unit_id, u.unit_code
+               FROM reservations r
+               JOIN guests g ON g.id=r.primary_guest_id
+               JOIN reservation_rooms rr ON rr.reservation_id=r.id AND rr.property_id=r.property_id
+               JOIN inventory_units u ON u.id=rr.assigned_unit_id AND u.property_id=r.property_id
+               WHERE r.property_id=$1 AND r.status='in_house' AND rr.assigned_unit_id IS NOT NULL
+               ORDER BY r.check_in_date DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const hkTasks =
+      schemaFlags.has_s31 && section === "housekeeping"
+        ? (
+            await db.query(
+              `SELECT id, unit_id, task_type, shift_label, priority, status,
+                      to_char(business_date,'YYYY-MM-DD') AS business_date_iso
+               FROM housekeeping_tasks
+               WHERE property_id=$1
+               ORDER BY created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const linenItems =
+      schemaFlags.has_s31 && section === "housekeeping"
+        ? (
+            await db.query(
+              `SELECT id, sku, name, item_kind, on_hand_qty, in_laundry_qty, par_level
+               FROM linen_minibar_items
+               WHERE property_id=$1 AND is_active=true
+               ORDER BY sku LIMIT 100`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const maintAssets =
+      schemaFlags.has_s31 && section === "maintenance"
+        ? (
+            await db.query(
+              `SELECT id, asset_code, name, category, status,
+                      to_char(next_service_due_on,'YYYY-MM-DD') AS next_service_due_iso
+               FROM maintenance_assets
+               WHERE property_id=$1
+               ORDER BY asset_code LIMIT 100`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const maintTickets =
+      schemaFlags.has_s31 && section === "maintenance"
+        ? (
+            await db.query(
+              `SELECT id, ticket_number, title, priority, status, blocks_sellability, escalation_level
+               FROM maintenance_tickets
+               WHERE property_id=$1
+               ORDER BY created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const corporateAccounts =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              `SELECT id, account_code, legal_name, gstin, credit_limit_minor::text
+               FROM corporate_accounts
+               WHERE property_id=$1
+               ORDER BY account_code LIMIT 100`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const taxInvoices =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              `SELECT id, invoice_number, document_type, supply_type, buyer_name,
+                      grand_total_minor::text, currency_code
+               FROM tax_invoices
+               WHERE property_id=$1
+               ORDER BY created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const journals =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              `SELECT id, batch_number, to_char(business_date,'YYYY-MM-DD') AS business_date_iso,
+                      total_debit_minor::text, total_credit_minor::text, line_count
+               FROM accounting_journal_batches
+               WHERE property_id=$1
+               ORDER BY business_date DESC, created_at DESC LIMIT 50`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const aging =
+      schemaFlags.has_s32 && section === "accounting" && p.currency_code
+        ? await getArApAgingSummary(db, p.id, activeBusinessDate)
+        : null;
+    const managerReport =
+      schemaFlags.has_s33 &&
+      schemaFlags.has_s32 &&
+      schemaFlags.has_s31 &&
+      section === "reports" &&
+      p.currency_code
+        ? await getDailyManagerReport(
+            db,
+            p.id,
+            activeBusinessDate,
+            activeBusinessDate,
+          )
+        : null;
+    const ownerRollup =
+      schemaFlags.has_s33 &&
+      schemaFlags.has_s32 &&
+      schemaFlags.has_s31 &&
+      section === "reports" &&
+      p.currency_code
+        ? await getOwnerMultiPropertyRollup(
+            db,
+            u,
+            activeBusinessDate,
+            activeBusinessDate,
+          )
+        : null;
+    const exportRuns =
+      schemaFlags.has_s33 && section === "reports"
+        ? (
+            await db.query(
+              `SELECT id, report_kind, export_format, row_count, export_sha256
+               FROM report_export_runs
+               WHERE property_id=$1
+               ORDER BY id DESC LIMIT 20`,
+              [p.id],
+            )
+          ).rows
+        : [];
     const amenities = (
       await db.query("SELECT name FROM amenities WHERE property_id=$1", [p.id])
     ).rows;
@@ -287,6 +453,19 @@ export default async function Customer({
       shiftsCount,
       nightAuditsCount,
       folios,
+      activeBusinessDate,
+      inHouseStays,
+      hkTasks,
+      linenItems,
+      maintAssets,
+      maintTickets,
+      corporateAccounts,
+      taxInvoices,
+      journals,
+      aging,
+      managerReport,
+      ownerRollup,
+      exportRuns,
       amenities,
       staff,
       invitations,
@@ -329,6 +508,19 @@ export default async function Customer({
     shiftsCount,
     nightAuditsCount,
     folios,
+    activeBusinessDate,
+    inHouseStays,
+    hkTasks,
+    linenItems,
+    maintAssets,
+    maintTickets,
+    corporateAccounts,
+    taxInvoices,
+    journals,
+    aging,
+    managerReport,
+    ownerRollup,
+    exportRuns,
     amenities,
     staff,
     invitations,
@@ -369,6 +561,22 @@ export default async function Customer({
     "front-desk": [
       "Front desk & night audit foundations.",
       "Housekeeping readiness, group blocks, shift cash-drawer handover and immutable business-date day-close.",
+    ],
+    housekeeping: [
+      "Housekeeping, linen & QR services.",
+      "Track room-state transitions, mobile-friendly checklists, laundry/minibar stock and room-scoped guest QR links.",
+    ],
+    maintenance: [
+      "Assets, preventive schedules & downtime.",
+      "Register property equipment, trigger preventive maintenance, and manage SLA tickets with canonical sellability blocks.",
+    ],
+    accounting: [
+      "Accounting, global tax & GST invoicing.",
+      "Issue India GST & worldwide tax invoices, manage corporate city ledger AR/AP aging, and generate balanced double-entry journals.",
+    ],
+    reports: [
+      "Reconciled KPIs & multi-currency rollups.",
+      "Audit Occupancy, ADR, Net ADR, RevPAR, currency-segregated owner rollups and SHA-256 export lineage.",
     ],
     staff: [
       "Great stays start with your team.",
@@ -1479,6 +1687,60 @@ export default async function Customer({
           groups={groupBookings}
           shiftsCount={shiftsCount}
           nightAuditsCount={nightAuditsCount}
+        />
+      )}
+      {section === "housekeeping" && (
+        <S3HousekeepingWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          units={units.map((u) => ({
+            id: u.id,
+            unit_code: u.unit_code,
+            name: u.name,
+            room_type_name: u.room_type_name,
+            housekeeping_status: u.housekeeping_status,
+          }))}
+          tasks={hkTasks}
+          linenItems={linenItems}
+          inHouseStays={inHouseStays}
+        />
+      )}
+      {section === "maintenance" && (
+        <S3MaintenanceWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          units={units.map((u) => ({
+            id: u.id,
+            unit_code: u.unit_code,
+            name: u.name,
+          }))}
+          assets={maintAssets}
+          tickets={maintTickets}
+        />
+      )}
+      {section === "accounting" && (
+        <S3AccountingWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          countryCode={(p.country_code || "US").toUpperCase()}
+          locale={p.locale || "en"}
+          corporateAccounts={corporateAccounts}
+          taxInvoices={taxInvoices}
+          journals={journals}
+          aging={aging}
+        />
+      )}
+      {section === "reports" && (
+        <S3ReportsWorkbench
+          propertyId={p.id}
+          startDate={activeBusinessDate}
+          endDate={activeBusinessDate}
+          locale={p.locale || "en"}
+          managerReport={managerReport}
+          ownerRollup={ownerRollup}
+          exportRuns={exportRuns}
         />
       )}
       {section === "settings" && <AccountSecurity user={u} />}

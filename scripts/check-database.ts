@@ -77,6 +77,15 @@ try {
       "folio_line_items",
       "payment_events",
       "booking_outbox_events",
+      "housekeeping_tasks",
+      "housekeeping_state_history",
+      "maintenance_assets",
+      "maintenance_tickets",
+      "linen_minibar_items",
+      "linen_minibar_movements",
+      "guest_service_tokens",
+      "guest_service_requests",
+      "staff_task_comments",
     ];
     const tables = (
       await db.query(

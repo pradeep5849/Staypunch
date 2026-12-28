@@ -169,6 +169,19 @@ try {
       "saas_dunning_events",
       "report_definitions",
       "report_export_runs",
+      "ota_channels",
+      "connectivity_providers",
+      "property_channel_routes",
+      "provider_credentials",
+      "channel_room_mappings",
+      "channel_rate_mappings",
+      "channel_commercial_rules",
+      "external_reservation_refs",
+      "channel_sync_outbox",
+      "channel_inbound_webhooks",
+      "channel_route_migrations",
+      "channel_reconciliation_runs",
+      "channel_commission_payouts",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -234,7 +247,7 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events', 'report_export_runs')`,
+         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events', 'report_export_runs', 'channel_inbound_webhooks', 'channel_reconciliation_runs')`,
     );
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,
@@ -257,6 +270,15 @@ try {
     if (mailerLeak.rowCount && mailerLeak.rowCount > 0) {
       throw new Error(
         `stay_mailer has unexpected table privileges on: ${mailerLeak.rows.map((r) => r.relname).join(", ")}`,
+      );
+    }
+
+    const liveProviders = await db.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM public.connectivity_providers WHERE live_production_enabled = true",
+    );
+    if ((liveProviders.rows[0]?.count ?? 0) > 0) {
+      throw new Error(
+        "Live OTA production providers must remain disabled until explicit owner approval",
       );
     }
 

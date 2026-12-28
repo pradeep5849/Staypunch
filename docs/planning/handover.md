@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S3 Production Exit 100% VERIFIED + Stage S4 Plan Ready)
+## Latest checkpoint — 2026-12-28 (Stage S4 Slice S4-1 — Canonical Provider-Independent OTA Connectivity Schema, Single-Active-Route Lock & Encrypted Credential Vault)
+
+- Date/time UTC: 2026-12-28T12:35:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential Stage S4 execution per `D-013`)
+- Task and requirement IDs: Implement **Stage S4 Slice `S4-1`** — Canonical `ota_channels`, `connectivity_providers` (with `live_production_enabled=false` DB CHECK lock), `property_channel_routes` (with single-active-route partial unique index), AES-256-GCM `provider_credentials`, route-scoped room/rate mappings, per-channel commercial rules, unmapped-room warnings, and append-only webhook/reconciliation immutability (`E-02`, `E-03`, `E-04`, `E-10`, `E-11`, `E-13`, `E-14`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s4-ota-connectivity-schema` (from `main` `e57bf9b`)
+- Pushed commit SHA (preceding `main` commit): `e57bf9b` (PR #42 merge commit)
+- PR URL: Pending PR creation on `feat/s4-ota-connectivity-schema`
+- Completed work:
+  - Merged PR #42 (`e57bf9b`, `Validate` `52293741979` + `GitGuardian` PASS).
+  - Added forward-only migration `db/migrations/20261228090000_s4_ota_connectivity_schema.sql` (13 new RLS tables -> **113 total**, 2 new append-only ledgers -> **18 total**, `property_channel_routes_single_active_idx`, `live_production_enabled = false` lock) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Added `lib/s4/credential-vault.ts` (AES-256-GCM + payload redaction) and `lib/s4/connectivity-foundation.ts`, wired into `app/api/admin/[resource]/route.ts` and `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s4-connectivity-foundation.test.ts`) and PostgreSQL integration tests (`tests/integration/s4-connectivity-foundation.test.ts`).
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, 64/64 unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+36/36 integration tests+113-table `db:restore-drill`, `next build`) + authoritative GitHub Actions `Validate` + `GitGuardian` on PR CI.
+- Remaining work: Merge `S4-1` PR on green CI + GitGuardian, then execute `S4-2` (`feat/s4-adapter-interface-and-mocks`), `S4-3` (`feat/s4-sync-migration-reconciliation`), and `S4-4` (`feat/s4-connectivity-ui-admin-e2e`).
+- Blockers: None.
+- Exact next command/action: Watch `S4-1` PR checks, merge on green, then branch `feat/s4-adapter-interface-and-mocks` for Slice `S4-2`.
+- Approvals required: Pre-approved by owner on 2026-12-28 for sequential Stage S4 implementation; separate explicit owner approval required before production Stage S4 migrations, connectivity purchases, live OTA activation, live payments, module releases, or Farmers Son Resort edits.
+- Writer released: no (continuing autonomously to Slice `S4-2`)
+
+## Previous checkpoint — 2026-12-28 (Stage S3 Production Exit 100% VERIFIED + Stage S4 Plan Ready)
 
 - Date/time UTC: 2026-12-28T12:20:00Z
 - Outgoing agent: Antigravity

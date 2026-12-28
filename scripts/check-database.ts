@@ -101,6 +101,19 @@ try {
       "saas_dunning_events",
       "report_definitions",
       "report_export_runs",
+      "ota_channels",
+      "connectivity_providers",
+      "property_channel_routes",
+      "provider_credentials",
+      "channel_room_mappings",
+      "channel_rate_mappings",
+      "channel_commercial_rules",
+      "external_reservation_refs",
+      "channel_sync_outbox",
+      "channel_inbound_webhooks",
+      "channel_route_migrations",
+      "channel_reconciliation_runs",
+      "channel_commission_payouts",
     ];
     const tables = (
       await db.query(

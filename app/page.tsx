@@ -24,8 +24,7 @@ export default async function Home() {
               More <em>exceptional stays.</em>
             </h1>
             <p className="hero-description">
-              Bring your property, people and possibilities together.
-              <br />
+              Bring your property, people and possibilities together. <br />
               One thoughtfully connected platform for modern hospitality.
             </p>
             <div className="hero-actions">

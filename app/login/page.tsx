@@ -11,10 +11,10 @@ export default async function Login() {
       <div className="auth-story">
         <Brand />
         <p className="eyebrow">YOUR HOSPITALITY WORKSPACE</p>
-        <h1>
+        <p className="auth-story-title">
           A little more clarity.
           <br />A lot more possibility.
-        </h1>
+        </p>
         <p>
           Property, people and everything ahead.
           <br />

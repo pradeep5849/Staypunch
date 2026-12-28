@@ -832,6 +832,9 @@ details[open] summary {
   color: white;
   margin-bottom: 140px;
 }
+.auth-story .brand-number {
+  color: #d9ecb4;
+}
 .auth-story .brand-icon {
   background: #d9ecb4;
   color: #173f32;
@@ -839,10 +842,16 @@ details[open] summary {
 .auth-story .eyebrow {
   color: #a5c491;
 }
-.auth-story h1 {
+.auth-story h1,
+.auth-story .auth-story-title {
   font-size: 43px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 14px 0 18px;
+  color: #eff6df;
 }
-.auth-story > p:not(.eyebrow) {
+.auth-story > p:not(.eyebrow):not(.auth-story-title) {
   color: #9db8a8;
 }
 .auth-story > span {

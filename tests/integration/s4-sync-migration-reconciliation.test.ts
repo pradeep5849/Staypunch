@@ -14,6 +14,7 @@ import { createRatePlan } from "../../lib/s1b/rate-service";
 import {
   createChannelCommercialRule,
   createOrUpdatePropertyChannelRoute,
+  storeProviderCredential,
   upsertChannelRateMapping,
   upsertChannelRoomMapping,
   upsertConnectivityProviderAdmin,
@@ -352,25 +353,46 @@ test("Stage S4-3: 365-day ARI sync, retry backoff & DLQ replay, inbound webhook 
   const createSig = signMockWebhookPayload(createRaw, whSecret);
 
   const canonicalResId = await transaction(tA.userId, async (db) => {
-    // Bad signature rejected with 401.
+    // Without a server-stored webhook secret, webhook ingestion MUST fail closed even if caller passes an untrusted signingSecret!
+    await assert.rejects(
+      ingestInboundChannelEvent(db, tA.actor, {
+        propertyId: tA.propId,
+        routeId: routeOldId,
+        deliveryMode: "webhook",
+        signatureHeader: createSig,
+        signingSecret: whSecret,
+        payload: createRaw,
+      }),
+      /Route has no server-stored webhook signing secret configured/,
+    );
+
+    // Store webhook secret server-side in AES-256-GCM encrypted provider_credentials.
+    await storeProviderCredential(db, tA.actor, {
+      propertyId: tA.propId,
+      routeId: routeOldId,
+      storageMode: "encrypted_envelope",
+      credentialLabel: "webhook",
+      credentialFields: { webhookSecret: whSecret },
+    });
+
+    // Bad signature rejected with 401 using server-stored secret.
     await assert.rejects(
       ingestInboundChannelEvent(db, tA.actor, {
         propertyId: tA.propId,
         routeId: routeOldId,
         deliveryMode: "webhook",
         signatureHeader: "bad-sig",
-        signingSecret: whSecret,
         payload: createRaw,
       }),
       /Invalid channel webhook HMAC signature/,
     );
 
+    // Valid signature verified purely against server-stored secret (no caller signingSecret!).
     const created = await ingestInboundChannelEvent(db, tA.actor, {
       propertyId: tA.propId,
       routeId: routeOldId,
       deliveryMode: "webhook",
       signatureHeader: createSig,
-      signingSecret: whSecret,
       payload: createRaw,
     });
     assert.equal(created.outcome, "applied");
@@ -382,7 +404,6 @@ test("Stage S4-3: 365-day ARI sync, retry backoff & DLQ replay, inbound webhook 
       routeId: routeOldId,
       deliveryMode: "webhook",
       signatureHeader: createSig,
-      signingSecret: whSecret,
       payload: createRaw,
     });
     assert.equal(dup.outcome, "duplicate_ignored");
@@ -473,6 +494,35 @@ test("Stage S4-3: 365-day ARI sync, retry backoff & DLQ replay, inbound webhook 
 
   // 6. Controlled Provider Migration: mock-ota-provider -> mock-direct-booking (D-013, E-03.7, E-03.8, E-03.9)!
   await transaction(tA.userId, async (db) => {
+    // Upfront sandbox permission guard: attempting migration to an unverified sandbox-disabled partner (su-api) MUST fail with 409 without touching source route!
+    const unverifiedDraft = await createOrUpdatePropertyChannelRoute(
+      db,
+      tA.actor,
+      {
+        propertyId: tA.propId,
+        channelId: "booking-com",
+        connectivityProviderId: "su-api",
+        environmentMode: "mock",
+        routeStatus: "draft",
+        externalPropertyId: "SU-DRAFT-99",
+      },
+    );
+    await assert.rejects(
+      executeControlledRouteMigration(db, tA.actor, {
+        propertyId: tA.propId,
+        fromRouteId: routeOldId,
+        toRouteId: unverifiedDraft.id,
+      }),
+      /is not sandbox-enabled/,
+    );
+    const oldStillActive = (
+      await db.query<{ route_status: string }>(
+        "SELECT route_status FROM property_channel_routes WHERE id=$1",
+        [routeOldId],
+      )
+    ).rows[0];
+    assert.equal(oldStillActive.route_status, "active_sandbox");
+
     // Queue an unsent outbox item on old route to prove migration drains it cleanly.
     await enqueueAriHorizonSync(db, tA.actor, {
       propertyId: tA.propId,

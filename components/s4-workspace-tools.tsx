@@ -59,6 +59,7 @@ export function S4ChannelManagerWorkbench({
   currencyCode,
   locale,
   writable,
+  schemaReady = true,
   channels,
   providers,
   routes,
@@ -79,6 +80,7 @@ export function S4ChannelManagerWorkbench({
   currencyCode: string;
   locale: string;
   writable: boolean;
+  schemaReady?: boolean;
   channels: S4ChannelOption[];
   providers: S4ProviderOption[];
   routes: S4RouteRow[];
@@ -412,250 +414,181 @@ export function S4ChannelManagerWorkbench({
         </p>
       </div>
 
-      {msg && <p className="notice ok">{msg}</p>}
-      {err && <p className="notice err">{err}</p>}
-
-      {healthAlerts.length > 0 && (
-        <section className="panel">
-          <h2>Active channel synchronization alerts</h2>
-          <ul className="stack-list">
-            {healthAlerts.map((a) => (
-              <li key={a.routeId} className="notice err">
-                <strong>
-                  {a.channelId} ({a.providerId}) · {a.severity.toUpperCase()}
-                </strong>
-                : {a.reason}
-              </li>
-            ))}
-          </ul>
-        </section>
+      {!schemaReady && (
+        <div className="notice">
+          <strong>Stage S4 Database Migration Pending</strong>
+          <p>
+            The Channels &amp; OTA Connectivity workbench is deployed and
+            waiting for owner-approved Stage S4 database migration. Existing
+            property, inventory, reservation, operations, accounting, and report
+            features are unaffected, and all live OTA connections remain
+            disabled.
+          </p>
+        </div>
       )}
 
-      <div className="dashboard-grid">
-        <section className="panel">
-          <h2>Property-wise OTA connectivity routes</h2>
-          {writable && (
-            <form onSubmit={onSaveRoute} className="stack-form">
-              <div className="field-grid">
-                <div className="field">
-                  <label htmlFor="s4-channel">OTA / distribution channel</label>
-                  <select
-                    id="s4-channel"
-                    value={channelId}
-                    onChange={(e) => setChannelId(e.target.value)}
-                  >
-                    {channels.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.channel_kind})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-provider">Connectivity provider</label>
-                  <select
-                    id="s4-provider"
-                    value={providerId}
-                    onChange={(e) => setProviderId(e.target.value)}
-                  >
-                    {providers.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} [{p.certification_status}]
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-env">Environment mode</label>
-                  <select
-                    id="s4-env"
-                    value={envMode}
-                    onChange={(e) =>
-                      setEnvMode(e.target.value as "mock" | "sandbox")
-                    }
-                  >
-                    <option value="mock">
-                      Mock sandbox (no external creds)
-                    </option>
-                    <option value="sandbox">Certified partner sandbox</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-status">Route status</label>
-                  <select
-                    id="s4-status"
-                    value={routeStatus}
-                    onChange={(e) => setRouteStatus(e.target.value)}
-                  >
-                    <option value="active_sandbox">
-                      Active (sandbox/mock)
-                    </option>
-                    <option value="draft">Draft (migration standby)</option>
-                    <option value="sandbox_testing">Sandbox testing</option>
-                    <option value="paused">Paused</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-ext-prop">External property ID</label>
-                  <input
-                    id="s4-ext-prop"
-                    value={extPropId}
-                    onChange={(e) => setExtPropId(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-              <button type="submit" className="button" disabled={busy}>
-                Save channel route
-              </button>
-            </form>
+      {!schemaReady ? null : (
+        <>
+          {msg && <p className="notice ok">{msg}</p>}
+          {err && <p className="notice err">{err}</p>}
+
+          {healthAlerts.length > 0 && (
+            <section className="panel">
+              <h2>Active channel synchronization alerts</h2>
+              <ul className="stack-list">
+                {healthAlerts.map((a) => (
+                  <li key={a.routeId} className="notice err">
+                    <strong>
+                      {a.channelId} ({a.providerId}) ·{" "}
+                      {a.severity.toUpperCase()}
+                    </strong>
+                    : {a.reason}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="Property OTA connectivity routes"
-            style={{ marginTop: 16 }}
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th>Channel</th>
-                  <th>Provider</th>
-                  <th>Mode</th>
-                  <th>Status</th>
-                  <th>Latency</th>
-                  <th>Failures</th>
-                </tr>
-              </thead>
-              <tbody>
-                {routes.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="muted">
-                      No OTA connectivity routes configured yet.
-                    </td>
-                  </tr>
-                ) : (
-                  routes.map((r) => (
-                    <tr key={r.id}>
-                      <td>{r.channel_name}</td>
-                      <td>{r.provider_name}</td>
-                      <td>{r.environment_mode}</td>
-                      <td>{r.route_status}</td>
-                      <td>
-                        {r.last_latency_ms != null
-                          ? `${r.last_latency_ms}ms`
-                          : "—"}
-                      </td>
-                      <td>{r.consecutive_failures}</td>
+          <div className="dashboard-grid">
+            <section className="panel">
+              <h2>Property-wise OTA connectivity routes</h2>
+              {writable && (
+                <form onSubmit={onSaveRoute} className="stack-form">
+                  <div className="field-grid">
+                    <div className="field">
+                      <label htmlFor="s4-channel">
+                        OTA / distribution channel
+                      </label>
+                      <select
+                        id="s4-channel"
+                        value={channelId}
+                        onChange={(e) => setChannelId(e.target.value)}
+                      >
+                        {channels.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} ({c.channel_kind})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="s4-provider">Connectivity provider</label>
+                      <select
+                        id="s4-provider"
+                        value={providerId}
+                        onChange={(e) => setProviderId(e.target.value)}
+                      >
+                        {providers.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} [{p.certification_status}]
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="s4-env">Environment mode</label>
+                      <select
+                        id="s4-env"
+                        value={envMode}
+                        onChange={(e) =>
+                          setEnvMode(e.target.value as "mock" | "sandbox")
+                        }
+                      >
+                        <option value="mock">
+                          Mock sandbox (no external creds)
+                        </option>
+                        <option value="sandbox">
+                          Certified partner sandbox
+                        </option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="s4-status">Route status</label>
+                      <select
+                        id="s4-status"
+                        value={routeStatus}
+                        onChange={(e) => setRouteStatus(e.target.value)}
+                      >
+                        <option value="active_sandbox">
+                          Active (sandbox/mock)
+                        </option>
+                        <option value="draft">Draft (migration standby)</option>
+                        <option value="sandbox_testing">Sandbox testing</option>
+                        <option value="paused">Paused</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="s4-ext-prop">External property ID</label>
+                      <input
+                        id="s4-ext-prop"
+                        value={extPropId}
+                        onChange={(e) => setExtPropId(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" className="button" disabled={busy}>
+                    Save channel route
+                  </button>
+                </form>
+              )}
+
+              <div
+                className="table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label="Property OTA connectivity routes"
+                style={{ marginTop: 16 }}
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Channel</th>
+                      <th>Provider</th>
+                      <th>Mode</th>
+                      <th>Status</th>
+                      <th>Latency</th>
+                      <th>Failures</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="panel">
-          <h2>Encrypted provider credentials (AES-256-GCM)</h2>
-          {writable && routes.length > 0 ? (
-            <form onSubmit={onStoreCredential} className="stack-form">
-              <div className="field">
-                <label htmlFor="s4-cred-route">Target route</label>
-                <select
-                  id="s4-cred-route"
-                  value={effectiveCredRouteId}
-                  onChange={(e) => setCredRouteId(e.target.value)}
-                >
-                  {routes.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.channel_name} via {r.connectivity_provider_id}
-                    </option>
-                  ))}
-                </select>
+                  </thead>
+                  <tbody>
+                    {routes.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="muted">
+                          No OTA connectivity routes configured yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      routes.map((r) => (
+                        <tr key={r.id}>
+                          <td>{r.channel_name}</td>
+                          <td>{r.provider_name}</td>
+                          <td>{r.environment_mode}</td>
+                          <td>{r.route_status}</td>
+                          <td>
+                            {r.last_latency_ms != null
+                              ? `${r.last_latency_ms}ms`
+                              : "—"}
+                          </td>
+                          <td>{r.consecutive_failures}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
-              <div className="field-grid">
-                <div className="field">
-                  <label htmlFor="s4-cred-code">Partner hotel code</label>
-                  <input
-                    id="s4-cred-code"
-                    value={credHotelCode}
-                    onChange={(e) => setCredHotelCode(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-cred-secret">Sandbox token / key</label>
-                  <input
-                    id="s4-cred-secret"
-                    type="password"
-                    value={credSecretInput}
-                    onChange={(e) => setCredSecretInput(e.target.value)}
-                    placeholder="Encrypted immediately; never shown again"
-                    required
-                  />
-                </div>
-              </div>
-              <button type="submit" className="button outline" disabled={busy}>
-                Store encrypted credential
-              </button>
-            </form>
-          ) : (
-            <p className="small muted">
-              Create a channel route first to attach encrypted provider
-              credentials.
-            </p>
-          )}
+            </section>
 
-          {credentials.length > 0 && (
-            <div
-              className="table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-label="Encrypted provider credentials"
-              style={{ marginTop: 16 }}
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Provider</th>
-                    <th>Mode</th>
-                    <th>SHA-256 fingerprint</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {credentials.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.connectivity_provider_id}</td>
-                      <td>{c.storage_mode}</td>
-                      <td>
-                        <code>{c.secret_fingerprint.slice(0, 16)}…</code>
-                      </td>
-                      <td>{c.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
-
-      <div className="dashboard-grid">
-        <section className="panel">
-          <h2>Room, rate &amp; commercial rule mappings</h2>
-          {writable && routes.length > 0 && rooms.length > 0 ? (
-            <div className="stack-lg">
-              <form onSubmit={onMapRoom} className="stack-form">
-                <div className="field-grid">
+            <section className="panel">
+              <h2>Encrypted provider credentials (AES-256-GCM)</h2>
+              {writable && routes.length > 0 ? (
+                <form onSubmit={onStoreCredential} className="stack-form">
                   <div className="field">
-                    <label htmlFor="s4-map-route">Route</label>
+                    <label htmlFor="s4-cred-route">Target route</label>
                     <select
-                      id="s4-map-route"
-                      value={effectiveMapRouteId}
-                      onChange={(e) => setMapRouteId(e.target.value)}
+                      id="s4-cred-route"
+                      value={effectiveCredRouteId}
+                      onChange={(e) => setCredRouteId(e.target.value)}
                     >
                       {routes.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -664,58 +597,26 @@ export function S4ChannelManagerWorkbench({
                       ))}
                     </select>
                   </div>
-                  <div className="field">
-                    <label htmlFor="s4-map-room">StayPunch room category</label>
-                    <select
-                      id="s4-map-room"
-                      value={effectiveRoomTypeId}
-                      onChange={(e) => setRoomTypeId(e.target.value)}
-                    >
-                      {rooms.map((rm) => (
-                        <option key={rm.id} value={rm.id}>
-                          {rm.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="s4-ext-room">External OTA room ID</label>
-                    <input
-                      id="s4-ext-room"
-                      value={extRoomId}
-                      onChange={(e) => setExtRoomId(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-                <button type="submit" className="button" disabled={busy}>
-                  Save room mapping
-                </button>
-              </form>
-
-              {ratePlans.length > 0 && (
-                <form onSubmit={onMapRate} className="stack-form">
                   <div className="field-grid">
                     <div className="field">
-                      <label htmlFor="s4-map-rp">StayPunch rate plan</label>
-                      <select
-                        id="s4-map-rp"
-                        value={effectiveRatePlanId}
-                        onChange={(e) => setRatePlanId(e.target.value)}
-                      >
-                        {ratePlans.map((rp) => (
-                          <option key={rp.id} value={rp.id}>
-                            {rp.code} · {rp.name}
-                          </option>
-                        ))}
-                      </select>
+                      <label htmlFor="s4-cred-code">Partner hotel code</label>
+                      <input
+                        id="s4-cred-code"
+                        value={credHotelCode}
+                        onChange={(e) => setCredHotelCode(e.target.value)}
+                        required
+                      />
                     </div>
                     <div className="field">
-                      <label htmlFor="s4-ext-rate">External OTA rate ID</label>
+                      <label htmlFor="s4-cred-secret">
+                        Sandbox token / key
+                      </label>
                       <input
-                        id="s4-ext-rate"
-                        value={extRateId}
-                        onChange={(e) => setExtRateId(e.target.value)}
+                        id="s4-cred-secret"
+                        type="password"
+                        value={credSecretInput}
+                        onChange={(e) => setCredSecretInput(e.target.value)}
+                        placeholder="Encrypted immediately; never shown again"
                         required
                       />
                     </div>
@@ -725,283 +626,427 @@ export function S4ChannelManagerWorkbench({
                     className="button outline"
                     disabled={busy}
                   >
-                    Save rate mapping
+                    Store encrypted credential
+                  </button>
+                </form>
+              ) : (
+                <p className="small muted">
+                  Create a channel route first to attach encrypted provider
+                  credentials.
+                </p>
+              )}
+
+              {credentials.length > 0 && (
+                <div
+                  className="table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Encrypted provider credentials"
+                  style={{ marginTop: 16 }}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Provider</th>
+                        <th>Mode</th>
+                        <th>SHA-256 fingerprint</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {credentials.map((c) => (
+                        <tr key={c.id}>
+                          <td>{c.connectivity_provider_id}</td>
+                          <td>{c.storage_mode}</td>
+                          <td>
+                            <code>{c.secret_fingerprint.slice(0, 16)}…</code>
+                          </td>
+                          <td>{c.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="dashboard-grid">
+            <section className="panel">
+              <h2>Room, rate &amp; commercial rule mappings</h2>
+              {writable && routes.length > 0 && rooms.length > 0 ? (
+                <div className="stack-lg">
+                  <form onSubmit={onMapRoom} className="stack-form">
+                    <div className="field-grid">
+                      <div className="field">
+                        <label htmlFor="s4-map-route">Route</label>
+                        <select
+                          id="s4-map-route"
+                          value={effectiveMapRouteId}
+                          onChange={(e) => setMapRouteId(e.target.value)}
+                        >
+                          {routes.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.channel_name} via {r.connectivity_provider_id}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="field">
+                        <label htmlFor="s4-map-room">
+                          StayPunch room category
+                        </label>
+                        <select
+                          id="s4-map-room"
+                          value={effectiveRoomTypeId}
+                          onChange={(e) => setRoomTypeId(e.target.value)}
+                        >
+                          {rooms.map((rm) => (
+                            <option key={rm.id} value={rm.id}>
+                              {rm.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="field">
+                        <label htmlFor="s4-ext-room">
+                          External OTA room ID
+                        </label>
+                        <input
+                          id="s4-ext-room"
+                          value={extRoomId}
+                          onChange={(e) => setExtRoomId(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <button type="submit" className="button" disabled={busy}>
+                      Save room mapping
+                    </button>
+                  </form>
+
+                  {ratePlans.length > 0 && (
+                    <form onSubmit={onMapRate} className="stack-form">
+                      <div className="field-grid">
+                        <div className="field">
+                          <label htmlFor="s4-map-rp">StayPunch rate plan</label>
+                          <select
+                            id="s4-map-rp"
+                            value={effectiveRatePlanId}
+                            onChange={(e) => setRatePlanId(e.target.value)}
+                          >
+                            {ratePlans.map((rp) => (
+                              <option key={rp.id} value={rp.id}>
+                                {rp.code} · {rp.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="field">
+                          <label htmlFor="s4-ext-rate">
+                            External OTA rate ID
+                          </label>
+                          <input
+                            id="s4-ext-rate"
+                            value={extRateId}
+                            onChange={(e) => setExtRateId(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="submit"
+                        className="button outline"
+                        disabled={busy}
+                      >
+                        Save rate mapping
+                      </button>
+                    </form>
+                  )}
+
+                  <form onSubmit={onCreateRule} className="stack-form">
+                    <div className="field-grid">
+                      <div className="field">
+                        <label htmlFor="s4-rule-name">
+                          Commercial rule name
+                        </label>
+                        <input
+                          id="s4-rule-name"
+                          value={ruleName}
+                          onChange={(e) => setRuleName(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="s4-markup">
+                          Markup (bps, 1200 = +12%)
+                        </label>
+                        <input
+                          id="s4-markup"
+                          type="number"
+                          value={markupBps}
+                          onChange={(e) => setMarkupBps(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <label className="checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={stopSell}
+                        onChange={(e) => setStopSell(e.target.checked)}
+                      />
+                      <span>Apply channel stop-sell restriction</span>
+                    </label>
+                    <button
+                      type="submit"
+                      className="button outline"
+                      disabled={busy}
+                    >
+                      Add channel commercial rule
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <p className="small muted">
+                  Configure a channel route and room categories to manage
+                  mappings.
+                </p>
+              )}
+
+              <div className="small muted" style={{ marginTop: 14 }}>
+                Mapped rooms: <strong>{roomMappings.length}</strong> · Mapped
+                rate plans: <strong>{rateMappings.length}</strong> · Commercial
+                rules: <strong>{commercialRules.length}</strong>
+              </div>
+            </section>
+
+            <section className="panel">
+              <h2>ARI sync, outbox queue, reconciliation &amp; migration</h2>
+              <div className="stack-form">
+                <div className="field-grid">
+                  <div className="field">
+                    <label htmlFor="s4-h-start">Horizon start</label>
+                    <input
+                      id="s4-h-start"
+                      type="date"
+                      value={horizonStart}
+                      onChange={(e) => setHorizonStart(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="s4-h-end">Horizon end</label>
+                    <input
+                      id="s4-h-end"
+                      type="date"
+                      value={horizonEnd}
+                      onChange={(e) => setHorizonEnd(e.target.value)}
+                    />
+                  </div>
+                </div>
+                {writable && activeRouteId && (
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={busy}
+                      onClick={onEnqueueAndProcessAri}
+                    >
+                      Sync ARI &amp; process outbox
+                    </button>
+                    <button
+                      type="button"
+                      className="button outline"
+                      disabled={busy}
+                      onClick={() => onReconcileExtranet(true)}
+                    >
+                      Reconcile extranet
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {outbox.length > 0 && (
+                <div
+                  className="table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Channel synchronization outbox"
+                  style={{ marginTop: 16 }}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Operation</th>
+                        <th>Status</th>
+                        <th>HTTP</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {outbox.slice(0, 8).map((o) => (
+                        <tr key={o.id}>
+                          <td>#{o.id}</td>
+                          <td>{o.operation_type}</td>
+                          <td>{o.status}</td>
+                          <td>{o.last_http_status ?? "—"}</td>
+                          <td>
+                            {o.status === "dead_letter" && writable ? (
+                              <button
+                                type="button"
+                                className="button outline small"
+                                disabled={busy}
+                                onClick={() => onReplayDlq(o.id)}
+                              >
+                                Replay DLQ
+                              </button>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {reconciliations.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <h3>Recent extranet reconciliations</h3>
+                  <ul className="small">
+                    {reconciliations.slice(0, 5).map((rc) => (
+                      <li key={rc.id}>
+                        #{rc.id} · {rc.channel_id} · {rc.status} (
+                        {rc.checked_items_count} checked, {rc.mismatch_count}{" "}
+                        mismatches, {rc.replayed_count} replayed)
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {writable && routes.length >= 2 && (
+                <form
+                  onSubmit={onMigrateRoute}
+                  className="stack-form"
+                  style={{ marginTop: 16 }}
+                >
+                  <h3>Controlled provider cutover migration</h3>
+                  <div className="field-grid">
+                    <div className="field">
+                      <label htmlFor="s4-mig-from">Active source route</label>
+                      <select
+                        id="s4-mig-from"
+                        value={fromRouteId}
+                        onChange={(e) => setFromRouteId(e.target.value)}
+                      >
+                        {routes.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.channel_id} · {r.connectivity_provider_id} (
+                            {r.route_status})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="s4-mig-to">Target standby route</label>
+                      <select
+                        id="s4-mig-to"
+                        value={toRouteId}
+                        onChange={(e) => setToRouteId(e.target.value)}
+                      >
+                        {routes.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.channel_id} · {r.connectivity_provider_id} (
+                            {r.route_status})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className="button outline"
+                    disabled={busy}
+                  >
+                    Execute controlled provider migration
                   </button>
                 </form>
               )}
 
-              <form onSubmit={onCreateRule} className="stack-form">
-                <div className="field-grid">
-                  <div className="field">
-                    <label htmlFor="s4-rule-name">Commercial rule name</label>
-                    <input
-                      id="s4-rule-name"
-                      value={ruleName}
-                      onChange={(e) => setRuleName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="s4-markup">Markup (bps, 1200 = +12%)</label>
-                    <input
-                      id="s4-markup"
-                      type="number"
-                      value={markupBps}
-                      onChange={(e) => setMarkupBps(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <label className="checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={stopSell}
-                    onChange={(e) => setStopSell(e.target.checked)}
-                  />
-                  <span>Apply channel stop-sell restriction</span>
-                </label>
-                <button
-                  type="submit"
-                  className="button outline"
-                  disabled={busy}
-                >
-                  Add channel commercial rule
-                </button>
-              </form>
-            </div>
-          ) : (
-            <p className="small muted">
-              Configure a channel route and room categories to manage mappings.
-            </p>
-          )}
-
-          <div className="small muted" style={{ marginTop: 14 }}>
-            Mapped rooms: <strong>{roomMappings.length}</strong> · Mapped rate
-            plans: <strong>{rateMappings.length}</strong> · Commercial rules:{" "}
-            <strong>{commercialRules.length}</strong>
-          </div>
-        </section>
-
-        <section className="panel">
-          <h2>ARI sync, outbox queue, reconciliation &amp; migration</h2>
-          <div className="stack-form">
-            <div className="field-grid">
-              <div className="field">
-                <label htmlFor="s4-h-start">Horizon start</label>
-                <input
-                  id="s4-h-start"
-                  type="date"
-                  value={horizonStart}
-                  onChange={(e) => setHorizonStart(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="s4-h-end">Horizon end</label>
-                <input
-                  id="s4-h-end"
-                  type="date"
-                  value={horizonEnd}
-                  onChange={(e) => setHorizonEnd(e.target.value)}
-                />
-              </div>
-            </div>
-            {writable && activeRouteId && (
-              <div className="inline-actions">
-                <button
-                  type="button"
-                  className="button"
-                  disabled={busy}
-                  onClick={onEnqueueAndProcessAri}
-                >
-                  Sync ARI &amp; process outbox
-                </button>
-                <button
-                  type="button"
-                  className="button outline"
-                  disabled={busy}
-                  onClick={() => onReconcileExtranet(true)}
-                >
-                  Reconcile extranet
-                </button>
-              </div>
-            )}
+              {migrations.length > 0 && (
+                <p className="small muted" style={{ marginTop: 10 }}>
+                  Completed migrations: {migrations.length} (latest:{" "}
+                  {migrations[0].channel_id} · {migrations[0].status})
+                </p>
+              )}
+            </section>
           </div>
 
-          {outbox.length > 0 && (
-            <div
-              className="table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-label="Channel synchronization outbox"
-              style={{ marginTop: 16 }}
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Operation</th>
-                    <th>Status</th>
-                    <th>HTTP</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {outbox.slice(0, 8).map((o) => (
-                    <tr key={o.id}>
-                      <td>#{o.id}</td>
-                      <td>{o.operation_type}</td>
-                      <td>{o.status}</td>
-                      <td>{o.last_http_status ?? "—"}</td>
-                      <td>
-                        {o.status === "dead_letter" && writable ? (
-                          <button
-                            type="button"
-                            className="button outline small"
-                            disabled={busy}
-                            onClick={() => onReplayDlq(o.id)}
-                          >
-                            Replay DLQ
-                          </button>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
+          {payouts.length > 0 && (
+            <section className="panel">
+              <h2>Channel commissions &amp; payout reconciliation</h2>
+              <div
+                className="table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label="Channel commissions and payouts"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Channel</th>
+                      <th>External Res #</th>
+                      <th>Gross</th>
+                      <th>Commission</th>
+                      <th>Net Payout</th>
+                      <th>Variance</th>
+                      <th>Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {reconciliations.length > 0 && (
-            <div style={{ marginTop: 14 }}>
-              <h3>Recent extranet reconciliations</h3>
-              <ul className="small">
-                {reconciliations.slice(0, 5).map((rc) => (
-                  <li key={rc.id}>
-                    #{rc.id} · {rc.channel_id} · {rc.status} (
-                    {rc.checked_items_count} checked, {rc.mismatch_count}{" "}
-                    mismatches, {rc.replayed_count} replayed)
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {writable && routes.length >= 2 && (
-            <form
-              onSubmit={onMigrateRoute}
-              className="stack-form"
-              style={{ marginTop: 16 }}
-            >
-              <h3>Controlled provider cutover migration</h3>
-              <div className="field-grid">
-                <div className="field">
-                  <label htmlFor="s4-mig-from">Active source route</label>
-                  <select
-                    id="s4-mig-from"
-                    value={fromRouteId}
-                    onChange={(e) => setFromRouteId(e.target.value)}
-                  >
-                    {routes.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.channel_id} · {r.connectivity_provider_id} (
-                        {r.route_status})
-                      </option>
+                  </thead>
+                  <tbody>
+                    {payouts.map((py) => (
+                      <tr key={py.id}>
+                        <td>{py.channel_id}</td>
+                        <td>{py.external_reservation_id}</td>
+                        <td>
+                          {formatMinorCurrency(
+                            py.gross_booking_minor,
+                            py.currency_code,
+                            locale,
+                          )}
+                        </td>
+                        <td>
+                          {formatMinorCurrency(
+                            py.commission_minor,
+                            py.currency_code,
+                            locale,
+                          )}
+                        </td>
+                        <td>
+                          {formatMinorCurrency(
+                            py.net_payout_minor,
+                            py.currency_code,
+                            locale,
+                          )}
+                        </td>
+                        <td>
+                          {formatMinorCurrency(
+                            py.variance_minor,
+                            py.currency_code,
+                            locale,
+                          )}
+                        </td>
+                        <td>{py.settlement_status}</td>
+                      </tr>
                     ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="s4-mig-to">Target standby route</label>
-                  <select
-                    id="s4-mig-to"
-                    value={toRouteId}
-                    onChange={(e) => setToRouteId(e.target.value)}
-                  >
-                    {routes.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.channel_id} · {r.connectivity_provider_id} (
-                        {r.route_status})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  </tbody>
+                </table>
               </div>
-              <button type="submit" className="button outline" disabled={busy}>
-                Execute controlled provider migration
-              </button>
-            </form>
+            </section>
           )}
-
-          {migrations.length > 0 && (
-            <p className="small muted" style={{ marginTop: 10 }}>
-              Completed migrations: {migrations.length} (latest:{" "}
-              {migrations[0].channel_id} · {migrations[0].status})
-            </p>
-          )}
-        </section>
-      </div>
-
-      {payouts.length > 0 && (
-        <section className="panel">
-          <h2>Channel commissions &amp; payout reconciliation</h2>
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="Channel commissions and payouts"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th>Channel</th>
-                  <th>External Res #</th>
-                  <th>Gross</th>
-                  <th>Commission</th>
-                  <th>Net Payout</th>
-                  <th>Variance</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payouts.map((py) => (
-                  <tr key={py.id}>
-                    <td>{py.channel_id}</td>
-                    <td>{py.external_reservation_id}</td>
-                    <td>
-                      {formatMinorCurrency(
-                        py.gross_booking_minor,
-                        py.currency_code,
-                        locale,
-                      )}
-                    </td>
-                    <td>
-                      {formatMinorCurrency(
-                        py.commission_minor,
-                        py.currency_code,
-                        locale,
-                      )}
-                    </td>
-                    <td>
-                      {formatMinorCurrency(
-                        py.net_payout_minor,
-                        py.currency_code,
-                        locale,
-                      )}
-                    </td>
-                    <td>
-                      {formatMinorCurrency(
-                        py.variance_minor,
-                        py.currency_code,
-                        locale,
-                      )}
-                    </td>
-                    <td>{py.settlement_status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        </>
       )}
     </div>
   );

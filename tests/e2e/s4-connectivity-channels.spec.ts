@@ -159,13 +159,20 @@ test("Stage S4 provider-independent OTA connectivity workbench, encrypted creden
   await expect(
     page.getByText("Provider-independent OTA connectivity registry (D-013)"),
   ).toBeVisible();
-  await expect(page.getByText("su-api", { exact: true })).toBeVisible();
-  await expect(page.getByText("axisrooms", { exact: true })).toBeVisible();
+  const registryRegion = page.getByRole("region", {
+    name: "Connectivity provider registry",
+  });
   await expect(
-    page.getByText("direct-booking-com", { exact: true }),
+    registryRegion.getByText("su-api", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("direct-travelpunch360", { exact: true }),
+    registryRegion.getByText("axisrooms", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    registryRegion.getByText("direct-booking-com", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    registryRegion.getByText("direct-travelpunch360", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Coorg Mist Retreat").first()).toBeVisible();
 

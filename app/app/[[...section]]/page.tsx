@@ -618,6 +618,7 @@ export default async function Customer({
       managerReport,
       ownerRollup,
       exportRuns,
+      hasS41: schemaFlags.has_s41,
       s4Channels,
       s4Providers,
       s4Routes,
@@ -685,6 +686,7 @@ export default async function Customer({
     managerReport,
     ownerRollup,
     exportRuns,
+    hasS41,
     s4Channels,
     s4Providers,
     s4Routes,
@@ -1930,6 +1932,7 @@ export default async function Customer({
           currencyCode={(p.currency_code || "USD").toUpperCase()}
           locale={p.locale || "en"}
           writable={writable}
+          schemaReady={hasS41}
           channels={s4Channels}
           providers={s4Providers}
           routes={s4Routes}

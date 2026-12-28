@@ -140,6 +140,18 @@ import {
   upsertChannelRoomMapping,
 } from "../../../../lib/s4/connectivity-foundation";
 import {
+  enqueueAriHorizonSync,
+  enqueueContentSync,
+  executeControlledRouteMigration,
+  getChannelSyncHealthSummary,
+  ingestInboundChannelEvent,
+  pollRouteReservations,
+  processChannelSyncOutbox,
+  reconcileChannelPayout,
+  reconcileRouteWithExtranet,
+  replayDeadLetterItem,
+} from "../../../../lib/s4/sync-engine";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -762,6 +774,34 @@ export async function GET(
           warnings,
         };
       }
+      if (resource === "channel-sync-health") {
+        const health = await getChannelSyncHealthSummary(db, pid);
+        const outbox = (
+          await db.query(
+            "SELECT id, route_id, channel_id, connectivity_provider_id, operation_type, status, attempt_count, max_attempts, last_http_status, last_latency_ms, last_error_code, provider_message_id, created_at FROM channel_sync_outbox WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const migrations = (
+          await db.query(
+            "SELECT * FROM channel_route_migrations WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        const reconciliations = (
+          await db.query(
+            "SELECT * FROM channel_reconciliation_runs WHERE property_id=$1 ORDER BY id DESC LIMIT 50",
+            [pid],
+          )
+        ).rows;
+        const payouts = (
+          await db.query(
+            "SELECT *, gross_booking_minor::text, commission_minor::text, net_payout_minor::text, actual_payout_minor::text, variance_minor::text FROM channel_commission_payouts WHERE property_id=$1 ORDER BY business_date DESC, created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { health, outbox, migrations, reconciliations, payouts };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1185,6 +1225,51 @@ export async function POST(
         });
       } else if (resource === "channel-commercial-rules") {
         record = await createChannelCommercialRule(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-ari-sync") {
+        record = await enqueueAriHorizonSync(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-content-sync") {
+        record = await enqueueContentSync(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-outbox-process") {
+        record = await processChannelSyncOutbox(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-dlq-replay") {
+        const outboxId = z.coerce
+          .number()
+          .int()
+          .positive()
+          .parse(body.outboxId);
+        record = await replayDeadLetterItem(db, u, pid, outboxId);
+      } else if (resource === "channel-inbound-event") {
+        record = await ingestInboundChannelEvent(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-poll") {
+        const routeId = z.string().uuid().parse(body.routeId);
+        record = await pollRouteReservations(db, u, pid, routeId);
+      } else if (resource === "channel-route-migrate") {
+        record = await executeControlledRouteMigration(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-reconcile") {
+        record = await reconcileRouteWithExtranet(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-payout-reconcile") {
+        record = await reconcileChannelPayout(db, u, {
           ...body,
           propertyId: pid,
         });

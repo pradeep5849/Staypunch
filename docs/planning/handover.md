@@ -10,7 +10,26 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S4 Slice S4-2 — Universal Provider-Independent Adapter Interface, Deterministic Mocks, Fail-Closed SU/Partner Boundaries & Contract Tests)
+## Latest checkpoint — 2026-12-28 (Stage S4 Slice S4-3 — Two-Way Sync Engine, Retry/DLQ, Webhook/Polling Dedupe, Controlled Provider Migration & Extranet Reconciliation)
+
+- Date/time UTC: 2026-12-28T13:06:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential Stage S4 execution per `D-013`)
+- Task and requirement IDs: Implement **Stage S4 Slice `S4-3`** — Full 365-day canonical ARI publisher, capability-gated content sync, idempotent outbox processor with exponential backoff & DLQ replay, HMAC webhook & polling cursor intake with provider-independent booking deduplication & out-of-order revision reconciliation, atomic controlled provider-to-provider & provider-to-direct migration state machine, OTA extranet drift reconciliation/auto-replay, channel commission/payout variance reconciliation, and per-channel sync health alerts (`E-01`, `E-03.7`–`E-03.9`, `E-04`–`E-10`, `E-12`, `E-13`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s4-sync-migration-reconciliation` (from `main` `9d069fa`)
+- Pushed commit SHA (preceding `main` commit): `9d069fa` (PR #44 merge commit, `Validate` `52299404450` PASS)
+- PR URL: Pending PR creation on `feat/s4-sync-migration-reconciliation`
+- Completed work:
+  - Merged PR #44 (`S4-2`, `9d069fa`, `Validate` `52299404450` + `GitGuardian` PASS).
+  - Added `lib/s4/sync-engine.ts`, wired `channel-sync-health` GET and 9 S4-3 POST operations into `app/api/workspace/[resource]/route.ts`, and added unit (`tests/s4-sync-engine.test.ts`) + PostgreSQL integration (`tests/integration/s4-sync-migration-reconciliation.test.ts`) suites.
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, 68/68 unit/contract tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+37/37 integration tests+113-table `db:restore-drill`, `next build`) + authoritative GitHub Actions `Validate` + `GitGuardian` on PR CI.
+- Remaining work: Merge `S4-3` PR on green CI + GitGuardian, then execute final Stage S4 Slice `S4-4` (`feat/s4-connectivity-ui-admin-e2e`).
+- Blockers: None.
+- Exact next command/action: Watch `S4-3` PR checks, merge on green, then branch `feat/s4-connectivity-ui-admin-e2e` for Slice `S4-4`.
+- Approvals required: Pre-approved by owner on 2026-12-28 for sequential Stage S4 implementation; separate explicit owner approval required before production Stage S4 migrations, connectivity purchases, live OTA activation, live payments, module releases, or Farmers Son Resort edits.
+- Writer released: no (continuing autonomously to Slice `S4-4`)
+
+## Previous checkpoint — 2026-12-28 (Stage S4 Slice S4-2 — Universal Provider-Independent Adapter Interface, Deterministic Mocks, Fail-Closed SU/Partner Boundaries & Contract Tests)
 
 - Date/time UTC: 2026-12-28T12:55:00Z
 - Outgoing agent: Antigravity

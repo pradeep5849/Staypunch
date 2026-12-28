@@ -60,7 +60,7 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
   ).toBeVisible();
 
   const channelCard = page.locator("#channel-manager");
-  await expect(channelCard).toContainText("Ready for Internal Testing");
+  await expect(channelCard).toContainText("Verified");
   await expect(channelCard).toContainText("Coming Soon");
   await expect(
     channelCard.getByRole("link", { name: "Open internal preview →" }),
@@ -140,9 +140,7 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     ),
   ).toBeVisible();
   await expect(page.locator("#property-setup")).toContainText("Dev: Verified");
-  await expect(page.locator("#channel-manager")).toContainText(
-    "Dev: Ready for Internal Testing",
-  );
+  await expect(page.locator("#channel-manager")).toContainText("Dev: Verified");
   if (shotDir) {
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.screenshot({

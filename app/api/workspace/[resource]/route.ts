@@ -106,6 +106,25 @@ import {
   updateMaintenanceTicket,
 } from "../../../../lib/s3/operations-service";
 import {
+  advanceSaasDunning,
+  createCorporateAccount,
+  createPaymentLink,
+  createVendorExpense,
+  generateNightAuditJournalBatch,
+  getArApAgingSummary,
+  issueSaasSubscriptionInvoice,
+  issueTaxInvoiceOrNote,
+  openPaymentDispute,
+  reconcileAgentCommissionPayout,
+  recordAgentCommission,
+  recordCashBankLedgerEntry,
+  recordCityLedgerPayment,
+  recordPaymentLinkReminderOrSettlement,
+  recordVendorExpensePayment,
+  splitFolioToPayer,
+  updatePaymentDispute,
+} from "../../../../lib/s3/accounting-gst-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -552,6 +571,82 @@ export async function GET(
         ).rows;
         return { requests, tokens, comments };
       }
+      if (resource === "accounting") {
+        const corporateAccounts = (
+          await db.query(
+            "SELECT * FROM corporate_accounts WHERE property_id=$1 ORDER BY account_code",
+            [pid],
+          )
+        ).rows;
+        const cityLedger = (
+          await db.query(
+            "SELECT * FROM city_ledger_entries WHERE property_id=$1 ORDER BY due_date ASC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const taxInvoices = (
+          await db.query(
+            "SELECT * FROM tax_invoices WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const paymentLinks = (
+          await db.query(
+            "SELECT * FROM payment_links WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const disputes = (
+          await db.query(
+            "SELECT * FROM payment_disputes WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const cashBank = (
+          await db.query(
+            "SELECT * FROM cash_bank_ledger_entries WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const vendorExpenses = (
+          await db.query(
+            "SELECT * FROM vendor_expenses WHERE property_id=$1 ORDER BY due_date ASC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const commissions = (
+          await db.query(
+            "SELECT * FROM agent_commissions WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const journals = (
+          await db.query(
+            "SELECT * FROM accounting_journal_batches WHERE property_id=$1 ORDER BY business_date DESC, created_at DESC LIMIT 60",
+            [pid],
+          )
+        ).rows;
+        const saasInvoices = (
+          await db.query(
+            "SELECT * FROM saas_subscription_invoices WHERE property_id=$1 ORDER BY created_at DESC LIMIT 60",
+            [pid],
+          )
+        ).rows;
+        const aging = await getArApAgingSummary(db, pid);
+        return {
+          corporateAccounts,
+          cityLedger,
+          taxInvoices,
+          paymentLinks,
+          disputes,
+          cashBank,
+          vendorExpenses,
+          commissions,
+          journals,
+          saasInvoices,
+          aging,
+        };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -855,6 +950,54 @@ export async function POST(
         record = await updateGuestServiceRequest(db, u, pid, body);
       } else if (resource === "staff-comments") {
         record = await addStaffTaskComment(db, u, pid, body);
+      } else if (resource === "corporate-accounts") {
+        record = await createCorporateAccount(db, u, pid, body);
+      } else if (resource === "folio-split") {
+        record = await splitFolioToPayer(db, u, pid, body);
+      } else if (resource === "city-ledger-payment") {
+        record = await recordCityLedgerPayment(db, u, pid, body);
+      } else if (resource === "tax-invoices") {
+        record = await issueTaxInvoiceOrNote(db, u, pid, body);
+      } else if (resource === "payment-links") {
+        record = await createPaymentLink(db, u, pid, body);
+      } else if (resource === "payment-links-action") {
+        record = await recordPaymentLinkReminderOrSettlement(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.linkId),
+          z.enum(["remind", "settle"]).parse(body.action),
+          body.settlementReference
+            ? String(body.settlementReference)
+            : undefined,
+        );
+      } else if (resource === "payment-disputes") {
+        record = await openPaymentDispute(db, u, pid, body);
+      } else if (resource === "payment-disputes-update") {
+        record = await updatePaymentDispute(db, u, pid, body);
+      } else if (resource === "cash-bank-ledger") {
+        record = await recordCashBankLedgerEntry(db, u, pid, body);
+      } else if (resource === "vendor-expenses") {
+        record = await createVendorExpense(db, u, pid, body);
+      } else if (resource === "vendor-expenses-pay") {
+        record = await recordVendorExpensePayment(db, u, pid, body);
+      } else if (resource === "agent-commissions") {
+        record = await recordAgentCommission(db, u, pid, body);
+      } else if (resource === "agent-commissions-reconcile") {
+        record = await reconcileAgentCommissionPayout(db, u, pid, body);
+      } else if (resource === "accounting-journals") {
+        record = await generateNightAuditJournalBatch(
+          db,
+          u,
+          pid,
+          z.string().trim().min(10).max(10).parse(body.businessDate),
+          z.string().trim().min(4).max(140).parse(body.idempotencyKey),
+          body.nightAuditRunId ? Number(body.nightAuditRunId) : null,
+        );
+      } else if (resource === "saas-invoices") {
+        record = await issueSaasSubscriptionInvoice(db, u, pid, body);
+      } else if (resource === "saas-dunning") {
+        record = await advanceSaasDunning(db, u, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

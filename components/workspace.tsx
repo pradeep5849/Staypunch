@@ -3,18 +3,22 @@ import type { ReactNode } from "react";
 import { Brand } from "./ui";
 import { Logout } from "./forms";
 import { modules } from "../lib/modules";
+import { getModuleVisibility } from "../lib/module-visibility";
 export function Workspace({
   admin = false,
   section,
   name,
+  propertyQuery = "",
   children,
 }: {
   admin?: boolean;
   section: string;
   name: string;
+  propertyQuery?: string;
   children: ReactNode;
 }) {
   const base = admin ? "/admin" : "/app";
+  const querySuffix = !admin && propertyQuery ? propertyQuery : "";
   const links = admin
     ? [
         "Dashboard",
@@ -81,11 +85,15 @@ export function Workspace({
         <nav aria-label={admin ? "Administration" : "Property navigation"}>
           {links.map((label, i) => {
             const slug = label.toLowerCase().replace(/\s+/g, "-");
+            const href =
+              i === 0
+                ? `${base}${querySuffix}`
+                : `${base}/${slug}${querySuffix}`;
             return (
               <Link
                 key={label}
                 className={section === slug ? "active" : ""}
-                href={i === 0 ? base : `${base}/${slug}`}
+                href={href}
               >
                 <span className="nav-icon" aria-hidden="true">
                   {icons[i % icons.length]}
@@ -105,15 +113,19 @@ export function Workspace({
                   <summary>{group}</summary>
                   {modules
                     .filter((module) => module.group === group)
-                    .map((module) => (
-                      <Link
-                        key={module.id}
-                        href={`${base}/modules#${module.id}`}
-                      >
-                        <span>{module.name}</span>
-                        <small>Coming Soon</small>
-                      </Link>
-                    ))}
+                    .map((module) => {
+                      const vis = getModuleVisibility(module.id);
+                      return (
+                        <Link
+                          key={module.id}
+                          href={`${base}/modules${querySuffix}#${module.id}`}
+                          title={`Dev status: ${vis.devStatus} (${vis.roadmapStages}) · Commercial: Coming Soon`}
+                        >
+                          <span>{module.name}</span>
+                          <small>Coming Soon</small>
+                        </Link>
+                      );
+                    })}
                 </details>
               ),
             )}

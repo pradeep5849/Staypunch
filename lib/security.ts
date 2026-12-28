@@ -66,7 +66,22 @@ export async function propertyAccess(
     [user.id, propertyId],
   );
   const row = result.rows[0];
-  if (!row || row.status === "suspended" || row.status === "rejected")
+  if (!row) {
+    if (
+      user.platform_role === "super_admin" &&
+      permission === "property.read"
+    ) {
+      const prop = (
+        await db.query("SELECT status FROM properties WHERE id=$1", [
+          propertyId,
+        ])
+      ).rows[0];
+      if (!prop) throw new HttpError(403, "Property access unavailable");
+      return { role: "platform_inspector", status: prop.status };
+    }
+    throw new HttpError(403, "Property access unavailable");
+  }
+  if (row.status === "suspended" || row.status === "rejected")
     throw new HttpError(403, "Property access unavailable");
   if (
     ["staff.write", "modules.use"].includes(permission) &&

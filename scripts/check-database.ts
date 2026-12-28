@@ -114,6 +114,12 @@ try {
       "channel_route_migrations",
       "channel_reconciliation_runs",
       "channel_commission_payouts",
+      "revenue_budgets",
+      "local_demand_events",
+      "competitor_rate_snapshots",
+      "dynamic_pricing_rules",
+      "rate_recommendations",
+      "forecast_backtest_runs",
     ];
     const tables = (
       await db.query(

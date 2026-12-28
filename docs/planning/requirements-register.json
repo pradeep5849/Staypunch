@@ -2954,7 +2954,13 @@
     "auditStatus": "partially_implemented",
     "auditEvidence": "Foundation counts exist; operational daily metrics and group rollups absent.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-01: daily manager dashboard and owner multi-property rollups; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-01: daily manager dashboard and owner multi-property rollups; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Reconciled daily manager dashboard and multi-property owner rollups strictly grouped by ISO 4217 currency code (never summing heterogeneous currencies per D-010; lib/s3/reports-service.ts).",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-02",
@@ -2967,7 +2973,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-02: occupancy, ARR/ADR, RevPAR, net ADR, pickup, pace and forecast; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-02: occupancy, ARR/ADR, RevPAR, net ADR, pickup, pace and forecast; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Deterministic integer minor-unit Occupancy %, ADR/ARR, Net ADR, RevPAR, pickup by business date, and forward pace computed from real inventory_calendar, reservation_rooms, folio_line_items, and agent_commissions.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-03",
@@ -2980,7 +2992,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-03: booking sources, cancellations, no-shows, lead time and LOS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-03: booking sources, cancellations, no-shows, lead time and LOS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Booking source breakdown, cancellations, no-shows, average lead time, and average length of stay aggregated from persisted reservations.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-04",
@@ -2993,7 +3011,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-04: channel commissions, payout delays, taxes, payment failures; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-04: channel commissions, payout delays, taxes, payment failures; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Channel commissions, pending/disputed payout counts, invoiced/folio taxes, and payment failures / pending_reconciliation counts reconciled from S2/S3 tables.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-05",
@@ -3006,7 +3030,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-05: housekeeping productivity, maintenance SLA, F&B/experience sales; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-05: housekeeping productivity, maintenance SLA, F&B/experience sales; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Housekeeping completion/inspection productivity, maintenance SLA compliance, guest service escalation metrics, and F&B/activity revenue reconciled from real operational records.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-06",
@@ -3019,7 +3049,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-06: revenue by room type, rate plan, segment, property and date; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-06: revenue by room type, rate plan, segment, property and date; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Revenue breakdown by room type, rate plan, booking source/segment, property, and business date window.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-07",
@@ -3032,7 +3068,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-07: custom reports, CSV/XLSX export, scheduled email and permission filtering; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-07: custom reports, CSV/XLSX export, scheduled email and permission filtering; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Saved custom report_definitions with role-based permission filtering, schedule_enabled locked false (D-008), and formula-injection-safe CSV & SpreadsheetML XLSX exports.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "L-08",
@@ -3045,7 +3087,13 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate L-08: source-of-truth definitions, reconciled business date and data lineage; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate L-08: source-of-truth definitions, reconciled business date and data lineage; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS3": {
+      "slice": "S3-3",
+      "status": "implemented_foundation_pending_ui_and_release",
+      "evidence": "Explicit REPORT_LINEAGE_DEFINITIONS (formulaVersion s3-kpi-v1, source tables, business-date definitions) persisted to append-only report_export_runs with SHA-256 export checksums.",
+      "moduleReleased": false
+    }
   },
   {
     "id": "M-01",

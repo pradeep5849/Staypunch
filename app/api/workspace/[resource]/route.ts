@@ -125,6 +125,12 @@ import {
   updatePaymentDispute,
 } from "../../../../lib/s3/accounting-gst-service";
 import {
+  exportReportWithLineage,
+  getDailyManagerReport,
+  getOwnerMultiPropertyRollup,
+  saveCustomReportDefinition,
+} from "../../../../lib/s3/reports-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -647,6 +653,38 @@ export async function GET(
           aging,
         };
       }
+      if (resource === "reports-overview") {
+        const startDate =
+          url.searchParams.get("startDate") ??
+          new Date().toISOString().slice(0, 10);
+        const endDate = url.searchParams.get("endDate") ?? startDate;
+        const managerReport = await getDailyManagerReport(
+          db,
+          pid,
+          startDate,
+          endDate,
+        );
+        const definitions = (
+          await db.query(
+            "SELECT * FROM report_definitions WHERE property_id=$1 ORDER BY created_at DESC LIMIT 60",
+            [pid],
+          )
+        ).rows;
+        const exportRuns = (
+          await db.query(
+            "SELECT * FROM report_export_runs WHERE property_id=$1 ORDER BY id DESC LIMIT 60",
+            [pid],
+          )
+        ).rows;
+        return { managerReport, definitions, exportRuns };
+      }
+      if (resource === "owner-rollup") {
+        const startDate =
+          url.searchParams.get("startDate") ??
+          new Date().toISOString().slice(0, 10);
+        const endDate = url.searchParams.get("endDate") ?? startDate;
+        return getOwnerMultiPropertyRollup(db, u, startDate, endDate);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -687,9 +725,12 @@ export async function POST(
                 "staff-comments",
               ].includes(resource)
             ? "support.write"
-            : ["quote-preview", "quote-revalidate", "promo-validate"].includes(
-                  resource,
-                )
+            : [
+                  "quote-preview",
+                  "quote-revalidate",
+                  "promo-validate",
+                  "reports-export",
+                ].includes(resource)
               ? "property.read"
               : "property.write",
       );
@@ -998,6 +1039,10 @@ export async function POST(
         record = await issueSaasSubscriptionInvoice(db, u, pid, body);
       } else if (resource === "saas-dunning") {
         record = await advanceSaasDunning(db, u, pid, body);
+      } else if (resource === "report-definitions") {
+        record = await saveCustomReportDefinition(db, u, pid, body);
+      } else if (resource === "reports-export") {
+        record = await exportReportWithLineage(db, u, access.role, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

@@ -99,6 +99,8 @@ try {
       "accounting_journal_lines",
       "saas_subscription_invoices",
       "saas_dunning_events",
+      "report_definitions",
+      "report_export_runs",
     ];
     const tables = (
       await db.query(

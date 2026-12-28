@@ -10,7 +10,28 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S3 Slice S3-2 — Accounting, India GST & Global Tax Invoicing, City Ledger, AR/AP, Double-Entry Journals & SaaS Billing)
+## Latest checkpoint — 2026-12-28 (Stage S3 Slice S3-3 — Reconciled KPIs, Multi-Currency Owner Rollups, Permission-Filtered CSV/XLSX Exports & Data Lineage)
+
+- Date/time UTC: 2026-12-28T06:38:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of Stage S3)
+- Task and requirement IDs: Implement **Stage S3 Slice `S3-3`** — Reconciled daily manager dashboard, currency-segregated multi-property owner rollups (`D-010`), integer minor-unit Occupancy/ADR/Net ADR/RevPAR/pickup/LOS/lead-time, commission/tax/payment-failure analytics, housekeeping & maintenance SLA productivity, revenue breakdown by room type/rate plan/source, custom saved reports with role permission filtering, formula-safe CSV & SpreadsheetML XLSX exports, and append-only data lineage audit (`L-01`–`L-08`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s3-reports-analytics-lineage` (from `main` `9a4e92f`)
+- Pushed commit SHA (preceding `main` commit): `9a4e92f` (PR #39 merge commit)
+- PR URL: Pending PR creation on `feat/s3-reports-analytics-lineage`
+- Completed work:
+  - Merged PR #39 (`S3-2`, `9a4e92f`) after green `Validate` (`52238925845`) + `GitGuardian`.
+  - Added forward-only migration `db/migrations/20261225092000_s3_reports_lineage.sql` (`report_definitions` + append-only `report_export_runs` -> 100 RLS tables, 16 append-only immutable ledgers) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Added `lib/s3/reports-service.ts` and wired `reports-overview`, `owner-rollup`, `report-definitions`, and `reports-export` into `app/api/workspace/[resource]/route.ts`.
+  - Added unit tests (`tests/s3-reports-kpi.test.ts`) and PostgreSQL integration tests (`tests/integration/s3-reports.test.ts`).
+- Tests/results/evidence: Full local validation passed (`format:check`, `typecheck`, `lint`, 61/61 unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+35/35 integration tests+100-table `db:restore-drill`, and `next build`); authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S3-3` PR on green CI + GitGuardian, then implement final Stage S3 Slice `S3-4` (`feat/s3-operations-finance-reports-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S3-3` PR checks, merge on green, then branch `feat/s3-operations-finance-reports-ui` for Slice `S3-4`.
+- Approvals required: Pre-approved by owner on 2026-12-25 for autonomous sequential Stage S3 implementation with mandatory green CI + GitGuardian before merge; separate owner approval required before production S3 migrations, live PSP/OTA activation, connectivity purchases, or Farmers Son Resort changes.
+- Writer released: no (continuing autonomously to Slice `S3-4`)
+
+## Previous checkpoint — 2026-12-28 (Stage S3 Slice S3-2 — Accounting, India GST & Global Tax Invoicing, City Ledger, AR/AP, Double-Entry Journals & SaaS Billing)
 
 - Date/time UTC: 2026-12-28T06:22:00Z
 - Outgoing agent: Antigravity

@@ -7,11 +7,11 @@ export default function Register() {
       <div className="auth-story">
         <Brand />
         <p className="eyebrow">A FRESH START</p>
-        <h1>
+        <p className="auth-story-title">
           Your next chapter
           <br />
           begins right here.
-        </h1>
+        </p>
         <p>
           Set up your property and explore the foundation.
           <br />

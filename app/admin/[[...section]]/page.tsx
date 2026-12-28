@@ -714,11 +714,22 @@ export default async function Admin({
               />
             )}
           </Panel>
-          {d.hasS41 && (
+          {d.hasS41 ? (
             <S4AdminConnectivityGovernance
               providers={d.s4Providers}
               propertyRoutes={d.s4PropertyRoutes}
             />
+          ) : (
+            <div className="notice">
+              <strong>Stage S4 Connectivity Schema Migration Pending</strong>
+              <p>
+                The provider-independent OTA connectivity registry (D-013) is
+                deployed and waiting for owner-approved Stage S4 production
+                database migration before provider governance controls appear
+                here. All existing platform capabilities remain operational and
+                all live OTA connections remain disabled.
+              </p>
+            </div>
           )}
         </>
       )}

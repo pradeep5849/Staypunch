@@ -27,7 +27,10 @@ import {
   applyChannelCommercialRule,
   getRouteMappingWarnings,
 } from "./connectivity-foundation";
-import { sanitizeExternalPayload } from "./credential-vault";
+import {
+  decryptProviderCredential,
+  sanitizeExternalPayload,
+} from "./credential-vault";
 
 const isoDate = z
   .string()
@@ -81,7 +84,6 @@ const inboundEventSchema = z.object({
   routeId: z.string().uuid(),
   deliveryMode: z.enum(["webhook", "polling"]).default("webhook"),
   signatureHeader: z.string().nullable().optional(),
-  signingSecret: z.string().optional(),
   payload: z.unknown(),
 });
 
@@ -823,6 +825,70 @@ async function recordInboundWebhookLog(
   ).rows[0];
 }
 
+async function resolveStoredWebhookSecret(
+  db: PoolClient,
+  propertyId: string,
+  routeId: string,
+): Promise<string> {
+  const creds = (
+    await db.query<{
+      storage_mode: string;
+      credential_label: string;
+      vault_reference: string | null;
+      encrypted_payload: string | null;
+      encryption_iv: string | null;
+      encryption_tag: string | null;
+      key_version: string;
+      secret_fingerprint: string;
+    }>(
+      `SELECT storage_mode, credential_label, vault_reference,
+              encrypted_payload, encryption_iv, encryption_tag,
+              key_version, secret_fingerprint
+       FROM provider_credentials
+       WHERE property_id=$1 AND route_id=$2 AND status='active'
+       ORDER BY CASE WHEN credential_label='webhook' THEN 0 ELSE 1 END, created_at DESC`,
+      [propertyId, routeId],
+    )
+  ).rows;
+
+  for (const cred of creds) {
+    if (
+      cred.storage_mode === "encrypted_envelope" &&
+      cred.encrypted_payload &&
+      cred.encryption_iv &&
+      cred.encryption_tag
+    ) {
+      const fields = decryptProviderCredential({
+        encryptedPayload: cred.encrypted_payload,
+        encryptionIv: cred.encryption_iv,
+        encryptionTag: cred.encryption_tag,
+      });
+      const candidate =
+        fields.webhookSecret ||
+        fields.webhook_secret ||
+        fields.signingSecret ||
+        fields.signing_secret;
+      if (candidate && candidate.trim().length > 0) {
+        return candidate.trim();
+      }
+    } else if (
+      cred.storage_mode === "vault_ref" &&
+      cred.vault_reference &&
+      /^STAYPUNCH_OTA_WEBHOOK_[A-Z0-9_]{3,64}$/.test(cred.vault_reference)
+    ) {
+      const envVal = process.env[cred.vault_reference];
+      if (envVal && envVal.trim().length > 0) {
+        return envVal.trim();
+      }
+    }
+  }
+
+  throw new HttpError(
+    401,
+    "Route has no server-stored webhook signing secret configured",
+  );
+}
+
 export async function ingestInboundChannelEvent(
   db: PoolClient,
   user: Actor,
@@ -838,13 +904,18 @@ export async function ingestInboundChannelEvent(
   );
 
   let signatureVerified = false;
-  if (d.deliveryMode === "webhook" && d.signingSecret) {
+  if (d.deliveryMode === "webhook") {
+    const serverWebhookSecret = await resolveStoredWebhookSecret(
+      db,
+      d.propertyId,
+      d.routeId,
+    );
     const rawStr =
       typeof d.payload === "string" ? d.payload : JSON.stringify(d.payload);
     signatureVerified = adapter.verifyWebhookSignature(
       rawStr,
       d.signatureHeader ?? null,
-      d.signingSecret,
+      serverWebhookSecret,
     );
     if (!signatureVerified) {
       throw new HttpError(401, "Invalid channel webhook HMAC signature");
@@ -1377,7 +1448,40 @@ export async function executeControlledRouteMigration(
     throw new HttpError(409, "Target route is already active");
   }
 
-  // Verify target provider is registered & sandbox-eligible before touching source route.
+  // Verify target provider sandbox eligibility & registration upfront BEFORE mutating source route.
+  const targetProvider = (
+    await db.query<{
+      id: string;
+      provider_kind: string;
+      supported_channels: string[];
+      certification_status: string;
+      sandbox_enabled: boolean;
+    }>(
+      `SELECT id, provider_kind, supported_channels, certification_status, sandbox_enabled
+       FROM connectivity_providers
+       WHERE id=$1`,
+      [toCtx.row.connectivity_provider_id],
+    )
+  ).rows[0];
+  if (!targetProvider) {
+    throw new HttpError(404, "Target connectivity provider not found");
+  }
+  if (!targetProvider.supported_channels.includes(toCtx.row.channel_id)) {
+    throw new HttpError(
+      400,
+      `Target provider ${toCtx.row.connectivity_provider_id} does not support channel ${toCtx.row.channel_id}`,
+    );
+  }
+  if (
+    !targetProvider.sandbox_enabled &&
+    targetProvider.provider_kind !== "mock_sandbox"
+  ) {
+    throw new HttpError(
+      409,
+      `Target provider ${toCtx.row.connectivity_provider_id} is not sandbox-enabled (${targetProvider.certification_status}); complete provider specification & sandbox certification before migration`,
+    );
+  }
+
   resolveConnectivityAdapter(
     toCtx.row.connectivity_provider_id,
     toCtx.row.channel_id,

@@ -90,6 +90,22 @@ import {
   reverseFolioLineItem,
 } from "../../../../lib/s2/payments-folio";
 import {
+  addStaffTaskComment,
+  createGuestServiceRequest,
+  createHousekeepingTask,
+  createLinenMinibarItem,
+  createMaintenanceAsset,
+  createMaintenanceTicket,
+  generateDuePreventiveTickets,
+  issueGuestServiceToken,
+  recordLinenMinibarMovement,
+  sweepSlaEscalations,
+  transitionUnitHousekeepingStatus,
+  updateGuestServiceRequest,
+  updateHousekeepingTask,
+  updateMaintenanceTicket,
+} from "../../../../lib/s3/operations-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -473,6 +489,69 @@ export async function GET(
         ).rows;
         return { folio, items };
       }
+      if (resource === "housekeeping") {
+        const tasks = (
+          await db.query(
+            "SELECT * FROM housekeeping_tasks WHERE property_id=$1 ORDER BY business_date DESC, created_at DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        const history = (
+          await db.query(
+            "SELECT * FROM housekeeping_state_history WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const items = (
+          await db.query(
+            "SELECT * FROM linen_minibar_items WHERE property_id=$1 ORDER BY item_kind, sku",
+            [pid],
+          )
+        ).rows;
+        const movements = (
+          await db.query(
+            "SELECT * FROM linen_minibar_movements WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { tasks, history, items, movements };
+      }
+      if (resource === "maintenance") {
+        const assets = (
+          await db.query(
+            "SELECT * FROM maintenance_assets WHERE property_id=$1 ORDER BY asset_code",
+            [pid],
+          )
+        ).rows;
+        const tickets = (
+          await db.query(
+            "SELECT * FROM maintenance_tickets WHERE property_id=$1 ORDER BY created_at DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        return { assets, tickets };
+      }
+      if (resource === "guest-requests") {
+        const requests = (
+          await db.query(
+            "SELECT * FROM guest_service_requests WHERE property_id=$1 ORDER BY created_at DESC LIMIT 200",
+            [pid],
+          )
+        ).rows;
+        const tokens = (
+          await db.query(
+            "SELECT id,property_id,reservation_id,unit_id,status,expires_at,last_used_at,created_at FROM guest_service_tokens WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        const comments = (
+          await db.query(
+            "SELECT * FROM staff_task_comments WHERE property_id=$1 ORDER BY id DESC LIMIT 100",
+            [pid],
+          )
+        ).rows;
+        return { requests, tokens, comments };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -504,7 +583,14 @@ export async function POST(
         pid,
         resource === "staff"
           ? "staff.write"
-          : ["support", "reply"].includes(resource)
+          : [
+                "support",
+                "reply",
+                "housekeeping-tasks-update",
+                "guest-requests",
+                "guest-requests-update",
+                "staff-comments",
+              ].includes(resource)
             ? "support.write"
             : ["quote-preview", "quote-revalidate", "promo-validate"].includes(
                   resource,
@@ -741,6 +827,34 @@ export async function POST(
         record = await reconcilePendingPayment(db, u, pid, body);
       } else if (resource === "refunds") {
         record = await requestAndProcessRefund(db, u, pid, body);
+      } else if (resource === "housekeeping-tasks") {
+        record = await createHousekeepingTask(db, u, pid, body);
+      } else if (resource === "housekeeping-tasks-update") {
+        record = await updateHousekeepingTask(db, u, pid, body);
+      } else if (resource === "housekeeping-transition") {
+        record = await transitionUnitHousekeepingStatus(db, u, pid, body);
+      } else if (resource === "maintenance-assets") {
+        record = await createMaintenanceAsset(db, u, pid, body);
+      } else if (resource === "maintenance-tickets") {
+        record = await createMaintenanceTicket(db, u, pid, body);
+      } else if (resource === "maintenance-tickets-update") {
+        record = await updateMaintenanceTicket(db, u, pid, body);
+      } else if (resource === "maintenance-pm-generate") {
+        record = await generateDuePreventiveTickets(db, u, pid);
+      } else if (resource === "operations-sla-sweep") {
+        record = await sweepSlaEscalations(db, u, pid);
+      } else if (resource === "linen-minibar-items") {
+        record = await createLinenMinibarItem(db, u, pid, body);
+      } else if (resource === "linen-minibar-movements") {
+        record = await recordLinenMinibarMovement(db, u, pid, body);
+      } else if (resource === "qr-tokens") {
+        record = await issueGuestServiceToken(db, u, pid, body);
+      } else if (resource === "guest-requests") {
+        record = await createGuestServiceRequest(db, u, pid, body);
+      } else if (resource === "guest-requests-update") {
+        record = await updateGuestServiceRequest(db, u, pid, body);
+      } else if (resource === "staff-comments") {
+        record = await addStaffTaskComment(db, u, pid, body);
       } else if (resource === "staff") {
         const d = z
           .object({ email, role: z.enum(["manager", "staff"]) })

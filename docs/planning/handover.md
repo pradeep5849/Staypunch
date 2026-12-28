@@ -10,7 +10,29 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-25 (Stage S2 Production Migration Verified, D-013 Recorded, Stage S3 Plan Ready)
+## Latest checkpoint — 2026-12-25 (Stage S2 Exit 100% Verified + Stage S3 Slice S3-1 Complete)
+
+- Date/time UTC: 2026-12-25T08:17:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved autonomous sequential execution of Stage S3)
+- Task and requirement IDs: Record completed Stage S2 live admin readiness verification (`51751250119`) and implement **Stage S3 Slice `S3-1`** — Housekeeping board/checklists/room state transitions, maintenance assets/preventive schedules/downtime sellability propagation, linen/laundry & minibar stock ledger with folio posting, scoped QR guest services with zero cross-room leakage, append-only staff task chat, and offline mobile idempotency (`H-01`–`H-07`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s3-housekeeping-maintenance-qr` (from `main` `c1b2e70`)
+- Pushed commit SHA (preceding `main` commit): `c1b2e70` (PR #37 merge commit)
+- PR URL: Pending PR creation on `feat/s3-housekeeping-maintenance-qr`
+- Completed work:
+  - Merged PR #37 (`c1b2e70`) after green `Validate` (`51750804161`) + `GitGuardian`.
+  - Executed post-migration live Hostinger Super Admin readiness (`manual-admin-readiness.yml`, run `51751250119`): **PASSED** (`{"sections":4,"viewports":3,"comingSoonModules":39,"errors":{"console":0,"javascript":0,"http":0,"network":0,"blockedWrites":0,"favicon":0}}`), completing Stage S2 production exit verification across all 26 S2 requirements (`C-01`–`C-12`, `D-01`–`D-14`).
+  - Added forward-only migration `db/migrations/20261225090000_s3_housekeeping_maintenance_qr.sql` (`housekeeping_tasks`, append-only `housekeeping_state_history`, `maintenance_assets`, `maintenance_tickets`, `linen_minibar_items`, append-only `linen_minibar_movements`, `guest_service_tokens`, `guest_service_requests`, append-only `staff_task_comments`, widened `inventory_units.housekeeping_status`, and `stay_private` SECURITY DEFINER QR token helpers) + updated `db/runtime-grants.sql`, `scripts/check-database.ts`, `scripts/verify-migration-security.ts`.
+  - Added `lib/s3/operations-service.ts`, wired S3-1 endpoints into `app/api/workspace/[resource]/route.ts`, and created `app/api/qr/[token]/route.ts`.
+  - Added unit tests (`tests/s3-operations.test.ts`) and PostgreSQL RLS/sellability-propagation/QR-isolation integration tests (`tests/integration/s3-operations.test.ts`).
+- Tests/results/evidence: Full local validation passed (`format:check`, `typecheck`, `lint`, 55/55 unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+33/33 integration tests+85-table `db:restore-drill`, and `next build`); authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `S3-1` PR on green CI + GitGuardian, then implement `S3-2` (`feat/s3-accounting-gst-ledgers`), `S3-3` (`feat/s3-reports-analytics-lineage`), and `S3-4` (`feat/s3-operations-finance-reports-ui`).
+- Blockers: None.
+- Exact next command/action: Watch `S3-1` PR checks, merge on green, then branch `feat/s3-accounting-gst-ledgers` for Slice `S3-2`.
+- Approvals required: Pre-approved by owner on 2026-12-25 for autonomous sequential Stage S3 implementation with mandatory green CI + GitGuardian before merge; separate owner approval required before production S3 migrations, live PSP/OTA activation, connectivity purchases, or Farmers Son Resort changes.
+- Writer released: no (continuing autonomously to Slice `S3-2`)
+
+## Previous checkpoint — 2026-12-25 (Stage S2 Production Migration Verified, D-013 Recorded, Stage S3 Plan Ready)
 
 - Date/time UTC: 2026-12-25T07:52:00Z
 - Outgoing agent: Antigravity

@@ -1989,6 +1989,24 @@ blockquote p {
   gap: 6px;
 }
 
+.dev-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: #f2f4ef;
+  color: #2f4338;
+  border: 1px solid #d5ddd2;
+}
+.dev-status-pill.ready {
+  background: #e1f1e7;
+  color: #154334;
+  border-color: #b7d8c5;
+}
+
 @media (max-width: 560px) {
   .field-grid {
     grid-template-columns: 1fr;

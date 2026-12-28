@@ -578,17 +578,17 @@ export default async function Admin({
                           marginBottom: 8,
                         }}
                       >
-                        <Badge
-                          tone={
+                        <span
+                          className={
                             vis.devStatus === "Verified" ||
                             vis.devStatus === "Ready for Internal Testing"
-                              ? "teal"
-                              : "soon"
+                              ? "dev-status-pill ready"
+                              : "dev-status-pill"
                           }
                         >
                           Dev: {vis.devStatus}
-                        </Badge>
-                        <Badge>Commercial: Coming Soon</Badge>
+                        </span>
+                        <Badge />
                       </div>
                       <p className="small muted">
                         {f.category} · {f.id} · Stage {vis.roadmapStages}

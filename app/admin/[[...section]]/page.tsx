@@ -1,5 +1,10 @@
+import Link from "next/link";
 import { AccountSecurity } from "../../../components/account-security";
 import { S4AdminConnectivityGovernance } from "../../../components/s4-workspace-tools";
+import {
+  getModuleVisibility,
+  getModuleVisibilitySummary,
+} from "../../../lib/module-visibility";
 import { redirect, notFound } from "next/navigation";
 import { actor } from "../../../lib/security";
 import { transaction } from "../../../lib/db";
@@ -320,6 +325,14 @@ export default async function Admin({
                       <p>Organization: {p.organization}</p>
                       <p>Owner: {p.owner_name}</p>
                       <p className="small muted">Property ID: {p.id}</p>
+                      <p style={{ marginTop: 10 }}>
+                        <Link
+                          href={`/app?property=${p.id}`}
+                          className="button outline small-button"
+                        >
+                          Open read-only testing preview →
+                        </Link>
+                      </p>
                     </div>
                     <Form
                       endpoint="/api/admin/properties"
@@ -531,110 +544,151 @@ export default async function Admin({
           </Panel>
         </div>
       )}
-      {section === "modules" && (
-        <>
-          <div className="notice">
-            <strong>Technical release gate</strong>
-            <p>
-              No module has technical approval. Development states and
-              entitlements below cannot make a module operational. A tested,
-              security-reviewed code release is required.
-            </p>
-          </div>
-          <div className="module-grid">
-            {d.features.map((f) => (
-              <Panel key={f.id} id={f.id} title={f.name}>
-                <Badge />
-                <p className="small muted">
-                  {f.category} · {f.id}
+      {section === "modules" &&
+        (() => {
+          const visSummary = getModuleVisibilitySummary();
+          return (
+            <>
+              <div className="notice">
+                <strong>
+                  Technical release gate · Commercial Release: 0 /{" "}
+                  {visSummary.total} Released (Coming Soon)
+                </strong>
+                <p>
+                  Development status is tracked separately from commercial
+                  availability. Engineering progress: Verified (
+                  {visSummary.counts.Verified}), Ready for Internal Testing (
+                  {visSummary.counts["Ready for Internal Testing"]}), In
+                  Development ({visSummary.counts["In Development"]}), Not
+                  Started ({visSummary.counts["Not Started"]}). No module has
+                  commercial release approval; entitlements below cannot
+                  activate an unreleased module commercially.
                 </p>
-                <Form endpoint="/api/admin/modules" values={{ id: f.id }}>
-                  <Select
-                    label="Development"
-                    name="developmentStatus"
-                    options={[
-                      "planned",
-                      "in_development",
-                      "testing",
-                      "complete",
-                    ]}
-                    value={f.development_status}
-                  />
-                  <Select
-                    label="Availability state"
-                    name="releaseState"
-                    options={[
-                      "planned",
-                      "in_development",
-                      "testing",
-                      "disabled",
-                    ]}
-                    value={f.release_state}
-                  />
-                </Form>
-                <details>
-                  <summary>Plan and property entitlements</summary>
-                  <div className="record-content">
-                    <Form
-                      endpoint="/api/admin/entitlements"
-                      values={{ id: f.id }}
-                      transform="entitlement"
-                      label="Save entitlement"
-                    >
-                      <label>
-                        Plan (choose one target)
-                        <select name="planId">
-                          <option value="">No plan target</option>
-                          {d.plans.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Property
-                        <select name="propertyId">
-                          <option value="">No property target</option>
-                          {d.properties.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <Select
-                        label="Entitlement"
-                        name="enabled"
-                        options={["false", "true"]}
-                      />
+              </div>
+              <div className="module-grid">
+                {d.features.map((f) => {
+                  const vis = getModuleVisibility(f.id);
+                  return (
+                    <Panel key={f.id} id={f.id} title={f.name}>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 6,
+                          marginBottom: 8,
+                        }}
+                      >
+                        <Badge
+                          tone={
+                            vis.devStatus === "Verified" ||
+                            vis.devStatus === "Ready for Internal Testing"
+                              ? "teal"
+                              : "soon"
+                          }
+                        >
+                          Dev: {vis.devStatus}
+                        </Badge>
+                        <Badge>Commercial: Coming Soon</Badge>
+                      </div>
                       <p className="small muted">
-                        Select exactly one plan or property. Both plan and
-                        property grants are required at runtime.
+                        {f.category} · {f.id} · Stage {vis.roadmapStages}
                       </p>
-                    </Form>
-                    <p className="small">
-                      Plan grants:{" "}
-                      {d.entitlements
-                        .filter((e) => e.feature_id === f.id && e.enabled)
-                        .map((e) => e.plan_id)
-                        .join(", ") || "None"}
-                    </p>
-                    <p className="small">
-                      Property grants:{" "}
-                      {
-                        d.propertyEntitlements.filter(
-                          (e) => e.feature_id === f.id && e.enabled,
-                        ).length
-                      }
-                    </p>
-                  </div>
-                </details>
-              </Panel>
-            ))}
-          </div>
-        </>
-      )}
+                      <p className="small">
+                        <strong>Implemented:</strong> {vis.implementedSummary}
+                      </p>
+                      <p className="small muted">
+                        <strong>Pending / Unavailable:</strong>{" "}
+                        {vis.pendingSummary}
+                      </p>
+                      <Form endpoint="/api/admin/modules" values={{ id: f.id }}>
+                        <Select
+                          label="Development"
+                          name="developmentStatus"
+                          options={[
+                            "planned",
+                            "in_development",
+                            "testing",
+                            "complete",
+                          ]}
+                          value={f.development_status}
+                        />
+                        <Select
+                          label="Availability state"
+                          name="releaseState"
+                          options={[
+                            "planned",
+                            "in_development",
+                            "testing",
+                            "disabled",
+                          ]}
+                          value={f.release_state}
+                        />
+                      </Form>
+                      <details>
+                        <summary>Plan and property entitlements</summary>
+                        <div className="record-content">
+                          <Form
+                            endpoint="/api/admin/entitlements"
+                            values={{ id: f.id }}
+                            transform="entitlement"
+                            label="Save entitlement"
+                          >
+                            <label>
+                              Plan (choose one target)
+                              <select name="planId">
+                                <option value="">No plan target</option>
+                                {d.plans.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Property
+                              <select name="propertyId">
+                                <option value="">No property target</option>
+                                {d.properties.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <Select
+                              label="Entitlement"
+                              name="enabled"
+                              options={["false", "true"]}
+                            />
+                            <p className="small muted">
+                              Select exactly one plan or property. Both plan and
+                              property grants are required at runtime.
+                            </p>
+                          </Form>
+                          <p className="small">
+                            Plan grants:{" "}
+                            {d.entitlements
+                              .filter((e) => e.feature_id === f.id && e.enabled)
+                              .map((e) => e.plan_id)
+                              .join(", ") || "None"}
+                          </p>
+                          <p className="small">
+                            Property grants:{" "}
+                            {
+                              d.propertyEntitlements.filter(
+                                (e) => e.feature_id === f.id && e.enabled,
+                              ).length
+                            }
+                          </p>
+                        </div>
+                      </details>
+                    </Panel>
+                  );
+                })}
+              </div>
+            </>
+          );
+        })()}
       {section === "leads" && (
         <Panel title="Enquiries and demo requests">
           {filter}

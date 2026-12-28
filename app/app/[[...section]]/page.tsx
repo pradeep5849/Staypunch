@@ -8,6 +8,10 @@ import { actor, propertyAccess } from "../../../lib/security";
 import { transaction } from "../../../lib/db";
 import { modules } from "../../../lib/modules";
 import {
+  getModuleVisibility,
+  getModuleVisibilitySummary,
+} from "../../../lib/module-visibility";
+import {
   formatMinorCurrency,
   listIso4217Currencies,
 } from "../../../lib/global/currency";
@@ -80,12 +84,25 @@ export default async function Customer({
     notFound();
   const selected = (await searchParams).property;
   const data = await transaction(u.id, async (db) => {
-    const properties = (
+    const memberProperties = (
       await db.query(
         "SELECT p.*,m.role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p JOIN memberships m ON m.property_id=p.id WHERE m.user_id=$1 ORDER BY p.created_at",
         [u.id],
       )
     ).rows;
+    let properties = memberProperties;
+    if (u.platform_role === "super_admin") {
+      const inspected = (
+        await db.query(
+          "SELECT p.*,'platform_inspector'::text AS role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p ORDER BY p.created_at LIMIT 50",
+        )
+      ).rows;
+      const seen = new Set(memberProperties.map((r) => r.id));
+      properties = [
+        ...memberProperties,
+        ...inspected.filter((r) => !seen.has(r.id)),
+      ];
+    }
     const p = properties.find((p) => p.id === selected) ?? properties[0];
     if (!p) return null;
     await propertyAccess(db, u, p.id, "property.read");
@@ -644,7 +661,11 @@ export default async function Customer({
       <Workspace section={section} name={u.name}>
         <Empty
           title="No property workspace yet"
-          description="Accept a staff invitation to join a property. Platform administrators can use the platform dashboard."
+          description={
+            u.platform_role === "super_admin"
+              ? "No registered properties exist yet for read-only testing preview. StayPunch360 never auto-creates production hotel or guest records."
+              : "Accept a staff invitation to join a property. Platform administrators can use the platform dashboard."
+          }
         />
         {u.platform_role === "super_admin" && (
           <Link href="/admin" className="button">
@@ -781,9 +802,30 @@ export default async function Customer({
       "Manage account security and review your access.",
     ],
   };
+  const propertyQuery =
+    selected || p.role === "platform_inspector"
+      ? `?property=${encodeURIComponent(p.id)}`
+      : "";
   return (
-    <Workspace section={section} name={u.name}>
+    <Workspace section={section} name={u.name} propertyQuery={propertyQuery}>
       <VerificationNotice user={u} />
+      {p.role === "platform_inspector" && (
+        <div className="notice">
+          <strong>
+            Super Admin Authorized Read-Only Testing Preview · Tenant Write RBAC
+            &amp; Isolation Enforced
+          </strong>
+          <p>
+            You are inspecting registered property <strong>{p.name}</strong>{" "}
+            without a tenant membership. Read-only module previews are visible
+            for internal testing while all tenant write APIs remain blocked by
+            RBAC.{" "}
+            <Link href="/admin/properties" className="text-link">
+              Return to Super Admin properties →
+            </Link>
+          </p>
+        </div>
+      )}
       <div className="dashboard-title">
         <PageTitle
           eyebrow={p.name}
@@ -1754,24 +1796,95 @@ export default async function Customer({
           )}
         </Panel>
       )}
-      {section === "modules" && (
-        <div className="module-grid">
-          {modules.map((m) => (
-            <article key={m.id} id={m.id} className="module-card">
-              <div>
-                <span className="eyebrow">{m.group}</span>
-                <Badge />
+      {section === "modules" &&
+        (() => {
+          const visSummary = getModuleVisibilitySummary();
+          return (
+            <div className="stack-lg">
+              <div className="notice">
+                <strong>
+                  Internal Testing &amp; Roadmap Hub · Commercial Release: 0 /{" "}
+                  {visSummary.total} Released (All Coming Soon)
+                </strong>
+                <p>
+                  Development progress is tracked independently of commercial
+                  release locks: <strong>{visSummary.counts.Verified}</strong>{" "}
+                  Verified ·{" "}
+                  <strong>
+                    {visSummary.counts["Ready for Internal Testing"]}
+                  </strong>{" "}
+                  Ready for Internal Testing ·{" "}
+                  <strong>{visSummary.counts["In Development"]}</strong> In
+                  Development ·{" "}
+                  <strong>{visSummary.counts["Not Started"]}</strong> Not
+                  Started ({visSummary.previewableCount} modules with authorized
+                  internal preview links). Commercial billing, live payments,
+                  and live OTA connections remain disabled.
+                </p>
               </div>
-              <span className="large-icon">◇</span>
-              <h3>{m.name}</h3>
-              <p>{m.description}</p>
-              <button disabled className="button outline">
-                Not yet available
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
+              <div className="module-grid">
+                {modules.map((m) => {
+                  const vis = getModuleVisibility(m.id);
+                  const previewHref = vis.previewPath
+                    ? `${vis.previewPath}${propertyQuery}`
+                    : null;
+                  return (
+                    <article key={m.id} id={m.id} className="module-card">
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 6,
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <span className="eyebrow">
+                          {m.group} · {vis.roadmapStages}
+                        </span>
+                        <div
+                          style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+                        >
+                          <Badge
+                            tone={
+                              vis.devStatus === "Verified" ||
+                              vis.devStatus === "Ready for Internal Testing"
+                                ? "teal"
+                                : "soon"
+                            }
+                          >
+                            {vis.devStatus}
+                          </Badge>
+                          <Badge />
+                        </div>
+                      </div>
+                      <span className="large-icon" aria-hidden="true">
+                        ◇
+                      </span>
+                      <h3>{m.name}</h3>
+                      <p className="small">
+                        <strong>Implemented:</strong> {vis.implementedSummary}
+                      </p>
+                      <p className="small muted">
+                        <strong>Pending / Unavailable:</strong>{" "}
+                        {vis.pendingSummary}
+                      </p>
+                      {previewHref ? (
+                        <Link href={previewHref} className="button">
+                          Open internal preview →
+                        </Link>
+                      ) : (
+                        <button disabled className="button outline">
+                          Not yet available
+                        </button>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       {section === "support" && (
         <div className="dashboard-grid">
           <Panel title="Support history">

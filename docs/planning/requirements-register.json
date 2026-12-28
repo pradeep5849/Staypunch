@@ -1973,9 +1973,12 @@
     "acceptance": "Demonstrate G-01: unified folio: room, F&B, activity, tax, fees, discounts, adjustments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Unified folio widened additively to include fb_charge and activity_charge alongside room_charge, tax, package, extra_fee, early_checkin, late_checkout, discount, adjustment, payment, refund, and reversal.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -1997,9 +2000,12 @@
     "acceptance": "Demonstrate G-02: split bills, multiple payers, corporate billing and city ledger; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Split bills, multiple payers, corporate_accounts (with credit limits & GSTIN), child split folios, and city_ledger_entries settlement implemented & verified (lib/s3/accounting-gst-service.ts).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2021,9 +2027,12 @@
     "acceptance": "Demonstrate G-03: deposits, pre-authorizations where PSP supports, refunds and partial refunds; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Deposits, pre_authorization intent type, partial/full refunds, and over-refund guards preserved behind D-012 provider-agnostic PSP boundary.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2045,9 +2054,12 @@
     "acceptance": "Demonstrate G-04: payment links, payment reminders, reconciliation and settlement status; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "payment_links tracking link generation (enforcing D-012 disabled default in production), reminders, settlement_status, and settlement_reference reconciliation.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2069,9 +2081,12 @@
     "acceptance": "Demonstrate G-05: chargebacks/disputes with evidence and audit records; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "payment_disputes chargeback/dispute lifecycle with captured-amount guard, structured evidence_items bundle, resolution notes, and audit trail.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2093,9 +2108,12 @@
     "acceptance": "Demonstrate G-06: india GST invoices, credit/debit notes and configurable tax rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Sequential fiscal-year India GST tax_invoices, credit_notes (with cumulative over-credit guard), debit_notes, and bill_of_supply with append-only tax_invoice_lines.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2117,9 +2135,12 @@
     "acceptance": "Demonstrate G-07: gSTIN capture, B2B/B2C distinctions, place-of-supply review and exports; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Official 15-char Indian GSTIN regex + Mod-36 checksum validation, B2B/B2C/export/SEZ supply classification, intra-state CGST+SGST vs inter-state IGST place-of-supply split, plus non-India global tax_jurisdiction support (D-010).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2141,9 +2162,12 @@
     "acceptance": "Demonstrate G-08: tax rate effective dates, exemptions and tax-on-tax handling where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Effective-dated S1B tax rules, exemption codes/reasons, compound tax-on-tax (cess/levy) calculation, and exact BigInt integer rounding with zero penny drift.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2165,9 +2189,12 @@
     "acceptance": "Demonstrate G-09: cash/bank/UPI/card ledger, petty cash, expense and vendor bills; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Append-only cash_bank_ledger_entries (cash drawer, petty cash, bank, UPI clearing, card clearing) and vendor_expenses bills with partial/full payout tracking.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2189,9 +2216,12 @@
     "acceptance": "Demonstrate G-10: aR/AP, receivables aging, agent commissions and payout reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "AR/AP aging buckets (current, 1-30, 31-60, 61-90, 90+ days) across city_ledger_entries & vendor_expenses plus agent_commissions accrual and payout variance reconciliation.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2213,9 +2243,12 @@
     "acceptance": "Demonstrate G-11: night audit, accounting journal export and later full accounting module; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Append-only double-entry accounting_journal_batches & accounting_journal_lines enforcing total_debit_minor === total_credit_minor linked to business dates/night audit with formula-safe CSV export.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2237,9 +2270,12 @@
     "acceptance": "Demonstrate G-12: subscription billing, plan entitlements, trial, invoice and dunning for StayPunch SaaS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-2",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "StayPunch SaaS subscription billing foundation (saas_subscription_invoices + append-only saas_dunning_events state machine) without enabling live payment collection (D-012).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/accounting workbench (GST/global tax invoices, city ledger, AR/AP aging, balanced double-entry journals) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2256,9 +2292,12 @@
     "acceptance": "Demonstrate H-01: housekeeping board, assignments, shifts, inspections and checklists; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Housekeeping tasks board, shifts, staff assignments, checklist completion gating, and supervisor inspection workflows implemented & verified (housekeeping_tasks, lib/s3/operations-service.ts, tests/integration/s3-operations.test.ts).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2275,9 +2314,12 @@
     "acceptance": "Demonstrate H-02: room clean/dirty/inspected/out-of-service state transitions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Room clean/dirty/inspected/out_of_service transitions enforced via deterministic policy with append-only housekeeping_state_history immutability trigger.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2294,9 +2336,12 @@
     "acceptance": "Demonstrate H-03: guest requests with SLA, priority, escalation and internal comments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Guest service requests with SLA deadlines, multi-level escalation sweep, internal staff comments (hidden from guest portal), and scoped stay/room-verified QR tokens (stay_private.verify_guest_service_token).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2313,9 +2358,12 @@
     "acceptance": "Demonstrate H-04: maintenance tickets, preventive schedules, asset register and downtime; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Maintenance asset register, idempotent preventive schedule generation, reactive downtime tickets automatically creating/releasing S1B inventory_blocks and updating room OOS/dirty states.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2332,9 +2380,12 @@
     "acceptance": "Demonstrate H-05: linen/laundry stock, minibar consumption and replenishment; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Linen/laundry stock tracking, non-negative inventory guards, append-only linen_minibar_movements ledger, and idempotent minibar consumption posting directly to guest folios.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2351,9 +2402,12 @@
     "acceptance": "Demonstrate H-06: lost-and-found, incident logs, staff task chat and handover; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Unified append-only staff_task_comments chat & shift handover log complementing Stage S2 lost_and_found_items and front_desk_incidents.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2370,9 +2424,12 @@
     "acceptance": "Demonstrate H-07: mobile task execution, photo evidence and offline queue safeguards; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-1",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Mobile offline idempotency via client_operation_id across housekeeping tasks, maintenance tickets, and QR/staff guest requests plus validated photo_evidence metadata.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/housekeeping, /app/maintenance, and scoped /qr/[token] guest service portal preview wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2957,9 +3014,12 @@
     "acceptance": "Demonstrate L-01: daily manager dashboard and owner multi-property rollups; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Reconciled daily manager dashboard and multi-property owner rollups strictly grouped by ISO 4217 currency code (never summing heterogeneous currencies per D-010; lib/s3/reports-service.ts).",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2976,9 +3036,12 @@
     "acceptance": "Demonstrate L-02: occupancy, ARR/ADR, RevPAR, net ADR, pickup, pace and forecast; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Deterministic integer minor-unit Occupancy %, ADR/ARR, Net ADR, RevPAR, pickup by business date, and forward pace computed from real inventory_calendar, reservation_rooms, folio_line_items, and agent_commissions.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -2995,9 +3058,12 @@
     "acceptance": "Demonstrate L-03: booking sources, cancellations, no-shows, lead time and LOS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Booking source breakdown, cancellations, no-shows, average lead time, and average length of stay aggregated from persisted reservations.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -3014,9 +3080,12 @@
     "acceptance": "Demonstrate L-04: channel commissions, payout delays, taxes, payment failures; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Channel commissions, pending/disputed payout counts, invoiced/folio taxes, and payment failures / pending_reconciliation counts reconciled from S2/S3 tables.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -3033,9 +3102,12 @@
     "acceptance": "Demonstrate L-05: housekeeping productivity, maintenance SLA, F&B/experience sales; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Housekeeping completion/inspection productivity, maintenance SLA compliance, guest service escalation metrics, and F&B/activity revenue reconciled from real operational records.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -3052,9 +3124,12 @@
     "acceptance": "Demonstrate L-06: revenue by room type, rate plan, segment, property and date; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Revenue breakdown by room type, rate plan, booking source/segment, property, and business date window.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -3071,9 +3146,12 @@
     "acceptance": "Demonstrate L-07: custom reports, CSV/XLSX export, scheduled email and permission filtering; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Saved custom report_definitions with role-based permission filtering, schedule_enabled locked false (D-008), and formula-injection-safe CSV & SpreadsheetML XLSX exports.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {
@@ -3090,9 +3168,12 @@
     "acceptance": "Demonstrate L-08: source-of-truth definitions, reconciled business date and data lineage; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS3": {
       "slice": "S3-3",
-      "status": "implemented_foundation_pending_ui_and_release",
+      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
       "evidence": "Explicit REPORT_LINEAGE_DEFINITIONS (formulaVersion s3-kpi-v1, source tables, business-date definitions) persisted to append-only report_export_runs with SHA-256 export checksums.",
-      "moduleReleased": false
+      "moduleReleased": false,
+      "uiSlice": "S3-4",
+      "uiEvidence": "/app/reports workbench (reconciled KPIs, currency-segregated owner rollups, custom reports, SHA-256 export lineage) wired in components/s3-workspace-tools.tsx, components/qr-guest-portal.tsx, app/qr/[token]/page.tsx, and app/app/[[...section]]/page.tsx with zero-downtime to_regclass guards; verified by tests/e2e/s3-operations-accounting-reports.spec.ts (responsive 1440/768/390px + axe WCAG 2.1 AA). Production S3 migration awaits explicit owner approval.",
+      "productionMigrationApproved": false
     }
   },
   {

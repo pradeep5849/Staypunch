@@ -10,7 +10,32 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S3 Slice S3-3 — Reconciled KPIs, Multi-Currency Owner Rollups, Permission-Filtered CSV/XLSX Exports & Data Lineage)
+## Latest checkpoint — 2026-12-28 (Stage S3 COMPLETE — Slice S3-4 Operations, Finance, Reports UI, Scoped QR Portal & WCAG 2.1 AA E2E)
+
+- Date/time UTC: 2026-12-28T06:55:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Complete **Stage S3 Slice `S3-4`** — Operations (`/app/housekeeping`, `/app/maintenance`), Finance (`/app/accounting`), and Reports (`/app/reports`) workspace UI workbenches, room-scoped `/qr/[token]` guest service preview, zero-downtime `to_regclass` guards, responsive (`1440px`/`768px`/`390px`) & WCAG 2.1 AA Playwright E2E, and Stage S3 handover checkpoint across all 27 Stage S3 requirements (`G-01`–`G-12`, `H-01`–`H-07`, `L-01`–`L-08`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `feat/s3-operations-finance-reports-ui` (from `main` `103b700`)
+- Pushed commit SHA (preceding `main` commit): `103b700` (PR #40 merge commit)
+- PR URL: Pending PR creation on `feat/s3-operations-finance-reports-ui`
+- Completed work:
+  - Merged PR #38 (`S3-1`, `d5118ba`, `Validate` `52236658748`), PR #39 (`S3-2`, `9a4e92f`, `Validate` `52238925845`), and PR #40 (`S3-3`, `103b700`, `Validate` `52241153284`), each with green `Validate` + `GitGuardian Security Checks`.
+  - Added interactive Stage S3 workspace UI (`components/s3-workspace-tools.tsx`, `components/workspace.tsx` non-admin sidebar only, `app/app/[[...section]]/page.tsx`, `app/globals.css`) with zero-downtime `to_regclass` schema guards (`has_s31`, `has_s32`, `has_s33`) and `currency_code` guards so Hostinger automatic deployments never break prior to production Stage S3 migrations.
+  - Added room-scoped QR guest service preview (`app/qr/[token]/page.tsx`, `components/qr-guest-portal.tsx`) backed by `stay_private` SECURITY DEFINER token verification (returning `404` on invalid/expired/checked-out tokens and prior to S3 migration).
+  - Added Playwright E2E + responsive (`1440px`, `768px`, `390px`) + `@axe-core/playwright` WCAG 2.1 AA test suite (`tests/e2e/s3-operations-accounting-reports.spec.ts`) and updated all 27 Stage S3 requirements in `docs/planning/requirements-register.json`.
+- Tests/results/evidence: Full local validation (`format:check`, `typecheck`, `lint`, unit tests, disposable PostgreSQL `migrate`+`db:grants`+`db:verify-migration`+`db:check`+`test:integration`+100-table `db:restore-drill`, `next build`, and local S3 Playwright E2E) + authoritative GitHub Actions `Validate` (all Playwright specs) + `GitGuardian Security Checks`.
+- Remaining work:
+  - Merge `S3-4` PR on green CI + GitGuardian.
+  - **Pause for explicit owner approval** before:
+    1. Executing `manual-database-migrate.yml` on `main` to apply the 3 additive Stage S3 migrations (`20261225090000`, `20261225091000`, `20261225092000`) + updated `db/runtime-grants.sql` (`76` -> `100` RLS tables, `16` append-only ledgers) and running post-migration read-only health verification (`manual-admin-readiness.yml`, `manual-mailer-check.yml`, `manual-smtp-check.yml`).
+    2. Planning and executing **Stage S4 (Provider-Independent OTA Connectivity & Channel Manager per `D-013`, starting with mock adapters and contract tests without live credentials or activation)**.
+- Blockers: None (awaiting explicit owner approval for Stage S3 production migration and Stage S4 start).
+- Exact next command/action: After owner approval, run `gh workflow run manual-database-migrate.yml --ref main -f confirm=APPLY-STAYPUNCH-MIGRATIONS`, verify 100/100 RLS + live admin/mailer/SMTP readiness, then author the Stage S4 implementation plan (`D-013`).
+- Approvals required: Separate owner approval required before production Stage S3 migrations, Stage S4 start, any connectivity purchase, live PSP/OTA activation, or Farmers Son Resort website changes.
+- Writer released: yes (after PR #41 merge)
+
+## Previous checkpoint — 2026-12-28 (Stage S3 Slice S3-3 — Reconciled KPIs, Multi-Currency Owner Rollups, Permission-Filtered CSV/XLSX Exports & Data Lineage)
 
 - Date/time UTC: 2026-12-28T06:38:00Z
 - Outgoing agent: Antigravity

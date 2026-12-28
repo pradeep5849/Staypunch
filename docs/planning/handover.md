@@ -10,7 +10,30 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S4 COMPLETE — Slice S4-4 Channels Workbench, Super Admin Connectivity Governance & WCAG 2.1 AA E2E)
+## Latest checkpoint — 2026-12-28 (Steps 1–4 COMPLETE: Dependency Remediation, S4 Hardening, Internal Testing Visibility, Stage S4 Production Exit & Stage S5 Implementation Plan)
+
+- Date/time UTC: 2026-12-28T17:56:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Recorded verified **Stage S4 production migration & exit verification** (`E-01`–`E-14`, `E-03.1`–`E-03.12`), completed owner-approved **Steps 1–4** (`A`, `C`, `B`, `D`), and published the 4-slice **Stage S5 implementation plan** (`F-01`–`F-10`, `J-01`–`J-10`, `K-01`–`K-09`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/s4-prod-exit-and-s5-plan` (from `main` `d1840cd`)
+- Pushed commit SHA (preceding `main` commit): `d1840cd` (PR #49 merge commit, `Validate` `52350609484` PASS)
+- PR URL: Pending PR creation on `docs/s4-prod-exit-and-s5-plan`
+- Completed work:
+  - **Step 1 (Approval A — PR #47, `e0373f4`, `Validate` `52344406383` + `GitGuardian` PASS)**: Lockfile-only update (`cross-spawn@7.1.2`, `typescript-eslint@8.77.0` / `minimatch@11.0.28`) achieving `0` vulnerabilities in both full and `--omit=dev` npm audits with zero runtime or `package.json` changes.
+  - **Step 2 (Approval C — PR #48, `53480d3`, `Validate` `52347332564` + `GitGuardian` PASS)**: Enforced server-stored encrypted webhook HMAC verification (removed caller-supplied `signingSecret`), upfront target `sandbox_enabled` check during controlled provider migration, pre-migration notices on `/app/channels` and `/admin/integrations`, verified HSTS header (`Strict-Transport-Security`), and public UI/a11y fixes on `/`, `/login`, and `/register`.
+  - **Step 3 (Approval B — PR #49, `d1840cd`, `Validate` `52350609484` + `GitGuardian` PASS)**: Created `lib/module-visibility.ts` separating development status (`Verified`, `Ready for Internal Testing`, `In Development`, `Not Started`) from commercial `Coming Soon` locks across all 39 modules, added internal preview links, added strictly read-only Super Admin property workspace preview (`platform_inspector`, `403` on tenant write APIs, `0` auto-created records), and verified responsive (`1440px`/`768px`/`390px`) + WCAG 2.1 AA Playwright E2E.
+  - **Step 4 (Approval D — Live Production Verification PASSED on `d1840cd`)**:
+    - `manual-database-migrate.yml` (`52351735485`): `{"ok":true,"publicTablesWithRls":113,"unprotectedPublicTables":0,"featureRegistryTotal":39,"featureRegistryReleased":0,"appliedMigrationsCount":15,"latestMigration":"20261228090000_s4_ota_connectivity_schema.sql"}` (`18` append-only ledgers, `0` live OTA providers).
+    - `manual-admin-readiness.yml` (`52351981388`): Passed on `https://ivory-goat-945051.hostingersite.com` (`desktop`, `tablet`, `mobile`, `0` console/JS/HTTP/network errors).
+    - `manual-mailer-check.yml` (`52351985421`) & `manual-smtp-check.yml` (`52351989060`): Passed.
+  - **Step 5 Prep**: Updated all 14 `E-*` requirements with Stage S4 production exit runs in `docs/planning/requirements-register.json`, promoted `channel-manager`, `ota-mapping`, and `ota-reconciliation` to `Verified` in `lib/module-visibility.ts`, and authored `docs/planning/s5-implementation-plan.md`.
+- Changed files: `docs/planning/s5-implementation-plan.md`, `docs/planning/requirements-register.json`, `docs/planning/current-task.md`, `docs/planning/handover.md`, `lib/module-visibility.ts`, `tests/e2e/internal-testing-visibility.spec.ts`.
+- Remaining work: Execute Stage S5 Slices `S5-1` → `S5-2` → `S5-3` → `S5-4` via bounded PRs with mandatory CI + GitGuardian checks, stopping before Stage S5 production DB migration for separate explicit owner approval.
+- Blockers: None for Stage S5 codebase implementation (Approval E granted); separate owner approval required later before running Stage S5 production database migration or enabling any live external messaging/OTA/metasearch provider.
+- Writer released: no (proceeding immediately to `S5-1` after PR #50 merges).
+
+## Previous checkpoint — 2026-12-28 (Stage S4 COMPLETE — Slice S4-4 Channels Workbench, Super Admin Connectivity Governance & WCAG 2.1 AA E2E)
 
 - Date/time UTC: 2026-12-28T13:24:00Z
 - Outgoing agent: Antigravity

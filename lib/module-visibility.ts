@@ -118,23 +118,23 @@ export const moduleVisibilityMap: Readonly<
   },
   "channel-manager": {
     id: "channel-manager",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S4",
     previewPath: "/app/channels",
     implementedSummary:
-      "D-013 universal provider-independent connectivity framework, single-active-route enforcement, encrypted credentials, 365-day ARI sync, retry/DLQ, webhooks, and controlled provider migration (mock sandbox).",
+      "D-013 universal provider-independent connectivity framework, single-active-route enforcement, encrypted credentials, 365-day ARI sync, retry/DLQ, server-stored webhook HMAC verification, and controlled provider migration (mock sandbox; S4 schema verified in production).",
     pendingSummary:
-      "Stage S4 production DB migration, official partner API specs/sandbox certification (SU API, AxisRooms, direct OTAs), and live OTA approval.",
+      "Official partner API specs/sandbox certification (SU API, AxisRooms, direct OTAs) and live OTA approval.",
   },
   "ota-mapping": {
     id: "ota-mapping",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S1B · S4",
     previewPath: "/app/channels",
     implementedSummary:
-      "Per-route OTA room category mappings, rate plan mappings, commercial markup/stop-sell rules, and unmapped inventory warnings.",
+      "Per-route OTA room category mappings, rate plan mappings, commercial markup/stop-sell rules, and unmapped inventory warnings (verified in production DB).",
     pendingSummary:
-      "Stage S4 production DB migration and live partner extranet mapping sync.",
+      "Live partner extranet mapping sync after commercial approval.",
   },
   "revenue-management": {
     id: "revenue-management",
@@ -267,13 +267,12 @@ export const moduleVisibilityMap: Readonly<
   },
   "ota-reconciliation": {
     id: "ota-reconciliation",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S4",
     previewPath: "/app/channels",
     implementedSummary:
-      "Extranet ARI drift reconciliation with auto-replay and OTA commission/payout variance reconciliation.",
-    pendingSummary:
-      "Stage S4 production DB migration and live OTA statement feeds.",
+      "Extranet ARI drift reconciliation with auto-replay and OTA commission/payout variance reconciliation (verified in production DB).",
+    pendingSummary: "Live OTA statement feeds after commercial approval.",
   },
   "corporate-ledger": {
     id: "corporate-ledger",

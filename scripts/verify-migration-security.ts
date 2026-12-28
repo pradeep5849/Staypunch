@@ -167,6 +167,8 @@ try {
       "accounting_journal_lines",
       "saas_subscription_invoices",
       "saas_dunning_events",
+      "report_definitions",
+      "report_export_runs",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -232,7 +234,7 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events')`,
+         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events', 'report_export_runs')`,
     );
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,

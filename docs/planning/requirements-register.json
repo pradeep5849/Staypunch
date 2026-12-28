@@ -2027,7 +2027,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-01: occupancy, ADR, RevPAR, TRevPAR, GOPPAR where financial inputs exist; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-01: occupancy, ADR, RevPAR, TRevPAR, GOPPAR where financial inputs exist; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-02",
@@ -2046,7 +2053,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-02: pickup, booking pace, lead time, length of stay, cancellation and no-show trends; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-02: pickup, booking pace, lead time, length of stay, cancellation and no-show trends; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-03",
@@ -2065,7 +2079,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-03: demand forecast by date, room type, segment, channel and property; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-03: demand forecast by date, room type, segment, channel and property; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-04",
@@ -2084,7 +2105,14 @@
     "auditStatus": "blocked_by_third_party_approval",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate F-04: competitor rate shopping and parity monitoring from licensed data; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-04: competitor rate shopping and parity monitoring from licensed data; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-05",
@@ -2103,7 +2131,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-05: rate recommendations with confidence, approval and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-05: rate recommendations with confidence, approval and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-06",
@@ -2122,7 +2157,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-06: dynamic pricing rules, minimum/maximum caps and override history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-06: dynamic pricing rules, minimum/maximum caps and override history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-07",
@@ -2141,7 +2183,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-07: revenue heatmaps, holiday/local event overlays and budget vs actual; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-07: revenue heatmaps, holiday/local event overlays and budget vs actual; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-08",
@@ -2160,7 +2209,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-08: channel mix, net revenue after commissions and cost of acquisition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-08: channel mix, net revenue after commissions and cost of acquisition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-09",
@@ -2179,7 +2235,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-09: forecast backtesting, alerts and explainable AI pricing decisions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-09: forecast backtesting, alerts and explainable AI pricing decisions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "F-10",
@@ -2198,7 +2261,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate F-10: rate fences, corporate rates, promotions and package profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate F-10: rate fences, corporate rates, promotions and package profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS5": {
+      "slice": "S5-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
+      "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "G-01",

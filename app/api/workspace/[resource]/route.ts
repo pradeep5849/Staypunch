@@ -152,6 +152,16 @@ import {
   replayDeadLetterItem,
 } from "../../../../lib/s4/sync-engine";
 import {
+  computeRevenueIntelligenceSnapshot,
+  createDynamicPricingRule,
+  createLocalDemandEvent,
+  generateRateRecommendations,
+  recordCompetitorRateSnapshot,
+  reviewRateRecommendation,
+  runForecastBacktest,
+  upsertRevenueBudget,
+} from "../../../../lib/s5/revenue-intelligence";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -802,6 +812,13 @@ export async function GET(
         ).rows;
         return { health, outbox, migrations, reconciliations, payouts };
       }
+      if (resource === "revenue-intelligence") {
+        const startDate =
+          url.searchParams.get("startDate") ??
+          new Date().toISOString().slice(0, 10);
+        const endDate = url.searchParams.get("endDate") ?? startDate;
+        return computeRevenueIntelligenceSnapshot(db, pid, startDate, endDate);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1270,6 +1287,38 @@ export async function POST(
         });
       } else if (resource === "channel-payout-reconcile") {
         record = await reconcileChannelPayout(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "revenue-budgets") {
+        record = await upsertRevenueBudget(db, u, { ...body, propertyId: pid });
+      } else if (resource === "demand-events") {
+        record = await createLocalDemandEvent(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "competitor-rates") {
+        record = await recordCompetitorRateSnapshot(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "dynamic-pricing-rules") {
+        record = await createDynamicPricingRule(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "rate-recommendations-generate") {
+        record = await generateRateRecommendations(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "rate-recommendations-review") {
+        record = await reviewRateRecommendation(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "forecast-backtest") {
+        record = await runForecastBacktest(db, u, {
           ...body,
           propertyId: pid,
         });

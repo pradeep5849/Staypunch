@@ -6,6 +6,7 @@ import {
   encryptProviderCredential,
   fingerprintCredentialMaterial,
 } from "./credential-vault";
+import { listRegisteredAdapterCapabilities } from "./adapter-registry";
 
 export const PROVIDER_KINDS = [
   "third_party_aggregator",
@@ -248,7 +249,11 @@ export async function listConnectivityCatalogue(db: PoolClient) {
        ORDER BY provider_kind, name`,
     )
   ).rows;
-  return { channels, providers };
+  return {
+    channels,
+    providers,
+    adapterCapabilities: listRegisteredAdapterCapabilities(),
+  };
 }
 
 export async function upsertConnectivityProviderAdmin(

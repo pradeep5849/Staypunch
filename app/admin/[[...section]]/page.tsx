@@ -1,4 +1,5 @@
 import { AccountSecurity } from "../../../components/account-security";
+import { S4AdminConnectivityGovernance } from "../../../components/s4-workspace-tools";
 import { redirect, notFound } from "next/navigation";
 import { actor } from "../../../lib/security";
 import { transaction } from "../../../lib/db";
@@ -110,6 +111,37 @@ export default async function Admin({
         "SELECT to_char(date_trunc('month',created_at),'YYYY-MM') AS month,count(*) AS total FROM users WHERE platform_role='customer' GROUP BY 1 ORDER BY 1 DESC LIMIT 12",
       )
     ).rows;
+    const hasS41 =
+      section === "integrations" &&
+      Boolean(
+        (
+          await db.query(
+            "SELECT to_regclass('public.connectivity_providers') IS NOT NULL AS ok",
+          )
+        ).rows[0]?.ok,
+      );
+    const s4Providers = hasS41
+      ? (
+          await db.query(
+            `SELECT id, name, provider_kind, supported_channels, certification_status,
+                    sandbox_enabled, live_production_enabled, capabilities, notes
+             FROM connectivity_providers
+             ORDER BY provider_kind, name`,
+          )
+        ).rows
+      : [];
+    const s4PropertyRoutes = hasS41
+      ? (
+          await db.query(
+            `SELECT r.id, p.name AS property_name, r.channel_id,
+                    r.connectivity_provider_id, r.environment_mode,
+                    r.route_status, r.consecutive_failures
+             FROM property_channel_routes r
+             JOIN properties p ON p.id=r.property_id
+             ORDER BY r.created_at DESC LIMIT 100`,
+          )
+        ).rows
+      : [];
     return {
       metrics,
       properties,
@@ -128,6 +160,9 @@ export default async function Admin({
       admins,
       company,
       growth,
+      hasS41,
+      s4Providers,
+      s4PropertyRoutes,
     };
   });
   const assignees = (name: string, value?: string) => (
@@ -679,6 +714,12 @@ export default async function Admin({
               />
             )}
           </Panel>
+          {d.hasS41 && (
+            <S4AdminConnectivityGovernance
+              providers={d.s4Providers}
+              propertyRoutes={d.s4PropertyRoutes}
+            />
+          )}
         </>
       )}
       {section === "support" && (

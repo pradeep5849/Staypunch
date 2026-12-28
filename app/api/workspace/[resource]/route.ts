@@ -131,6 +131,15 @@ import {
   saveCustomReportDefinition,
 } from "../../../../lib/s3/reports-service";
 import {
+  createChannelCommercialRule,
+  createOrUpdatePropertyChannelRoute,
+  getRouteMappingWarnings,
+  listConnectivityCatalogue,
+  storeProviderCredential,
+  upsertChannelRateMapping,
+  upsertChannelRoomMapping,
+} from "../../../../lib/s4/connectivity-foundation";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -685,6 +694,74 @@ export async function GET(
         const endDate = url.searchParams.get("endDate") ?? startDate;
         return getOwnerMultiPropertyRollup(db, u, startDate, endDate);
       }
+      if (resource === "channels-overview") {
+        const catalogue = await listConnectivityCatalogue(db);
+        const routes = (
+          await db.query(
+            `SELECT r.*, c.name AS channel_name, p.name AS provider_name, p.provider_kind
+             FROM property_channel_routes r
+             JOIN ota_channels c ON c.id=r.channel_id
+             JOIN connectivity_providers p ON p.id=r.connectivity_provider_id
+             WHERE r.property_id=$1
+             ORDER BY c.name, r.created_at DESC`,
+            [pid],
+          )
+        ).rows;
+        const credentials = (
+          await db.query(
+            `SELECT id, route_id, connectivity_provider_id, storage_mode,
+                    credential_label, vault_reference, key_version,
+                    secret_fingerprint, status, rotated_at, expires_at, created_at
+             FROM provider_credentials
+             WHERE property_id=$1
+             ORDER BY created_at DESC LIMIT 100`,
+            [pid],
+          )
+        ).rows;
+        const roomMappings = (
+          await db.query(
+            `SELECT m.*, rt.name AS room_type_name
+             FROM channel_room_mappings m
+             JOIN room_types rt ON rt.id=m.room_type_id
+             WHERE m.property_id=$1
+             ORDER BY m.channel_id, rt.name`,
+            [pid],
+          )
+        ).rows;
+        const rateMappings = (
+          await db.query(
+            `SELECT m.*, rp.code AS rate_plan_code, rp.name AS rate_plan_name
+             FROM channel_rate_mappings m
+             JOIN rate_plans rp ON rp.id=m.rate_plan_id
+             WHERE m.property_id=$1
+             ORDER BY m.channel_id, rp.code`,
+            [pid],
+          )
+        ).rows;
+        const commercialRules = (
+          await db.query(
+            `SELECT *, to_char(start_date,'YYYY-MM-DD') AS start_iso,
+                    to_char(end_date,'YYYY-MM-DD') AS end_iso
+             FROM channel_commercial_rules
+             WHERE property_id=$1
+             ORDER BY priority ASC, created_at DESC LIMIT 100`,
+            [pid],
+          )
+        ).rows;
+        const routeId = url.searchParams.get("routeId");
+        const warnings = routeId
+          ? await getRouteMappingWarnings(db, pid, routeId)
+          : null;
+        return {
+          ...catalogue,
+          routes,
+          credentials,
+          roomMappings,
+          rateMappings,
+          commercialRules,
+          warnings,
+        };
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1086,6 +1163,31 @@ export async function POST(
           "INSERT INTO ticket_messages(ticket_id,user_id,message) VALUES($1,$2,$3)",
           [d.ticketId, u.id, d.message],
         );
+      } else if (resource === "channel-routes") {
+        record = await createOrUpdatePropertyChannelRoute(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "provider-credentials") {
+        record = await storeProviderCredential(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-room-mappings") {
+        record = await upsertChannelRoomMapping(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-rate-mappings") {
+        record = await upsertChannelRateMapping(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "channel-commercial-rules") {
+        record = await createChannelCommercialRule(db, u, {
+          ...body,
+          propertyId: pid,
+        });
       } else throw new HttpError(404, "Unknown resource");
       await audit(db, u.id, `workspace.${resource}.save`, "property", pid);
       return {

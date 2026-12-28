@@ -1385,12 +1385,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1494,12 +1496,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1528,12 +1532,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1732,12 +1738,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1766,12 +1774,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1834,12 +1844,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {
@@ -1868,12 +1880,14 @@
       "liveActivationAllowed": false
     },
     "stageS4": {
-      "status": "planned_approved_for_implementation",
+      "status": "implemented_s4_1_schema_and_foundation",
       "planDoc": "docs/planning/s4-implementation-plan.md",
       "slices": ["S4-1", "S4-2", "S4-3", "S4-4"],
       "decision": "D-013",
       "moduleReleased": false,
-      "liveOtaActivationAllowed": false
+      "liveOtaActivationAllowed": false,
+      "completedSlices": ["S4-1"],
+      "s41Evidence": "Migration 20261228090000_s4_ota_connectivity_schema.sql (13 RLS tables -> 113 total, 18 append-only immutable ledgers, single-active-route partial unique index, live_production_enabled=false lock), lib/s4/credential-vault.ts, lib/s4/connectivity-foundation.ts, Super Admin & workspace APIs, tests/s4-connectivity-foundation.test.ts, and tests/integration/s4-connectivity-foundation.test.ts."
     }
   },
   {

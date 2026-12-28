@@ -1,11 +1,35 @@
 import { z } from "zod";
 import { audit, transaction } from "../../../../lib/db";
 import {
+  listConnectivityCatalogue,
+  upsertConnectivityProviderAdmin,
+} from "../../../../lib/s4/connectivity-foundation";
+import {
   checkOrigin,
   HttpError,
   requireAdmin,
   responseError,
 } from "../../../../lib/security";
+
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ resource: string }> },
+) {
+  try {
+    const u = await requireAdmin();
+    const { resource } = await params;
+    const data = await transaction(u.id, async (db) => {
+      if (resource === "connectivity-providers") {
+        return listConnectivityCatalogue(db);
+      }
+      throw new HttpError(404, "Unknown resource");
+    });
+    return Response.json(data);
+  } catch (e) {
+    return responseError(e);
+  }
+}
+
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ resource: string }> },
@@ -15,6 +39,7 @@ export async function POST(
     const u = await requireAdmin();
     const { resource } = await params;
     const b = await req.json();
+    let record: unknown;
     await transaction(u.id, async (db) => {
       if (resource === "properties") {
         const d = z
@@ -192,6 +217,8 @@ export async function POST(
           "UPDATE platform_settings SET value=$1 WHERE key='company'",
           [JSON.stringify(d)],
         );
+      } else if (resource === "connectivity-providers") {
+        record = await upsertConnectivityProviderAdmin(db, u, b);
       } else throw new HttpError(404, "Unknown resource");
       await audit(
         db,
@@ -201,7 +228,7 @@ export async function POST(
         typeof b.id === "string" ? b.id : undefined,
       );
     });
-    return Response.json({ ok: true, message: "Changes saved." });
+    return Response.json({ ok: true, record, message: "Changes saved." });
   } catch (e) {
     return responseError(e);
   }

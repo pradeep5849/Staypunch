@@ -10,7 +10,30 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-28 (Stage S3 COMPLETE — Slice S3-4 Operations, Finance, Reports UI, Scoped QR Portal & WCAG 2.1 AA E2E)
+## Latest checkpoint — 2026-12-28 (Stage S3 Production Exit 100% VERIFIED + Stage S4 Plan Ready)
+
+- Date/time UTC: 2026-12-28T12:20:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (owner approved Stage S3 production migration/exit verification and sequential Stage S4 implementation per `D-013`)
+- Task and requirement IDs: Execute Stage S3 production database migration & post-migration health checks (`G-01`–`G-12`, `H-01`–`H-07`, `L-01`–`L-08`), record Stage S3 production exit evidence in `docs/planning/requirements-register.json`, and publish `docs/planning/s4-implementation-plan.md` (`E-01`–`E-14`, `E-03.1`–`E-03.12`; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/s3-exit-and-s4-plan` (from `main` `af2363f`)
+- Pushed commit SHA (preceding `main` commit): `af2363f` (PR #41 merge commit, `Validate` `52245094681` PASS)
+- PR URL: Pending PR creation on `docs/s3-exit-and-s4-plan`
+- Completed work:
+  - Executed `manual-database-migrate.yml` on `main` (`52292738859`): **PASSED** — applied all 3 Stage S3 migrations (`20261225090000`, `20261225091000`, `20261225092000`) + updated `db/runtime-grants.sql` + `db/email-worker-grants.sql` (`100/100` public tables with RLS, `0` unprotected, `16` append-only immutable ledgers, `14` applied migrations, `39` Coming Soon / `0` released).
+  - Executed post-migration read-only production health checks on `main` — ALL **PASSED**:
+    - `manual-admin-readiness.yml` (`52293087921`): live Hostinger Super Admin login + 4 sections × 3 viewports (desktop/tablet/mobile), 0 errors, 39 Coming Soon modules.
+    - `manual-mailer-check.yml` (`52293092442`): restricted `stay_mailer` grants & connection verified.
+    - `manual-smtp-check.yml` (`52293096757`): Hostinger SMTP TLS + authentication verified.
+  - Updated all 27 Stage S3 requirements in `docs/planning/requirements-register.json` with verified production exit run IDs and authored `docs/planning/s4-implementation-plan.md` covering Slices `S4-1`–`S4-4`.
+- Tests/results/evidence: Production runs `52292738859`, `52293087921`, `52293092442`, `52293096757` all PASSED; local `format:check`, `typecheck`, `lint`, and unit tests verified before push; authoritative GitHub Actions `Validate` + `GitGuardian` run on PR CI.
+- Remaining work: Merge `docs/s3-exit-and-s4-plan` on green `Validate` + `GitGuardian`, then execute Stage S4 sequentially across bounded PRs `S4-1`, `S4-2`, `S4-3`, and `S4-4`.
+- Blockers: None.
+- Exact next command/action: Watch PR checks, merge on green, then branch `feat/s4-ota-connectivity-schema` for Slice `S4-1`.
+- Approvals required: Pre-approved by owner on 2026-12-28 for Stage S4 planning and sequential implementation; separate explicit owner approval required before production Stage S4 database migration, connectivity purchases, live OTA activation, live payments, module releases, or Farmers Son Resort website changes.
+- Writer released: no (continuing autonomously through Stage S4 implementation)
+
+## Previous checkpoint — 2026-12-28 (Stage S3 COMPLETE — Slice S3-4 Operations, Finance, Reports UI, Scoped QR Portal & WCAG 2.1 AA E2E)
 
 - Date/time UTC: 2026-12-28T06:55:00Z
 - Outgoing agent: Antigravity

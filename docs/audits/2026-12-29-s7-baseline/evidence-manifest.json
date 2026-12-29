@@ -1,0 +1,435 @@
+{
+  "auditDate": "2026-12-29",
+  "baselineCommit": "403c700",
+  "productionExitEvidence": {
+    "databaseMigrationRun": "52495440812",
+    "adminReadinessRun": "52495664085",
+    "mailerCheckRun": "52495668169",
+    "smtpCheckRun": "52495671980",
+    "publicTablesWithRls": 164,
+    "appendOnlyLedgersVerified": 25,
+    "appliedMigrationsCount": 21,
+    "commercialModulesReleased": 0,
+    "npmVulnerabilities": 0
+  },
+  "archivedFiles": [
+    "functional-audit-report.md",
+    "raw-audit-results.json",
+    "raw-18step-exact.json",
+    "api-to-ui-traceability-matrix.json",
+    "api-to-ui-traceability-matrix.md"
+  ],
+  "screenshotCount": 82,
+  "screenshots": [
+    {
+      "file": "screenshots/admin-analytics-1440.png",
+      "bytes": 74386,
+      "sha256": "c65fa42d3b720315a03d301ba4876860eb0a35f644f16140b7122cbf7c0d15b5"
+    },
+    {
+      "file": "screenshots/admin-audit-1440.png",
+      "bytes": 63841,
+      "sha256": "a529bc1166d0f55797e1a7003fde3977d7d82e330ef8366eb9df0588f0d7852b"
+    },
+    {
+      "file": "screenshots/admin-customers-1440.png",
+      "bytes": 59992,
+      "sha256": "81674f3da43fd412a091eb215a79939561597b649997f92af3b06e502ac392fa"
+    },
+    {
+      "file": "screenshots/admin-dashboard-1440.png",
+      "bytes": 89284,
+      "sha256": "be9ae7b72cb1ac390dc50709a0f9e1c4ebfc98e320cdfe9e9dd2c60b7369f979"
+    },
+    {
+      "file": "screenshots/admin-integrations-1440.png",
+      "bytes": 94292,
+      "sha256": "180334aa57850894556260a67851d434490222f9c3823f76bb994d4509257176"
+    },
+    {
+      "file": "screenshots/admin-leads-1440.png",
+      "bytes": 63419,
+      "sha256": "3b05b49789c8ab3c41bfb12888e0e0097728b583485dd3cba681a58656c74a85"
+    },
+    {
+      "file": "screenshots/admin-modules-1440.png",
+      "bytes": 166083,
+      "sha256": "141e0532c8b92f1188a221083d107627cd4aeb34de70ff843434a389e654503c"
+    },
+    {
+      "file": "screenshots/admin-plans-1440.png",
+      "bytes": 85442,
+      "sha256": "aae7cc754e800d3c68dd4aa48282251fa58f5d43ad179bfc437cac931aaed5be"
+    },
+    {
+      "file": "screenshots/admin-properties-1440.png",
+      "bytes": 68431,
+      "sha256": "1183ef2e41af66185b3750cd75fb3e93437f0632ffacb982babe6ec50497bf2d"
+    },
+    {
+      "file": "screenshots/admin-settings-1440.png",
+      "bytes": 115285,
+      "sha256": "e9828d2ec7636b388dbc09fa5a175105587a17cf92638e1cd0c63650b94eaac4"
+    },
+    {
+      "file": "screenshots/admin-subscriptions-1440.png",
+      "bytes": 75373,
+      "sha256": "c07871a0ad5409b9c4aacff5f1f27ef4a18c84a8c79155c3f3631ea15d01b0a2"
+    },
+    {
+      "file": "screenshots/admin-support-1440.png",
+      "bytes": 58660,
+      "sha256": "3589e96e10c21d3d5879d4b7f1eac481af8e7aa6b5e0ef144b18c4365b8098e3"
+    },
+    {
+      "file": "screenshots/app-accounting-1440.png",
+      "bytes": 139804,
+      "sha256": "9aa5ef6de73db0f78fa31a193846c7cac1f2f5783b810087e3344111fe046588"
+    },
+    {
+      "file": "screenshots/app-activities-1440.png",
+      "bytes": 140491,
+      "sha256": "539d4e3a5335e2f04997f670be8e9fff963a3721d8a5b5e17a73b73166cc5b63"
+    },
+    {
+      "file": "screenshots/app-banquets-1440.png",
+      "bytes": 137844,
+      "sha256": "7aa51a99bfe67a54215e25ef0f04a1ed614208b54e2cded2fb6933a989c897bf"
+    },
+    {
+      "file": "screenshots/app-channels-1440.png",
+      "bytes": 133471,
+      "sha256": "7ecab0216196c477d64297ebe9eecdc55e95edf32956c9bd993fb837db6a33e4"
+    },
+    {
+      "file": "screenshots/app-dashboard-1440.png",
+      "bytes": 113700,
+      "sha256": "6ffa9c9bfb6496e9aa946a0e18738944bcc04661f3c46d0e9d58e8b2461b5ea4"
+    },
+    {
+      "file": "screenshots/app-enterprise-1440.png",
+      "bytes": 152419,
+      "sha256": "cdd9384042641b70d71a7fd6aa45b80aa99304a6c29bf9aa2ceaebb07566230e"
+    },
+    {
+      "file": "screenshots/app-front-desk-1440.png",
+      "bytes": 139859,
+      "sha256": "5e66542e3d946fd8ec86bd85fc1511504540389330f0c56bbbb5b5c4eeb47388"
+    },
+    {
+      "file": "screenshots/app-growth-1440.png",
+      "bytes": 167117,
+      "sha256": "b5edf2b588b96ee1876e7d8d3e1215a1f7d92f47fc93ee3d65c1c28f63f5cf47"
+    },
+    {
+      "file": "screenshots/app-guests-1440.png",
+      "bytes": 127167,
+      "sha256": "53c21e66b272fa86a7b632320308c13f0cd558124f908a925ed02f31471c39eb"
+    },
+    {
+      "file": "screenshots/app-housekeeping-1440.png",
+      "bytes": 125293,
+      "sha256": "7375c85aade6c683264047f322b2f7421f780a8a80427e9b5fb567f8c98eec59"
+    },
+    {
+      "file": "screenshots/app-inventory-1440.png",
+      "bytes": 102734,
+      "sha256": "3a3bb60594ff7f3ad31de030c372f25168df32086f9e2b98f0d357c4394eb523"
+    },
+    {
+      "file": "screenshots/app-maintenance-1440.png",
+      "bytes": 112250,
+      "sha256": "bdf776a94107090b1e57b73d99a32bf41cc8f50889d2bbc3c9ad8a26bdc06d27"
+    },
+    {
+      "file": "screenshots/app-messaging-1440.png",
+      "bytes": 159116,
+      "sha256": "ac180226b2217478f05f0d748a4007d7b6f7f1d2c7c5559e6e311b2fc93ef949"
+    },
+    {
+      "file": "screenshots/app-modules-1440.png",
+      "bytes": 142973,
+      "sha256": "11377ed9a84708baccf8add973590e25378948048ca4e9d286fbf8f801eefe62"
+    },
+    {
+      "file": "screenshots/app-pos-1440.png",
+      "bytes": 142907,
+      "sha256": "00986228e1f5203ba40916f766ff41721d954dd315b2506248a35f105c1bc634"
+    },
+    {
+      "file": "screenshots/app-property-1440.png",
+      "bytes": 114482,
+      "sha256": "16cd4d1a68872388722cc27dc983d349b92d5135dbff996c372236e9d61c2ce1"
+    },
+    {
+      "file": "screenshots/app-rates-1440.png",
+      "bytes": 104734,
+      "sha256": "2cfaf59cc630fc105c9f976969b2cdddf70ce1005dcd17eea8a0ed3b2909d635"
+    },
+    {
+      "file": "screenshots/app-reports-1440.png",
+      "bytes": 119393,
+      "sha256": "80186dbbb75bb53c363b036c4ec89504d48b6bd853000b5bf82268ef2363fc93"
+    },
+    {
+      "file": "screenshots/app-reservations-1440.png",
+      "bytes": 138158,
+      "sha256": "07822be4d59487c9264a001443be8f02b174f616e2672a8b75738c7fc5022041"
+    },
+    {
+      "file": "screenshots/app-revenue-1440.png",
+      "bytes": 169844,
+      "sha256": "b6d2ef36e52ee84631ee38786964c7f4afc215442dbd6004863bd96e982974e5"
+    },
+    {
+      "file": "screenshots/app-rooms-1440.png",
+      "bytes": 95769,
+      "sha256": "c4810b5f36b32826294a5e7c2ff9040b7a0d4e5d5b0b007bc474425c465eac40"
+    },
+    {
+      "file": "screenshots/app-settings-1440.png",
+      "bytes": 114179,
+      "sha256": "2c59d1ff2eb8a4f3c4ec6e10406e0c7afddc62aa8763189d5e087116ebc1d252"
+    },
+    {
+      "file": "screenshots/app-staff-1440.png",
+      "bytes": 82762,
+      "sha256": "5235f5ba71642be92bb463c49cf0bfd26af5ba12fcb9ecbe58cf9392d449b186"
+    },
+    {
+      "file": "screenshots/app-subscription-1440.png",
+      "bytes": 71229,
+      "sha256": "b57640b39f8b125558f3441d9d548c621b884a630de8bcb7be9c0b82ba618e5a"
+    },
+    {
+      "file": "screenshots/app-support-1440.png",
+      "bytes": 73601,
+      "sha256": "71cb9df45e86f665e1ae81ad5e7dcbd62ee9b4b0df1e76ef71905ab481d7a024"
+    },
+    {
+      "file": "screenshots/book-engine-preview-1440.png",
+      "bytes": 95829,
+      "sha256": "b9d684b03b77edf81e8f0c7c03e4abe7272b39c6536f992af7e92de220e46de6"
+    },
+    {
+      "file": "screenshots/mod-01-dashboard.png",
+      "bytes": 21293,
+      "sha256": "7b4209154f1e5fb0ed610a60df800d21491bd8d663ac717e61a76b2aefa48729"
+    },
+    {
+      "file": "screenshots/mod-02-property-setup.png",
+      "bytes": 21496,
+      "sha256": "d637e1d8c45bc783cf272b36a9f873c6336f88b01d04b0a474f21304fefaef99"
+    },
+    {
+      "file": "screenshots/mod-03-staff-roles.png",
+      "bytes": 30703,
+      "sha256": "2c490f104506db8d902d25166c8eeaad06de4a7ba128cb7569513db836d9c91b"
+    },
+    {
+      "file": "screenshots/mod-04-reports-analytics.png",
+      "bytes": 25282,
+      "sha256": "9ca7b0e474d859664a40392c3378b14ad9037e151a3fcf15ad85d514288d1632"
+    },
+    {
+      "file": "screenshots/mod-05-booking-engine.png",
+      "bytes": 22367,
+      "sha256": "f021d6410c0c1151dcb48f105e8061b7b4606823fd1448d3545d6c13fe092523"
+    },
+    {
+      "file": "screenshots/mod-06-pms-front-desk.png",
+      "bytes": 20776,
+      "sha256": "491ac9c156fb97ce9708da0e28ccf35c2edc940eacf9df342bf5f17d878d67c7"
+    },
+    {
+      "file": "screenshots/mod-07-central-reservations.png",
+      "bytes": 21068,
+      "sha256": "9f0d5b7d7bc2a1d04c7036d3e6e3f08c97b26bd5b8e37cbbae2cfd295ebc5fb3"
+    },
+    {
+      "file": "screenshots/mod-08-group-bookings.png",
+      "bytes": 22400,
+      "sha256": "86be7e71388405daa69ab618ac7f9f07f88474d90237dc7924f6300c5c15fe44"
+    },
+    {
+      "file": "screenshots/mod-09-guest-crm.png",
+      "bytes": 22661,
+      "sha256": "1b05882db256e89a1a86d1997a607074737770c81a5f5f2451a7f5cf9e98d6ea"
+    },
+    {
+      "file": "screenshots/mod-10-inventory-management.png",
+      "bytes": 23086,
+      "sha256": "4e0df6f0fbbea08673cebedc24ece534f37c903403a95792e518a97a1d165b25"
+    },
+    {
+      "file": "screenshots/mod-11-channel-manager.png",
+      "bytes": 31417,
+      "sha256": "e1cb06e7c5234bc58f08bf10abb993b6cce1af800904de859b829d5802b48720"
+    },
+    {
+      "file": "screenshots/mod-12-ota-mapping.png",
+      "bytes": 23523,
+      "sha256": "3ff8f85d5f52040c00091d3a26f93e925bec05dd6b9773f7527bb7c9b32e502f"
+    },
+    {
+      "file": "screenshots/mod-13-revenue-management.png",
+      "bytes": 22661,
+      "sha256": "c7209e98b57afcd31eb14eecd59500dbdf3b3f1f66e2a5c32f9303ea92749b9e"
+    },
+    {
+      "file": "screenshots/mod-14-rate-shopping.png",
+      "bytes": 22708,
+      "sha256": "4861d148c65bab6e9d0580e8133ebdd35a825bb25c46b8eaa44954e37dcfd333"
+    },
+    {
+      "file": "screenshots/mod-15-rate-management.png",
+      "bytes": 23615,
+      "sha256": "9fda6c24a679f7dd680c2630c422fa3526a1b98dcca4a4ce13056c649ec84422"
+    },
+    {
+      "file": "screenshots/mod-16-dynamic-pricing.png",
+      "bytes": 21444,
+      "sha256": "c04adcd9397a4dfd1f5eb37fae1889d20abcec0e19f6a33cce2a0e5d1d0a49d5"
+    },
+    {
+      "file": "screenshots/mod-17-google-hotel-ads.png",
+      "bytes": 24648,
+      "sha256": "2451a9cf9e3a7c16b2fa5946c4226652ec35ab84cf3027690b7d9501b8060082"
+    },
+    {
+      "file": "screenshots/mod-18-gds-wholesalers.png",
+      "bytes": 23761,
+      "sha256": "3289e011437cea9f4baf0ee11d769963ff7b299af81d31b45464dc537f795cd6"
+    },
+    {
+      "file": "screenshots/mod-19-housekeeping.png",
+      "bytes": 19569,
+      "sha256": "6cd4d8561caca18a943f29d2bbe3af86ec7e9b6a113dd10a3ae003326dfbe0c5"
+    },
+    {
+      "file": "screenshots/mod-20-maintenance.png",
+      "bytes": 20062,
+      "sha256": "e22265f7a1608fea443b6f82f09bdf875c42e6dc8b2968a04b42bbdf0f74e08d"
+    },
+    {
+      "file": "screenshots/mod-21-restaurant-pos.png",
+      "bytes": 30447,
+      "sha256": "10f27b6d9d0c18721eabfb62bc54d4e82cc331489b6d9a282b3ef8764be513c9"
+    },
+    {
+      "file": "screenshots/mod-22-resort-activities.png",
+      "bytes": 30507,
+      "sha256": "be0ac5a39c39c4b25c74bd8dea13e9353c0753d9ee40abe0a3520819d516657d"
+    },
+    {
+      "file": "screenshots/mod-23-events-banquets.png",
+      "bytes": 30010,
+      "sha256": "39c1a31cfeb58c13aaab41bbf33b62cd59863be57c3773316204ad801702379d"
+    },
+    {
+      "file": "screenshots/mod-24-qr-guest-services.png",
+      "bytes": 32117,
+      "sha256": "577862ed86eb27d66390e7b5659bf8a38226c340977c4120799b9c685c1a60ba"
+    },
+    {
+      "file": "screenshots/mod-25-payments-refunds.png",
+      "bytes": 22220,
+      "sha256": "adf54e4167906088006dbc50645b725cc494ff6bccfbf43ef599b9ed04e593f9"
+    },
+    {
+      "file": "screenshots/mod-26-accounting-gst.png",
+      "bytes": 20589,
+      "sha256": "72c5e76c5032c12332171b4acc3f56b11858b1ae84c796a27f44b04ce700e8ad"
+    },
+    {
+      "file": "screenshots/mod-27-ota-reconciliation.png",
+      "bytes": 22236,
+      "sha256": "6205c5248a68139e11894745d7395867fc692ec64ae6bfe300c84abf4e1fb92a"
+    },
+    {
+      "file": "screenshots/mod-28-corporate-ledger.png",
+      "bytes": 29935,
+      "sha256": "70a0fa9b07d154c92155e02ec358a2d3c76bf4d411db1bf0f790f8949982776a"
+    },
+    {
+      "file": "screenshots/mod-29-whatsapp-messaging.png",
+      "bytes": 25931,
+      "sha256": "422c15c66216b222ed091c17e4336c4f6ee074f95c7fdc7ef7c03a75edf9b421"
+    },
+    {
+      "file": "screenshots/mod-30-whatsapp-automation.png",
+      "bytes": 22966,
+      "sha256": "3b1877f0aee551beeb57729c0cc4c5343615e79f1c34a8ef45962a6908b912b3"
+    },
+    {
+      "file": "screenshots/mod-31-ai-automation.png",
+      "bytes": 20133,
+      "sha256": "f2f3260fecaac3ffa0fb0f075527845a81fe3d42b06ff2f0a41d9216460e2a59"
+    },
+    {
+      "file": "screenshots/mod-32-ai-chatbot.png",
+      "bytes": 20836,
+      "sha256": "ea6540be5d8ffe07587cb6e2da95a912c0f68ee6a80f0cb3b7cf698409615388"
+    },
+    {
+      "file": "screenshots/mod-33-loyalty-promotions.png",
+      "bytes": 21708,
+      "sha256": "5d8b2f54ac84d53e9e3f7b19e4ac7681ee84285a9fd1b2605326f9ffc59f96b8"
+    },
+    {
+      "file": "screenshots/mod-34-marketing-reviews.png",
+      "bytes": 25375,
+      "sha256": "430bfe4872d9f981716fe3075e20232782da4eb25b97b5cc01d6df0afd417043"
+    },
+    {
+      "file": "screenshots/mod-35-multi-property.png",
+      "bytes": 31550,
+      "sha256": "ef5037fd1e4efccbfa3b945f2ab2858d79bdd708649b9c3af5f3328c8891dfed"
+    },
+    {
+      "file": "screenshots/mod-36-integrations-api.png",
+      "bytes": 34909,
+      "sha256": "2b1c82460daeba99fa93f0b6247c185008f2a9e89715c3040891a0f5ebfc1560"
+    },
+    {
+      "file": "screenshots/mod-37-security-audit.png",
+      "bytes": 34027,
+      "sha256": "f4131f5a41c1f445c949d1fe35a15a55dfc0a083f7aac9d9b59418bd6624dac2"
+    },
+    {
+      "file": "screenshots/mod-38-subscription-billing.png",
+      "bytes": 22200,
+      "sha256": "ec4338574ef8370bc7ba1f0527278d8d64d6cec19a177a891410077477ddc2fd"
+    },
+    {
+      "file": "screenshots/mod-39-settings.png",
+      "bytes": 18897,
+      "sha256": "ae55d7ed51233302ca8517c8ca85a976b64ad071f742ae6dcfae76db79271f80"
+    },
+    {
+      "file": "screenshots/pub-home-1440.png",
+      "bytes": 221781,
+      "sha256": "c0be2bf1115f42cd99fb8bc5f07417d8722bc73ba46a906aeaff2e12a6bd65af"
+    },
+    {
+      "file": "screenshots/pub-login-1440.png",
+      "bytes": 67628,
+      "sha256": "37c19643f97f9e4f067c5c1c76de20a8ab6338b05b00302f7c155fdcddec19ee"
+    },
+    {
+      "file": "screenshots/pub-module-showcase-1440.png",
+      "bytes": 73035,
+      "sha256": "16336653413f3ff9544328be6154e8d96d91e6b5c1bbd06de4a677823eb80ff4"
+    },
+    {
+      "file": "screenshots/pub-register-1440.png",
+      "bytes": 63925,
+      "sha256": "c965eb4350cdef0491d781e2a4be2ec97eac673ad07cf1fe7ca16f96f0335935"
+    },
+    {
+      "file": "screenshots/pub-reset-1440.png",
+      "bytes": 28411,
+      "sha256": "1e228e4b7825b26af8168ace6e65ab79dc55ff6c52336e092a6da7817fbe5413"
+    }
+  ]
+}

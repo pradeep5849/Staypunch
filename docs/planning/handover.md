@@ -10,7 +10,24 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-29 (Stage S6 COMPLETE in Code: Slices S6-1..S6-4, 39/39 Planned Modules Implemented & Previewable, Paused Before Stage S6 Production DB Migration)
+## Latest checkpoint — 2026-12-29 (Stage S6 Production Exit 100% VERIFIED — Entering Read-Only S7 Complete Functional & Usability Audit)
+
+- Date/time UTC: 2026-12-29T09:57:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Antigravity (executing owner-approved Phases 2–4 read-only functional, frontend & 39-module audit on an isolated disposable DB)
+- Task and requirement IDs: Executed owner-approved **Phase 1 — Stage S6 Production Exit** (`I-01`–`I-09`, `N-01`–`N-08`, plus Enterprise SSO/MFA/RBAC/Public API; all 146 requirement IDs and 39 Coming Soon modules preserved).
+- Branch: `docs/s6-prod-exit-checkpoint` (from `main` `8b1554d`)
+- Pushed commit SHA (preceding `main` commit): `8b1554d` (PR #61 merge commit, `Validate` `52492841290` + `GitGuardian` PASS)
+- Live Production Verification Evidence (`main` `8b1554d`):
+  - `manual-database-migrate.yml` (`52495440812`): `{"ok":true,"publicTablesWithRls":164,"unprotectedPublicTables":0,"appendOnlyLedgersVerified":25,"liveExternalProvidersCount":0,"featureRegistryTotal":39,"featureRegistryReleased":0,"appliedMigrationsCount":21,"latestMigration":"20261229110000_s6_enterprise_sso_mfa_api.sql"}`.
+  - `manual-admin-readiness.yml` (`52495664085`): PASS on live `https://ivory-goat-945051.hostingersite.com` (`desktop`, `tablet`, `mobile`, `39 Coming Soon`, `Browser diagnostics: {"console":0,"javascript":0,"http":0,"network":0,"blockedWrites":0,"favicon":0}`).
+  - `manual-mailer-check.yml` (`52495668169`) & `manual-smtp-check.yml` (`52495671980`): PASS.
+  - Live Hostinger `/app/pos`, `/app/activities`, `/app/banquets`, `/app/enterprise`: confirmed live with `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `NEXT_REDIRECT;replace;/login;307;`.
+  - `npm audit --json` & `npm audit --omit=dev --json`: `0` vulnerabilities.
+- Remaining work: Merge PR #62 on green CI + GitGuardian, then execute read-only Phases 2–4 (18-step isolated disposable-DB hotel lifecycle audit, 39-module frontend/usability audit with screenshots, and consolidated S7 pending-work register). Stop before implementing any audit fixes until explicit owner approval.
+- Writer released: yes (read-only audit after PR #62 merges).
+
+## Previous checkpoint — 2026-12-29 (Stage S6 COMPLETE in Code: Slices S6-1..S6-4, 39/39 Planned Modules Implemented & Previewable, Paused Before Stage S6 Production DB Migration)
 
 - Date/time UTC: 2026-12-29T09:33:00Z
 - Outgoing agent: Antigravity

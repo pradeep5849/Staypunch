@@ -1,0 +1,125 @@
+{
+  "step1": {
+    "ok": true,
+    "bannerBeforeVerify": "Email verification pendingYou can continue property setup. Verify your email in account settings before inviting staff. "
+  },
+  "step2": {
+    "status": 200,
+    "ok": true,
+    "statusAfter": "active"
+  },
+  "step3": {
+    "modReleaseStatus": 400,
+    "opGateStatus": 400
+  },
+  "step4": {
+    "propStatus": 200,
+    "imgStatus": 200,
+    "imgErr": null
+  },
+  "step5_6": {
+    "villaStatus": 200,
+    "estateStatus": 200,
+    "u101Status": 200,
+    "uEstateStatus": 200
+  },
+  "step9": {
+    "rSeasonStatus": 200,
+    "rWeekendStatus": 200,
+    "pkgStatus": 200,
+    "weekendPkgQuoteStatus": 200,
+    "breakdown": {
+      "stayDate": "2027-01-01",
+      "appliedSource": "rule:weekend:Weekend +20%",
+      "roomRateMinor": "720000",
+      "guestFeesMinor": "270000",
+      "packageTaxableMinor": "0",
+      "packageNonTaxableMinor": "0",
+      "netBeforeTaxMinor": "990000",
+      "taxExclusiveMinor": "118800",
+      "taxInclusiveMinor": "0",
+      "nightTotalMinor": "1108800",
+      "taxes": [
+        {
+          "code": "IN-GST",
+          "name": "India GST Tiered",
+          "inclusionMode": "exclusive",
+          "amountMinor": "118800"
+        }
+      ]
+    },
+    "grandTotalMinor": "1108800"
+  },
+  "step10": {
+    "linkStatus": 200,
+    "linkErr": null
+  },
+  "step11": {
+    "anonUrlAfterGoto": "http://localhost:3100/login",
+    "anonBlocked": true
+  },
+  "step12": {
+    "res1Status": 200,
+    "res1Err": null,
+    "folio1Status": 200,
+    "pay1Status": 403,
+    "pay1Err": {
+      "error": "Simulated payment adapter is disabled in production"
+    },
+    "rec1Status": 400,
+    "rec1Err": {
+      "error": "Please check the form fields"
+    }
+  },
+  "step13": {
+    "modStatus": 200,
+    "modErr": null,
+    "cancelStatus": 200,
+    "cancelErr": null,
+    "refundStatus": 400,
+    "refundErr": {
+      "error": "Please check the form fields"
+    }
+  },
+  "step14_15": {
+    "checkInStatus": 200,
+    "checkInErr": null,
+    "qrTokenStatus": 200,
+    "qrPortalHttp": 200,
+    "posOrderStatus": 200,
+    "posOrderErr": null,
+    "posFolioStatus": 400,
+    "posFolioErr": {
+      "error": "Please check the form fields"
+    },
+    "actBookStatus": 200,
+    "actBookErr": null,
+    "checkOutStatus": 200,
+    "checkOutErr": null
+  },
+  "step16": {
+    "invStatus": 200,
+    "invErr": null,
+    "expStatus": 400,
+    "expErr": {
+      "error": "Please check the form fields"
+    }
+  },
+  "step17": {
+    "routeStatus": 200,
+    "credStatus": 200,
+    "rmapStatus": 200,
+    "ratemapStatus": 200,
+    "ariStatus": 400,
+    "procStatus": 200,
+    "reconStatus": 400,
+    "errors": [
+      {
+        "error": "Please check the form fields"
+      },
+      {
+        "error": "Please check the form fields"
+      }
+    ]
+  }
+}

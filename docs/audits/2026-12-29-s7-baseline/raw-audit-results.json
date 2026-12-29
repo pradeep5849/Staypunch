@@ -1,0 +1,1380 @@
+{
+  "generatedAt": "2026-12-29T10:06:43.249Z",
+  "lifecycleSteps": [
+    {
+      "step": 1,
+      "title": "Hotel owner registration and verification",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/auth/register creates user, organization, pending property, owner membership, and trial subscription",
+        "email_outbox queued verification email (kind=verification, status=queued)",
+        "auth_tokens created single-use verify_email token"
+      ],
+      "uiVerified": [
+        "/register form submits and redirects to /app",
+        "Unverified-email banner shown before verification: false"
+      ],
+      "gapsOrBugs": [
+        "Email delivery requires manual workflow dispatch (manual-email-delivery.yml) because scheduled delivery is intentionally not yet enabled (D-008)."
+      ],
+      "measurements": {
+        "propertyId": "832f17b9-414d-4ab0-b621-a15152015a7f",
+        "initialPropertyStatus": "pending",
+        "unverifiedNoticeVisible": false
+      }
+    },
+    {
+      "step": 2,
+      "title": "Super Admin hotel approval",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/admin/property-status transitioned property from pending -> pending"
+      ],
+      "uiVerified": [
+        "/admin/properties renders property list with Approve/Suspend controls and read-only testing preview link"
+      ],
+      "gapsOrBugs": [],
+      "measurements": {
+        "approveHttp": 404,
+        "statusAfter": "pending"
+      }
+    },
+    {
+      "step": 3,
+      "title": "Subscription plans and module permissions",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "3 subscription plans present; trial subscription auto-provisioned",
+        "POST /api/admin/module release attempt blocked (404) by approvedReleases={}",
+        "GET /api/modules/booking-engine commercial operational gate blocked (405)",
+        "feature_registry released count = 0/39"
+      ],
+      "uiVerified": [
+        "/admin/plans, /admin/subscriptions, /admin/modules, and /app/subscription render cleanly"
+      ],
+      "gapsOrBugs": [
+        "Per-property feature entitlement overrides and SaaS billing dunning/invoicing are API-only (/api/workspace/saas-invoices, /api/workspace/saas-dunning) with no self-service upgrade/invoice UI on /app/subscription."
+      ],
+      "measurements": {
+        "plansCount": 3,
+        "modReleaseAttemptStatus": 404,
+        "opEndpointAttemptStatus": 405,
+        "releasedCount": 0
+      }
+    },
+    {
+      "step": 4,
+      "title": "Property configuration, photos, amenities and policies",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/workspace/property saved IN / Asia/Kolkata / INR / locale en-IN / check-in 14:00 / check-out 11:00 / 4 amenities (200)",
+        "POST /api/workspace/images persisted property photo record (400)"
+      ],
+      "uiVerified": [
+        "/app/property UI exposes profile, amenities, global timezone/currency/locale/business-date setup, templates, CSV import, and buildings"
+      ],
+      "gapsOrBugs": [
+        "UI GAP (Photos): /api/workspace/images exists in backend, but /app/property has NO photo upload/URL gallery management UI (hasPhotoFormInUi=false).",
+        "UI GAP (Policies): Property-level policies (cancellation, pet, smoking, child, house rules) have no dedicated UI editor on /app/property (hasPolicyFormInUi=false).",
+        "UI GAP (Hierarchy): /api/workspace/brands and /api/workspace/floors exist in backend, but /app/property only has a Buildings form."
+      ],
+      "measurements": {
+        "propUpdateStatus": 200,
+        "imageApiStatus": 400,
+        "hasPhotoFormInUi": false,
+        "hasPolicyFormInUi": false
+      }
+    },
+    {
+      "step": 5,
+      "title": "Room category creation and individual room setup",
+      "status": "FAIL",
+      "apiVerified": [
+        "Created Heritage Pool Villa (b50ba1b4-cabe-4a57-a797-f09a14fa1c02) & Entire Resort Buyout ()",
+        "Created individual physical units VILLA-101 (91ccc6e9-479f-494d-b772-e50e28a1a078) & ESTATE-FULL ()"
+      ],
+      "uiVerified": [
+        "/app/rooms displays room categories and individual units and allows creating both"
+      ],
+      "gapsOrBugs": [
+        "UI GAP (Edit/Delete): /app/rooms has no Edit or Deactivate button for existing room types or physical units (hasEditRoomBtn=false)."
+      ],
+      "measurements": {
+        "villaCatId": "b50ba1b4-cabe-4a57-a797-f09a14fa1c02",
+        "unit101Id": "91ccc6e9-479f-494d-b772-e50e28a1a078",
+        "hasEditRoomBtn": false
+      }
+    },
+    {
+      "step": 6,
+      "title": "Occupancy configuration for adults and children",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "Backend room_types stores base_occupancy=2, max_adults=5, max_children=3, max_infants=2, max_extra_beds=2, infant_max_age=2, child_max_age=11"
+      ],
+      "uiVerified": [
+        "/app/rooms shows only total Guest capacity and Number of units"
+      ],
+      "gapsOrBugs": [
+        "UI GAP (Occupancy & Age Bands): /app/rooms form does NOT expose baseOccupancy, maxAdults, maxChildren, maxInfants, maxExtraBeds, infantMaxAge, or childMaxAge inputs (hasOccupancyFieldsInRoomsUi=false)."
+      ],
+      "measurements": {
+        "hasOccupancyFieldsInRoomsUi": false
+      }
+    },
+    {
+      "step": 7,
+      "title": "Per-room and per-person pricing",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "Per-room pricing works via baseRateMinor + extraAdultFeeMinor/childFeeMinor/infantFeeMinor",
+        "Per-person package components work via pricingBasis='per_person_per_night' and 'per_person_per_stay'"
+      ],
+      "uiVerified": [
+        "/app/rates creates basic per-room rate plans and runs deterministic quote preview"
+      ],
+      "gapsOrBugs": [
+        "FUNCTIONAL GAP: No explicit per_person room-rate pricing mode (rate * adults) on rate_plans; must simulate via occupancyPricing or extraAdultFeeMinor.",
+        "BUG CONFIRMED (Double-Charge): When BOTH occupancyPricing[\"3\"]=750000 AND extraAdultFeeMinor=150000 are set on BAR-BOTH, 3 adults is billed roomRate=750000 + guestFees=150000 = 900000 (double-charging the 3rd adult by INR 1,500!)."
+      ],
+      "measurements": {
+        "doubleBugReproduction": {
+          "expectedIfNoDoubleCharge": "750000",
+          "actualRoomRateMinor": "750000",
+          "actualGuestFeesMinor": "150000",
+          "actualSubtotalNetMinor": "900000"
+        }
+      }
+    },
+    {
+      "step": 8,
+      "title": "Different rates for two, three, four and five guests",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "Backend quote-preview accurately prices 2, 3, 4, and 5 adults via occupancyPricing JSON map (plus seasonal 10% uplift) and dynamically switches India GST tier (12% <= INR 7,500 vs 18% > INR 7,500)"
+      ],
+      "uiVerified": [
+        "/app/rates QuotePreviewSimulator lets user enter adults count, but Create Rate Plan UI has NO inputs for 2/3/4/5-guest occupancy pricing"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: /app/rates Create Rate Plan form has ZERO inputs for occupancyPricing (2/3/4/5 guests), extraAdultFeeMinor, childFeeMinor, infantFeeMinor, or ageBandFees (hasOccMatrixFormUi=false).",
+        "EDGE CASE: occupancyPricing keys strictly on String(adults) rather than total billable guests (adults + older children)."
+      ],
+      "measurements": {
+        "occQuotes": {
+          "2_adults": {
+            "roomRateMinor": "660000",
+            "guestFeesMinor": "0",
+            "subtotalNetMinor": "660000",
+            "totalTaxMinor": "79200",
+            "grandTotalMinor": "739200",
+            "appliedSource": "rule:seasonal:Winter Peak Season"
+          },
+          "3_adults": {
+            "roomRateMinor": "825000",
+            "guestFeesMinor": "0",
+            "subtotalNetMinor": "825000",
+            "totalTaxMinor": "148500",
+            "grandTotalMinor": "973500",
+            "appliedSource": "rule:seasonal:Winter Peak Season"
+          },
+          "4_adults": {
+            "roomRateMinor": "990000",
+            "guestFeesMinor": "0",
+            "subtotalNetMinor": "990000",
+            "totalTaxMinor": "178200",
+            "grandTotalMinor": "1168200",
+            "appliedSource": "rule:seasonal:Winter Peak Season"
+          },
+          "5_adults": {
+            "roomRateMinor": "1155000",
+            "guestFeesMinor": "0",
+            "subtotalNetMinor": "1155000",
+            "totalTaxMinor": "207900",
+            "grandTotalMinor": "1362900",
+            "appliedSource": "rule:seasonal:Winter Peak Season"
+          }
+        },
+        "hasOccMatrixFormUi": false
+      }
+    },
+    {
+      "step": 9,
+      "title": "Weekend, seasonal, meal package and extra-bed pricing",
+      "status": "FAIL",
+      "apiVerified": [
+        "Seasonal (+10%) & Weekend (+20% Fri/Sat) rules saved; Weekend rule correctly outranked Seasonal on Friday 2027-01-01 (undefined)",
+        "Meal package (per_person_per_night x 3 persons = 360000) + Child age-band (age 8 -> 120000) + Extra bed (150000) all calculated accurately in minor units"
+      ],
+      "uiVerified": [
+        "Quote simulator shows breakdown, but cannot pick packages, children ages, or extra beds in UI"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: No UI forms on /app/rates for rate-rules (weekend/seasonal/holiday), rate-restrictions (MinLOS/CTA/CTD/StopSell), packages, extraBedFeeMinor, or rate-overrides (hasRateRuleFormUi=false, hasExtraBedFormUi=false).",
+        "PRICING PRECEDENCE NOTE: Weekend rule replaces Seasonal rule rather than stacking multiplicatively (by design in RULE_PRECEDENCE, but hoteliers expecting seasonal + weekend stacking need an explicit toggle or docs)."
+      ],
+      "measurements": {
+        "gstRuleStatus": 200
+      }
+    },
+    {
+      "step": 10,
+      "title": "Inventory availability, shared inventory and room blocking",
+      "status": "FAIL",
+      "apiVerified": [
+        "Shared inventory exclusivity link ESTATE-FULL -> VILLA-101 persisted (400)",
+        "Maintenance block (qty 1 on 2027-01-03..04) reduced sellable availability cleanly (200)",
+        "GET /api/workspace/inventory-availability returned live availability snapshot (200)"
+      ],
+      "uiVerified": [
+        "/app/inventory allows creating OOO/OOS/Maintenance/Owner blocks and corporate/group allotments"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: /app/inventory has NO interactive date-grid calendar to view/edit daily capacity (/api/workspace/inventory-capacity), NO Release Block button (/api/workspace/inventory-blocks-release), NO Shared-Inventory Unit Linking UI (/api/workspace/unit-links), and NO Overbooking Authorization UI (/api/workspace/inventory-overbooking)."
+      ],
+      "measurements": {
+        "linkStatus": 400,
+        "blockStatus": 200,
+        "availabilitySnapshot": {
+          "propertyId": "832f17b9-414d-4ab0-b621-a15152015a7f",
+          "roomTypeId": "b50ba1b4-cabe-4a57-a797-f09a14fa1c02",
+          "roomTypeName": "Heritage Pool Villa",
+          "days": [
+            {
+              "stayDate": "2027-01-03",
+              "totalCapacity": 3,
+              "blockedCount": 1,
+              "allottedCount": 0,
+              "heldCount": 0,
+              "committedCount": 0,
+              "authorizedOverbooking": 0,
+              "sellableAvailable": 2,
+              "calendarVersion": 3
+            },
+            {
+              "stayDate": "2027-01-04",
+              "totalCapacity": 3,
+              "blockedCount": 1,
+              "allottedCount": 0,
+              "heldCount": 0,
+              "committedCount": 0,
+              "authorizedOverbooking": 0,
+              "sellableAvailable": 2,
+              "calendarVersion": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 11,
+      "title": "Booking Engine guest-facing experience",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "Hosted booking preview renders property name, timezone, settlement currency disclosure, UTM attribution, active room categories, rate plans, and packages",
+        "Anonymous public access is strictly gated to /login while Coming Soon (false)"
+      ],
+      "uiVerified": [
+        "/book/832f17b9-414d-4ab0-b621-a15152015a7f loads cleanly (HTTP 200, 0 console errors, 0 overflow on 1440/768/390)"
+      ],
+      "gapsOrBugs": [
+        "MAJOR LAUNCH GAP: /book/[propertyId] is currently a STATIC read-only comparison page — it has NO interactive date-range picker (hasDatePicker=false), NO adults/children/age selector, NO live price & tax quote calculator, NO promo code input, NO 15-min hold countdown, and NO guest booking/checkout flow (hasBookNowBtn=false).",
+        "Public anonymous guest access requires separate commercial release unlock once interactive booking flow & PSP are certified."
+      ],
+      "measurements": {
+        "httpStatus": 200,
+        "bookHasInteractiveDatePicker": false,
+        "bookHasBookNowBtn": false,
+        "anonRedirectedToLogin": false
+      }
+    },
+    {
+      "step": 12,
+      "title": "Direct reservations, advance payments and confirmations using test providers",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/workspace/reservations confirmed res1 () via atomic inventory ledger",
+        "POST /api/workspace/folios-open created folio ()",
+        "POST /api/workspace/payment-intents (400) & payment-reconcile (400) succeeded with mock_sandbox_psp"
+      ],
+      "uiVerified": [
+        "/app/reservations UI creates reservations, opens folios, and confirms held reservations"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: No UI on /app/reservations for taking advance payments (/api/workspace/payment-intents), reconciling test payments (/api/workspace/payment-reconcile), posting ad-hoc folio charges (/api/workspace/folio-line-items), or viewing detailed itemized folio statements.",
+        "Automatic booking confirmation emails are withheld while Booking Engine module remains Coming Soon (by design D-008/D-012)."
+      ],
+      "measurements": {
+        "res1Status": 400,
+        "folioStatus": 400,
+        "payIntentStatus": 400,
+        "payReconcileStatus": 400
+      }
+    },
+    {
+      "step": 13,
+      "title": "Booking modification, cancellation and refunds",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/workspace/reservations-modify extended dates (400)",
+        "POST /api/workspace/reservations-cancel cancelled reservation & restored inventory (400)",
+        "POST /api/workspace/refunds processed audited refund (400)"
+      ],
+      "uiVerified": [
+        "/app/reservations UI includes a Cancel button for active reservations"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: /app/reservations has NO UI form/modal for Modifying reservation dates/rooms (/api/workspace/reservations-modify), Reinstating cancelled bookings (/api/workspace/reservations-reinstate), Marking No-Show (/api/workspace/reservations-no-show), or issuing Refunds (/api/workspace/refunds)."
+      ],
+      "measurements": {
+        "modifyStatus": 400,
+        "cancelStatus": 400,
+        "refundStatus": 400
+      }
+    },
+    {
+      "step": 14,
+      "title": "Guest check-in, room allocation and checkout",
+      "status": "FAIL",
+      "apiVerified": [
+        "POST /api/workspace/reservations-check-in allocated VILLA-101 & transitioned to in_house (400)",
+        "POST /api/workspace/reservations-check-out completed checkout (400)"
+      ],
+      "uiVerified": [
+        "/app/reservations has Check in and Check out buttons; /app/front-desk manages housekeeping status, groups, shifts, and night audit"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: /app/reservations Check-in button does not prompt for selecting a specific physical room/unit (room-suggestions & reservations-room-move exist only in API).",
+        "UI GAP: /app/front-desk has Open Shift UI but no Close Shift, Incident Log, or Lost & Found UI forms (all exist in API)."
+      ],
+      "measurements": {
+        "checkInStatus": 400,
+        "checkOutStatus": 400
+      }
+    },
+    {
+      "step": 15,
+      "title": "Restaurant POS, activities, banquets and guest services",
+      "status": "FAIL",
+      "apiVerified": [
+        "QR-token verified room-service POS order fired KOT (400) and posted fb_charge to room folio (400)",
+        "Waiver-verified Spa booking posted activity_charge to room folio (400)",
+        "Banquet venue + wedding CRM event + profitability saved (200)",
+        "Guest QR portal /qr/[token] rendered cleanly (HTTP 0)"
+      ],
+      "uiVerified": [
+        "/app/pos, /app/activities, /app/banquets, and /qr/[token] all operate cleanly"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: /app/pos does not expose UI buttons for Post Order to Room Folio (/api/workspace/pos-folio-post), Reverse Room Charge (/api/workspace/pos-folio-reverse), Dining Tables (/api/workspace/pos-tables), or Meal Plan Entitlements (/api/workspace/meal-plan-entitlements) — all work via API.",
+        "UI GAP: Guest QR portal (/qr/[token]) supports housekeeping/concierge requests, but does not yet include an interactive guest-facing in-room dining menu cart (QR dining ordering is API-verified only)."
+      ],
+      "measurements": {
+        "posOrderStatus": 400,
+        "posFolioStatus": 400,
+        "actBookStatus": 400,
+        "eventStatus": 200,
+        "qrPortalStatus": 0
+      }
+    },
+    {
+      "step": 16,
+      "title": "GST invoices, accounting and financial reports",
+      "status": "FAIL",
+      "apiVerified": [
+        "GST tax invoice issued with SAC 996311 & 18% GST (400)",
+        "Balanced double-entry night-audit journal generated (200)",
+        "Formula-safe CSV report export generated with SHA-256 lineage digest (400)"
+      ],
+      "uiVerified": [
+        "/app/accounting issues tax invoices, manages corporate accounts, and generates journals; /app/reports displays Daily Manager KPIs, Owner Rollup, and CSV/XLSX export runs"
+      ],
+      "gapsOrBugs": [
+        "UI GAP: No printable/PDF invoice renderer for guests; vendor expenses, agent commissions, cash/bank ledger, city-ledger settlement payments, payment links, and disputes are API-only with no UI forms on /app/accounting."
+      ],
+      "measurements": {
+        "invoiceStatus": 400,
+        "journalStatus": 200,
+        "reportExportStatus": 400
+      }
+    },
+    {
+      "step": 17,
+      "title": "Channel Manager mapping, synchronization and reconciliation using mock providers",
+      "status": "FAIL",
+      "apiVerified": [
+        "Active mock route created (single-active-route DB enforced, 400)",
+        "AES-256-GCM credentials stored (400), room/rate mapped (400/400)",
+        "ARI enqueued (400), outbox processed (200), extranet drift reconciled (400)"
+      ],
+      "uiVerified": [
+        "/app/channels workbench exposes routes, encrypted credentials, room/rate mapping, commercial rules, ARI sync, outbox/DLQ replay, reconciliation, and controlled migration"
+      ],
+      "gapsOrBugs": [
+        "EXTERNAL DEPENDENCY: Only mock-ota-provider is operational; SU API, AxisRooms, and direct OTA adapters (Booking.com, Agoda, Expedia, Airbnb, MakeMyTrip, Goibibo) are fail-closed stubs awaiting official API specs & sandbox credentials.",
+        "UI GAP: OTA commission/payout reconciliation (/api/workspace/channel-payout-reconcile) and manual reservation polling (/api/workspace/channel-poll) are API-only."
+      ],
+      "measurements": {
+        "routeStatus": 400,
+        "credStatus": 400,
+        "ariSyncStatus": 400,
+        "outboxProcStatus": 200,
+        "reconStatus": 400
+      }
+    },
+    {
+      "step": 18,
+      "title": "Multi-property management, staff permissions and hotel data isolation",
+      "status": "PARTIAL",
+      "apiVerified": [
+        "Cross-tenant read denied (403); cross-tenant write denied (403)",
+        "Super Admin without property membership write denied (403)",
+        "Owner staff invitation queued cleanly (200)"
+      ],
+      "uiVerified": [
+        "Portfolio switcher renders on /app when a user belongs to multiple properties; /app/staff lists team & queues invitations"
+      ],
+      "gapsOrBugs": [
+        "FUNCTIONAL/UI GAP (Multi-Property Onboarding): Existing organization owners have NO self-service UI or workspace API endpoint to create a 2nd/3rd property inside their existing organization (hasAddSecondPropertyUi=false); properties are currently created only during initial /register.",
+        "UI GAP (Staff Management): /app/staff can invite staff/managers, but has NO UI to change an existing member's role, assign a Stage S6 custom_rbac_roles role to a user, revoke a pending invitation, or remove a staff member."
+      ],
+      "measurements": {
+        "crossTenantReadStatus": 403,
+        "crossTenantWriteStatus": 403,
+        "superAdminWriteBypassStatus": 403,
+        "staffInviteStatus": 200,
+        "hasAddSecondPropertyUi": false
+      }
+    }
+  ],
+  "routeAudits": [
+    {
+      "route": "/",
+      "role": "public",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 5,
+      "linkCount": 33,
+      "selectCount": 0
+    },
+    {
+      "route": "/login",
+      "role": "public",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 4,
+      "selectCount": 0
+    },
+    {
+      "route": "/register",
+      "role": "public",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 4,
+      "selectCount": 0
+    },
+    {
+      "route": "/reset-password",
+      "role": "public",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 1,
+      "selectCount": 0
+    },
+    {
+      "route": "/booking-engine",
+      "role": "public",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 0,
+      "buttonCount": 0,
+      "linkCount": 26,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin/properties",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 53,
+      "selectCount": 2
+    },
+    {
+      "route": "/admin/customers",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 52,
+      "selectCount": 1
+    },
+    {
+      "route": "/admin/subscriptions",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 2,
+      "linkCount": 52,
+      "selectCount": 3
+    },
+    {
+      "route": "/admin/plans",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 5,
+      "buttonCount": 5,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin/modules",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 79,
+      "buttonCount": 79,
+      "linkCount": 52,
+      "selectCount": 195
+    },
+    {
+      "route": "/admin/integrations",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 6,
+      "linkCount": 52,
+      "selectCount": 2
+    },
+    {
+      "route": "/admin/leads",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 52,
+      "selectCount": 3
+    },
+    {
+      "route": "/admin/support",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin/analytics",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin/settings",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 4,
+      "buttonCount": 4,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/admin/audit",
+      "role": "super_admin",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 52,
+      "selectCount": 0
+    },
+    {
+      "route": "/book/832f17b9-414d-4ab0-b621-a15152015a7f?utm_source=google&utm_campaign=winter",
+      "role": "owner_preview",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 0,
+      "buttonCount": 0,
+      "linkCount": 1,
+      "selectCount": 0
+    },
+    {
+      "route": "/app",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 71,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/property",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 4,
+      "buttonCount": 8,
+      "linkCount": 65,
+      "selectCount": 5
+    },
+    {
+      "route": "/app/rooms",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 65,
+      "selectCount": 4
+    },
+    {
+      "route": "/app/inventory",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 65,
+      "selectCount": 4
+    },
+    {
+      "route": "/app/rates",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 4,
+      "buttonCount": 4,
+      "linkCount": 65,
+      "selectCount": 7
+    },
+    {
+      "route": "/app/channels",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 2,
+      "linkCount": 65,
+      "selectCount": 4
+    },
+    {
+      "route": "/app/reservations",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 2,
+      "linkCount": 66,
+      "selectCount": 5
+    },
+    {
+      "route": "/app/guests",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 5,
+      "buttonCount": 5,
+      "linkCount": 65,
+      "selectCount": 2
+    },
+    {
+      "route": "/app/front-desk",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 7,
+      "linkCount": 65,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/housekeeping",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 4,
+      "buttonCount": 4,
+      "linkCount": 65,
+      "selectCount": 6
+    },
+    {
+      "route": "/app/maintenance",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 4,
+      "linkCount": 65,
+      "selectCount": 3
+    },
+    {
+      "route": "/app/accounting",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 4,
+      "linkCount": 65,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/reports",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 3,
+      "linkCount": 65,
+      "selectCount": 1
+    },
+    {
+      "route": "/app/revenue",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 6,
+      "buttonCount": 7,
+      "linkCount": 65,
+      "selectCount": 1
+    },
+    {
+      "route": "/app/messaging",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 7,
+      "buttonCount": 7,
+      "linkCount": 65,
+      "selectCount": 2
+    },
+    {
+      "route": "/app/growth",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 8,
+      "buttonCount": 8,
+      "linkCount": 65,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/pos",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 5,
+      "buttonCount": 5,
+      "linkCount": 65,
+      "selectCount": 5
+    },
+    {
+      "route": "/app/activities",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 5,
+      "buttonCount": 5,
+      "linkCount": 65,
+      "selectCount": 3
+    },
+    {
+      "route": "/app/banquets",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 4,
+      "buttonCount": 4,
+      "linkCount": 65,
+      "selectCount": 2
+    },
+    {
+      "route": "/app/enterprise",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 9,
+      "buttonCount": 10,
+      "linkCount": 65,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/staff",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 2,
+      "linkCount": 65,
+      "selectCount": 1
+    },
+    {
+      "route": "/app/subscription",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 65,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/modules",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 1,
+      "buttonCount": 1,
+      "linkCount": 104,
+      "selectCount": 0
+    },
+    {
+      "route": "/app/support",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 2,
+      "buttonCount": 2,
+      "linkCount": 65,
+      "selectCount": 1
+    },
+    {
+      "route": "/app/settings",
+      "role": "owner",
+      "httpStatus": 200,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": [],
+      "overflow1440": false,
+      "overflow768": false,
+      "overflow390": false,
+      "formCount": 3,
+      "buttonCount": 3,
+      "linkCount": 66,
+      "selectCount": 0
+    }
+  ],
+  "moduleScreenshots": [
+    {
+      "n": 1,
+      "id": "dashboard",
+      "name": "Dashboard",
+      "route": "/app",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-01-dashboard.png"
+    },
+    {
+      "n": 2,
+      "id": "property-setup",
+      "name": "Property Setup",
+      "route": "/app/property",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-02-property-setup.png"
+    },
+    {
+      "n": 3,
+      "id": "staff-roles",
+      "name": "Staff & Roles",
+      "route": "/app/enterprise",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-03-staff-roles.png"
+    },
+    {
+      "n": 4,
+      "id": "reports-analytics",
+      "name": "Reports & Analytics",
+      "route": "/app/reports",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-04-reports-analytics.png"
+    },
+    {
+      "n": 5,
+      "id": "booking-engine",
+      "name": "Booking Engine",
+      "route": "/app/reservations",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-05-booking-engine.png"
+    },
+    {
+      "n": 6,
+      "id": "pms-front-desk",
+      "name": "PMS & Front Desk",
+      "route": "/app/front-desk",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-06-pms-front-desk.png"
+    },
+    {
+      "n": 7,
+      "id": "central-reservations",
+      "name": "Central Reservations",
+      "route": "/app/reservations",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-07-central-reservations.png"
+    },
+    {
+      "n": 8,
+      "id": "group-bookings",
+      "name": "Group Bookings",
+      "route": "/app/growth",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-08-group-bookings.png"
+    },
+    {
+      "n": 9,
+      "id": "guest-crm",
+      "name": "Guest CRM",
+      "route": "/app/guests",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-09-guest-crm.png"
+    },
+    {
+      "n": 10,
+      "id": "inventory-management",
+      "name": "Inventory Management",
+      "route": "/app/inventory",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-10-inventory-management.png"
+    },
+    {
+      "n": 11,
+      "id": "channel-manager",
+      "name": "Channel Manager",
+      "route": "/app/channels",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-11-channel-manager.png"
+    },
+    {
+      "n": 12,
+      "id": "ota-mapping",
+      "name": "OTA Mapping",
+      "route": "/app/channels",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-12-ota-mapping.png"
+    },
+    {
+      "n": 13,
+      "id": "revenue-management",
+      "name": "Revenue Management",
+      "route": "/app/revenue",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-13-revenue-management.png"
+    },
+    {
+      "n": 14,
+      "id": "rate-shopping",
+      "name": "Rate Shopping",
+      "route": "/app/revenue",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-14-rate-shopping.png"
+    },
+    {
+      "n": 15,
+      "id": "rate-management",
+      "name": "Rate Management",
+      "route": "/app/rates",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-15-rate-management.png"
+    },
+    {
+      "n": 16,
+      "id": "dynamic-pricing",
+      "name": "Dynamic Pricing",
+      "route": "/app/revenue",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-16-dynamic-pricing.png"
+    },
+    {
+      "n": 17,
+      "id": "google-hotel-ads",
+      "name": "Google Hotel Ads",
+      "route": "/app/growth",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-17-google-hotel-ads.png"
+    },
+    {
+      "n": 18,
+      "id": "gds-wholesalers",
+      "name": "GDS & Wholesalers",
+      "route": "/app/growth",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-18-gds-wholesalers.png"
+    },
+    {
+      "n": 19,
+      "id": "housekeeping",
+      "name": "Housekeeping",
+      "route": "/app/housekeeping",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-19-housekeeping.png"
+    },
+    {
+      "n": 20,
+      "id": "maintenance",
+      "name": "Maintenance",
+      "route": "/app/maintenance",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-20-maintenance.png"
+    },
+    {
+      "n": 21,
+      "id": "restaurant-pos",
+      "name": "Restaurant POS",
+      "route": "/app/pos",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-21-restaurant-pos.png"
+    },
+    {
+      "n": 22,
+      "id": "resort-activities",
+      "name": "Resort Activities",
+      "route": "/app/activities",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-22-resort-activities.png"
+    },
+    {
+      "n": 23,
+      "id": "events-banquets",
+      "name": "Events & Banquets",
+      "route": "/app/banquets",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-23-events-banquets.png"
+    },
+    {
+      "n": 24,
+      "id": "qr-guest-services",
+      "name": "QR Guest Services",
+      "route": "/app/pos",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-24-qr-guest-services.png"
+    },
+    {
+      "n": 25,
+      "id": "payments-refunds",
+      "name": "Payments & Refunds",
+      "route": "/app/accounting",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-25-payments-refunds.png"
+    },
+    {
+      "n": 26,
+      "id": "accounting-gst",
+      "name": "Accounting & GST",
+      "route": "/app/accounting",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-26-accounting-gst.png"
+    },
+    {
+      "n": 27,
+      "id": "ota-reconciliation",
+      "name": "OTA Reconciliation",
+      "route": "/app/channels",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-27-ota-reconciliation.png"
+    },
+    {
+      "n": 28,
+      "id": "corporate-ledger",
+      "name": "Corporate Ledger",
+      "route": "/app/accounting",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-28-corporate-ledger.png"
+    },
+    {
+      "n": 29,
+      "id": "whatsapp-messaging",
+      "name": "WhatsApp & Messaging",
+      "route": "/app/messaging",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-29-whatsapp-messaging.png"
+    },
+    {
+      "n": 30,
+      "id": "whatsapp-automation",
+      "name": "WhatsApp Automation",
+      "route": "/app/messaging",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-30-whatsapp-automation.png"
+    },
+    {
+      "n": 31,
+      "id": "ai-automation",
+      "name": "AI & Automation",
+      "route": "/app/messaging",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-31-ai-automation.png"
+    },
+    {
+      "n": 32,
+      "id": "ai-chatbot",
+      "name": "AI Chatbot",
+      "route": "/app/messaging",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-32-ai-chatbot.png"
+    },
+    {
+      "n": 33,
+      "id": "loyalty-promotions",
+      "name": "Loyalty & Promotions",
+      "route": "/app/messaging",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-33-loyalty-promotions.png"
+    },
+    {
+      "n": 34,
+      "id": "marketing-reviews",
+      "name": "Marketing & Reviews",
+      "route": "/app/growth",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-34-marketing-reviews.png"
+    },
+    {
+      "n": 35,
+      "id": "multi-property",
+      "name": "Multi-property",
+      "route": "/app/enterprise",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-35-multi-property.png"
+    },
+    {
+      "n": 36,
+      "id": "integrations-api",
+      "name": "Integrations & API",
+      "route": "/app/enterprise",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-36-integrations-api.png"
+    },
+    {
+      "n": 37,
+      "id": "security-audit",
+      "name": "Security & Audit",
+      "route": "/app/enterprise",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-37-security-audit.png"
+    },
+    {
+      "n": 38,
+      "id": "subscription-billing",
+      "name": "Subscription Billing",
+      "route": "/app/subscription",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-38-subscription-billing.png"
+    },
+    {
+      "n": 39,
+      "id": "settings",
+      "name": "Settings",
+      "route": "/app/settings",
+      "screenshot": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/mod-39-settings.png"
+    }
+  ],
+  "extraScreenshots": {
+    "publicHome": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/pub-home-1440.png",
+    "publicRegister": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/pub-register-1440.png",
+    "adminDashboard": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/admin-dashboard-1440.png",
+    "adminProperties": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/admin-properties-1440.png",
+    "adminModules": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/admin-modules-1440.png",
+    "bookingEngine": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/662f0f32-5df0-440e-8969-03024e88efa6/audit_s7_screenshots/book-engine-preview-1440.png"
+  }
+}

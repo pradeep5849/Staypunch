@@ -182,6 +182,31 @@ try {
       "channel_route_migrations",
       "channel_reconciliation_runs",
       "channel_commission_payouts",
+      "revenue_budgets",
+      "local_demand_events",
+      "competitor_rate_snapshots",
+      "dynamic_pricing_rules",
+      "rate_recommendations",
+      "forecast_backtest_runs",
+      "growth_provider_boundaries",
+      "guest_message_templates",
+      "guest_journeys",
+      "unified_inbox_threads",
+      "unified_inbox_messages",
+      "guest_reviews_surveys",
+      "loyalty_programs",
+      "loyalty_accounts",
+      "loyalty_points_ledger",
+      "property_knowledge_base",
+      "digital_checkin_submissions",
+      "contracted_partner_rates",
+      "metasearch_feed_profiles",
+      "price_parity_checks",
+      "marketing_campaigns",
+      "abandoned_booking_carts",
+      "property_website_pages",
+      "ota_content_localizations",
+      "group_sales_leads",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -235,6 +260,29 @@ try {
       );
     }
 
+    const expectedAppendOnlyLedgers = [
+      "audit_logs",
+      "inventory_movements",
+      "guest_consents",
+      "reservation_status_history",
+      "night_audit_runs",
+      "folio_line_items",
+      "payment_events",
+      "housekeeping_state_history",
+      "linen_minibar_movements",
+      "staff_task_comments",
+      "tax_invoice_lines",
+      "cash_bank_ledger_entries",
+      "accounting_journal_batches",
+      "accounting_journal_lines",
+      "saas_dunning_events",
+      "report_export_runs",
+      "channel_inbound_webhooks",
+      "channel_reconciliation_runs",
+      "forecast_backtest_runs",
+      "unified_inbox_messages",
+      "loyalty_points_ledger",
+    ];
     const appendOnlyCheck = await db.query<{
       relname: string;
       can_update: boolean;
@@ -247,8 +295,14 @@ try {
        JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relkind = 'r'
-         AND c.relname IN ('audit_logs', 'inventory_movements', 'guest_consents', 'reservation_status_history', 'night_audit_runs', 'folio_line_items', 'payment_events', 'housekeeping_state_history', 'linen_minibar_movements', 'staff_task_comments', 'tax_invoice_lines', 'cash_bank_ledger_entries', 'accounting_journal_batches', 'accounting_journal_lines', 'saas_dunning_events', 'report_export_runs', 'channel_inbound_webhooks', 'channel_reconciliation_runs')`,
+         AND c.relname = ANY($1::text[])`,
+      [expectedAppendOnlyLedgers],
     );
+    if (appendOnlyCheck.rows.length !== expectedAppendOnlyLedgers.length) {
+      throw new Error(
+        `Expected ${expectedAppendOnlyLedgers.length} append-only ledgers, found ${appendOnlyCheck.rows.length}`,
+      );
+    }
     const mutableLedger = appendOnlyCheck.rows.filter(
       (r) => r.can_update || r.can_delete,
     );
@@ -273,12 +327,23 @@ try {
       );
     }
 
-    const liveProviders = await db.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM public.connectivity_providers WHERE live_production_enabled = true",
+    const liveProviders = await db.query<{
+      ota_live: number;
+      growth_live: number;
+      metasearch_live: number;
+    }>(
+      `SELECT (SELECT count(*)::int FROM public.connectivity_providers WHERE live_production_enabled = true) AS ota_live,
+              (SELECT count(*)::int FROM public.growth_provider_boundaries WHERE live_production_enabled = true) AS growth_live,
+              (SELECT count(*)::int FROM public.metasearch_feed_profiles WHERE live_production_enabled = true) AS metasearch_live`,
     );
-    if ((liveProviders.rows[0]?.count ?? 0) > 0) {
+    const lp = liveProviders.rows[0];
+    if (
+      (lp?.ota_live ?? 0) > 0 ||
+      (lp?.growth_live ?? 0) > 0 ||
+      (lp?.metasearch_live ?? 0) > 0
+    ) {
       throw new Error(
-        "Live OTA production providers must remain disabled until explicit owner approval",
+        "Live OTA, messaging/AI, and metasearch/GDS production providers must remain disabled until explicit owner approval",
       );
     }
 
@@ -303,6 +368,8 @@ try {
         ok: true,
         publicTablesWithRls: tablesRes.rows.length,
         unprotectedPublicTables: 0,
+        appendOnlyLedgersVerified: appendOnlyCheck.rows.length,
+        liveExternalProvidersCount: 0,
         featureRegistryTotal: registry.total,
         featureRegistryReleased: registry.released,
         appliedMigrationsCount: migrationsRes.rows.length,

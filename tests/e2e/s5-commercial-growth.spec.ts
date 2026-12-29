@@ -281,7 +281,10 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
   await expect(page.locator("#dynamic-pricing")).toContainText("Coming Soon");
   await expect(page.locator("#ai-chatbot")).toContainText("Verified");
   await expect(page.locator("#google-hotel-ads")).toContainText("Verified");
-  await expect(page.locator("#restaurant-pos")).toContainText("Not Started");
+  await expect(page.locator("#restaurant-pos")).toContainText(
+    "Ready for Internal Testing",
+  );
+  await expect(page.locator("#restaurant-pos")).toContainText("Coming Soon");
 
   const released = (
     await db.query<{ total: string }>(

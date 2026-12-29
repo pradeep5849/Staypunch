@@ -10,7 +10,30 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-29 (Stage S5 Production Exit 100% VERIFIED + Stage S6 Implementation Plan Ready)
+## Latest checkpoint — 2026-12-29 (Stage S6 COMPLETE in Code: Slices S6-1..S6-4, 39/39 Planned Modules Implemented & Previewable, Paused Before Stage S6 Production DB Migration)
+
+- Date/time UTC: 2026-12-29T09:33:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Completed **Stage S5 production exit verification** AND all four **Stage S6 slices (`S6-1` through `S6-4`)** covering all **17 Stage S6 requirements** (`I-01`–`I-09`, `N-01`–`N-08`) plus Enterprise SSO, RFC 6238 TOTP MFA + recovery codes, Custom Granular RBAC, and Public API/Webhooks, while preserving all **146 original requirement IDs**, all **39 commercially locked `Coming Soon` modules (`0/39` released)**, `D-001`–`D-013`, and fail-closed external boundaries (`live_production_enabled = false`).
+- Branch: `feat/s6-ui-workbenches-visibility-e2e` (from `main` `90c00b0`)
+- Pushed commit SHA (preceding `main` commit): `90c00b0` (PR #60 merge commit, `Validate` `52490412874` + `GitGuardian` PASS)
+- Completed work:
+  - **PR #55 (`b65c5c5`) & Live Stage S5 Production Exit (`52478098779`, `52478288867`, `52478293509`, `52478297752`)**: Verified live production DB at `138/138` RLS tables, `21` append-only ledgers, `18` migrations, `0` live external providers, `0/39` released, `0` npm vulnerabilities, and green live browser/mailer/SMTP checks.
+  - **PR #56 (`144f03e`, `Validate` `52479046724` + `GitGuardian` PASS)**: Recorded Stage S5 production exit evidence, promoted 15 S5 modules to `Verified`, and published `docs/planning/s6-implementation-plan.md`.
+  - **PR #57 (`S6-1`, `d7dfc4e`, `Validate` `52481572712` + `GitGuardian` PASS)**: Added `20261229090000_s6_fb_pos_kitchen_retail.sql` (`+9` RLS tables → `147`, `+2` append-only ledgers → `23`), `lib/s6/pos-kitchen-service.ts`, workspace APIs, unit + PostgreSQL integration tests (`I-01`–`I-04`, `I-09`).
+  - **PR #58 (`S6-2`, `b13ff71`, `Validate` `52485572319` + `GitGuardian` PASS)**: Added `20261229100000_s6_spa_activities_banquets.sql` (`+8` RLS tables → `155`, `+1` append-only ledger → `24`), `lib/s6/activities-banquets-service.ts`, workspace APIs, Super Admin >50-property read-only preview fix, unit + PostgreSQL integration tests (`I-05`–`I-08`, `N-01`–`N-03`).
+  - **PR #60 (`S6-3`, `90c00b0`, `Validate` `52490412874` + `GitGuardian` PASS; cleanly replaced superseded PR #59)**: Added `20261229110000_s6_enterprise_sso_mfa_api.sql` (self-only RLS on `auth_factors`/`auth_challenges`/`recovery_codes`, `+9` RLS tables → `164`, `+1` append-only ledger `risk_fraud_assessments` → `25`, DB-level `live_production_enabled = false CHECK` across SSO, webhooks, fiscalization, IoT, marketplace), `lib/s6/enterprise-security-api-service.ts`, workspace APIs, unit (`87/87`) + PostgreSQL integration tests, and 164-table restore drill (`N-04`–`N-08` + Enterprise SSO/MFA/RBAC/Public API).
+  - **Slice `S6-4` (`feat/s6-ui-workbenches-visibility-e2e`)**: Added `components/s6-workspace-tools.tsx` (`/app/pos`, `/app/activities`, `/app/banquets`, `/app/enterprise`), wired non-admin sidebar links in `components/workspace.tsx` and zero-downtime `to_regclass`-guarded routes in `app/app/[[...section]]/page.tsx`, updated `lib/module-visibility.ts` (`39/39` planned modules previewable: `30` Verified in production + `9` Ready for Internal Testing; `0` Not Started; `0/39` commercially released), updated all 17 Stage S6 requirements in `docs/planning/requirements-register.json`, verified full responsive (`1440px`/`768px`/`390px`) & WCAG 2.1 AA Playwright E2E (`tests/e2e/s6-hospitality-enterprise.spec.ts`), and captured UI screenshots for the updated 39-module progress report.
+- Remaining work:
+  - Merge `S6-4` PR on green `Validate` + `GitGuardian`.
+  - **HARD STOP — Do NOT run Stage S6 production database migration without separate explicit owner approval**:
+    1. Request separate explicit owner approval to execute `manual-database-migrate.yml` on `main` (`138 → 164` RLS tables, `21 → 25` append-only ledgers, `18 → 21` applied migrations, `0` live external providers, `0/39` released) followed by `manual-admin-readiness.yml`, `manual-mailer-check.yml`, `manual-smtp-check.yml`, and live workbench/vulnerability verification.
+    2. After Stage S6 production exit verification, await separate explicit owner approval for any commercial pilot, live gateway/provider onboarding, or module release.
+- Blockers: None (awaiting separate explicit owner approval for Stage S6 production database migration).
+- Writer released: yes (after `S6-4` PR merge).
+
+## Previous checkpoint — 2026-12-29 (Stage S5 Production Exit 100% VERIFIED + Stage S6 Implementation Plan Ready)
 
 - Date/time UTC: 2026-12-29T08:08:00Z
 - Outgoing agent: Antigravity

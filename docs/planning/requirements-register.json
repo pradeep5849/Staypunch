@@ -2967,7 +2967,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-01: restaurant POS, tables, orders, kitchen order tickets and menu taxes; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-01: restaurant POS, tables, orders, kitchen order tickets and menu taxes; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 9 tenant-RLS POS/KOT/Retail tables (pos_outlets, pos_tables, pos_menu_items, meal_plan_entitlements, pos_orders, pos_order_items, kitchen_order_tickets, and 2 append-only ledgers pos_stock_movements & pos_audit_events), lib/s6/pos-kitchen-service.ts (inclusive/exclusive menu tax, station KOT routing, canonical room-charge folio posting & audited reversal, QR stay-token verification, meal-plan consumption cap, retail stock ledger), and /api/workspace POS endpoints.",
+      "evidence": "db/migrations/20261229090000_s6_fb_pos_kitchen_retail.sql; lib/s6/pos-kitchen-service.ts; tests/s6-pos-kitchen.test.ts; tests/integration/s6-pos-kitchen.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-02",
@@ -2985,7 +2992,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-02: room-charge posting to guest folio with reversal and settlement; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-02: room-charge posting to guest folio with reversal and settlement; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 9 tenant-RLS POS/KOT/Retail tables (pos_outlets, pos_tables, pos_menu_items, meal_plan_entitlements, pos_orders, pos_order_items, kitchen_order_tickets, and 2 append-only ledgers pos_stock_movements & pos_audit_events), lib/s6/pos-kitchen-service.ts (inclusive/exclusive menu tax, station KOT routing, canonical room-charge folio posting & audited reversal, QR stay-token verification, meal-plan consumption cap, retail stock ledger), and /api/workspace POS endpoints.",
+      "evidence": "db/migrations/20261229090000_s6_fb_pos_kitchen_retail.sql; lib/s6/pos-kitchen-service.ts; tests/s6-pos-kitchen.test.ts; tests/integration/s6-pos-kitchen.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-03",
@@ -3003,7 +3017,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-03: qR in-room ordering, guest room verification and service tracking; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-03: qR in-room ordering, guest room verification and service tracking; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 9 tenant-RLS POS/KOT/Retail tables (pos_outlets, pos_tables, pos_menu_items, meal_plan_entitlements, pos_orders, pos_order_items, kitchen_order_tickets, and 2 append-only ledgers pos_stock_movements & pos_audit_events), lib/s6/pos-kitchen-service.ts (inclusive/exclusive menu tax, station KOT routing, canonical room-charge folio posting & audited reversal, QR stay-token verification, meal-plan consumption cap, retail stock ledger), and /api/workspace POS endpoints.",
+      "evidence": "db/migrations/20261229090000_s6_fb_pos_kitchen_retail.sql; lib/s6/pos-kitchen-service.ts; tests/s6-pos-kitchen.test.ts; tests/integration/s6-pos-kitchen.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-04",
@@ -3021,7 +3042,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-04: buffet, meal plan, package entitlements and consumption rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-04: buffet, meal plan, package entitlements and consumption rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 9 tenant-RLS POS/KOT/Retail tables (pos_outlets, pos_tables, pos_menu_items, meal_plan_entitlements, pos_orders, pos_order_items, kitchen_order_tickets, and 2 append-only ledgers pos_stock_movements & pos_audit_events), lib/s6/pos-kitchen-service.ts (inclusive/exclusive menu tax, station KOT routing, canonical room-charge folio posting & audited reversal, QR stay-token verification, meal-plan consumption cap, retail stock ledger), and /api/workspace POS endpoints.",
+      "evidence": "db/migrations/20261229090000_s6_fb_pos_kitchen_retail.sql; lib/s6/pos-kitchen-service.ts; tests/s6-pos-kitchen.test.ts; tests/integration/s6-pos-kitchen.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-05",
@@ -3111,7 +3139,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-09: retail POS, inventory, stock adjustments and outlet-level reporting; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-09: retail POS, inventory, stock adjustments and outlet-level reporting; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-1",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 9 tenant-RLS POS/KOT/Retail tables (pos_outlets, pos_tables, pos_menu_items, meal_plan_entitlements, pos_orders, pos_order_items, kitchen_order_tickets, and 2 append-only ledgers pos_stock_movements & pos_audit_events), lib/s6/pos-kitchen-service.ts (inclusive/exclusive menu tax, station KOT routing, canonical room-charge folio posting & audited reversal, QR stay-token verification, meal-plan consumption cap, retail stock ledger), and /api/workspace POS endpoints.",
+      "evidence": "db/migrations/20261229090000_s6_fb_pos_kitchen_retail.sql; lib/s6/pos-kitchen-service.ts; tests/s6-pos-kitchen.test.ts; tests/integration/s6-pos-kitchen.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "J-01",

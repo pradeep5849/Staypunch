@@ -188,6 +188,18 @@ import {
   upsertPropertyWebsitePage,
 } from "../../../../lib/s5/distribution-growth-service";
 import {
+  createPosOrderAndFireKot,
+  getPosKitchenOverview,
+  postPosOrderToRoomFolio,
+  recordPosStockAdjustment,
+  reversePosOrderRoomCharge,
+  updateKotStatus,
+  upsertMealPlanEntitlement,
+  upsertPosMenuItem,
+  upsertPosOutlet,
+  upsertPosTable,
+} from "../../../../lib/s6/pos-kitchen-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -851,6 +863,9 @@ export async function GET(
       if (resource === "distribution-growth-overview") {
         return getDistributionGrowthOverview(db, pid);
       }
+      if (resource === "pos-kitchen-overview") {
+        return getPosKitchenOverview(db, pid);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1448,6 +1463,39 @@ export async function POST(
         });
       } else if (resource === "group-sales-leads") {
         record = await upsertGroupSalesLead(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "pos-outlets") {
+        record = await upsertPosOutlet(db, u, { ...body, propertyId: pid });
+      } else if (resource === "pos-tables") {
+        record = await upsertPosTable(db, u, { ...body, propertyId: pid });
+      } else if (resource === "pos-menu-items") {
+        record = await upsertPosMenuItem(db, u, { ...body, propertyId: pid });
+      } else if (resource === "meal-plan-entitlements") {
+        record = await upsertMealPlanEntitlement(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "pos-orders") {
+        record = await createPosOrderAndFireKot(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "pos-kot-status") {
+        record = await updateKotStatus(db, u, { ...body, propertyId: pid });
+      } else if (resource === "pos-folio-post") {
+        record = await postPosOrderToRoomFolio(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "pos-folio-reverse") {
+        record = await reversePosOrderRoomCharge(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "pos-stock-adjust") {
+        record = await recordPosStockAdjustment(db, u, {
           ...body,
           propertyId: pid,
         });

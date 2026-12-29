@@ -207,6 +207,15 @@ try {
       "property_website_pages",
       "ota_content_localizations",
       "group_sales_leads",
+      "pos_outlets",
+      "pos_tables",
+      "pos_menu_items",
+      "meal_plan_entitlements",
+      "pos_orders",
+      "pos_order_items",
+      "kitchen_order_tickets",
+      "pos_stock_movements",
+      "pos_audit_events",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -282,6 +291,8 @@ try {
       "forecast_backtest_runs",
       "unified_inbox_messages",
       "loyalty_points_ledger",
+      "pos_stock_movements",
+      "pos_audit_events",
     ];
     const appendOnlyCheck = await db.query<{
       relname: string;

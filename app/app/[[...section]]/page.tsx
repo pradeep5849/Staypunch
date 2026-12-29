@@ -53,6 +53,17 @@ import {
   S7RatesPricingTools,
   S7RoomsManagementTools,
 } from "../../../components/s7-setup-tools";
+import {
+  S7AccountingGstTools,
+  S7FrontDeskTools,
+  S7GrowthChannelsEnterpriseTools,
+  S7GuestsTools,
+  S7HousekeepingTools,
+  S7MessagingTools,
+  S7PosDiningTools,
+  S7ReservationsFolioTools,
+} from "../../../components/s7-operations-tools";
+import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
@@ -712,18 +723,144 @@ export default async function Customer({
     const amenities = (
       await db.query("SELECT name FROM amenities WHERE property_id=$1", [p.id])
     ).rows;
+    const hasCustomRoleCol = Boolean(
+      (
+        await db.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='memberships' AND column_name='custom_role_id'",
+        )
+      ).rowCount,
+    );
     const staff = (
       await db.query(
-        "SELECT u.name,u.email,m.role FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.property_id=$1",
+        hasCustomRoleCol
+          ? "SELECT u.id AS user_id,u.name,u.email,m.role,m.custom_role_id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.property_id=$1 ORDER BY u.name"
+          : "SELECT u.id AS user_id,u.name,u.email,m.role,NULL::uuid AS custom_role_id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.property_id=$1 ORDER BY u.name",
         [p.id],
       )
     ).rows;
+    const customRoles =
+      schemaFlags.has_s63 && section === "staff"
+        ? (
+            await db.query(
+              "SELECT id,role_code,role_name,base_role FROM custom_rbac_roles WHERE property_id=$1 AND is_active=true ORDER BY role_name",
+              [p.id],
+            )
+          ).rows
+        : [];
     const invitations = (
       await db.query(
-        "SELECT email,role,accepted_at,expires_at FROM staff_invitations WHERE property_id=$1 ORDER BY created_at DESC",
+        "SELECT id,email,role,accepted_at,expires_at FROM staff_invitations WHERE property_id=$1 ORDER BY created_at DESC",
         [p.id],
       )
     ).rows;
+    const reservationRooms =
+      schemaFlags.has_s22 && section === "reservations"
+        ? (
+            await db.query(
+              `SELECT id,reservation_id,room_type_id,assigned_unit_id,
+                      to_char(check_in_date,'YYYY-MM-DD') AS check_in_iso,
+                      to_char(check_out_date,'YYYY-MM-DD') AS check_out_iso,adults
+               FROM reservation_rooms WHERE property_id=$1 ORDER BY created_at DESC LIMIT 200`,
+              [p.id],
+            )
+          ).rows
+        : [];
+    const openShifts =
+      schemaFlags.has_s22 && section === "front-desk"
+        ? (
+            await db.query(
+              "SELECT id,shift_label,opening_cash_minor::text FROM front_desk_shifts WHERE property_id=$1 AND status='open' ORDER BY opened_at DESC LIMIT 20",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const guestRequests =
+      schemaFlags.has_s31 && section === "housekeeping"
+        ? (
+            await db.query(
+              "SELECT id,title,category,status FROM guest_service_requests WHERE property_id=$1 ORDER BY created_at DESC LIMIT 60",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const paymentIntents =
+      schemaFlags.has_s23 &&
+      (section === "reservations" || section === "accounting")
+        ? (
+            await db.query(
+              "SELECT id,reservation_id,provider,amount_minor::text,status FROM payment_intents WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const sisterPropIds = properties
+      .filter((op) => op.id !== p.id)
+      .map((op) => op.id);
+    const sisterRoomTypes =
+      schemaFlags.has_s22 &&
+      section === "reservations" &&
+      sisterPropIds.length > 0
+        ? (
+            await db.query(
+              "SELECT id,property_id,name FROM room_types WHERE property_id = ANY($1::uuid[]) AND active=true ORDER BY name",
+              [sisterPropIds],
+            )
+          ).rows
+        : [];
+    const cityLedger =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,reference_number,(amount_minor - paid_minor)::text AS balance_minor FROM city_ledger_entries WHERE property_id=$1 ORDER BY due_date ASC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const vendorExpenses =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,vendor_name,total_minor::text AS amount_minor,status FROM vendor_expenses WHERE property_id=$1 ORDER BY due_date ASC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const agentCommissions =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,channel_or_agent_name AS agent_name,commission_minor::text,status FROM agent_commissions WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const paymentLinks =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,link_code,amount_minor::text,status FROM payment_links WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const paymentDisputes =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,provider_dispute_id AS dispute_ref,amount_minor::text,status FROM payment_disputes WHERE property_id=$1 ORDER BY created_at DESC LIMIT 50",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const saasInvoices =
+      schemaFlags.has_s32 && section === "accounting"
+        ? (
+            await db.query(
+              "SELECT id,invoice_number,status FROM saas_subscription_invoices WHERE property_id=$1 ORDER BY created_at DESC LIMIT 30",
+              [p.id],
+            )
+          ).rows
+        : [];
     const subscription = (
       await db.query(
         "SELECT s.*,p.name,p.price_minor,p.currency FROM subscriptions s JOIN plans p ON p.id=s.plan_id WHERE s.property_id=$1",
@@ -765,18 +902,29 @@ export default async function Customer({
       regCards,
       promoCodes,
       reservations,
+      reservationRooms,
       groupBookings,
+      openShifts,
       shiftsCount,
       nightAuditsCount,
       folios,
+      paymentIntents,
+      sisterRoomTypes,
       activeBusinessDate,
       inHouseStays,
       hkTasks,
+      guestRequests,
       linenItems,
       maintAssets,
       maintTickets,
       corporateAccounts,
       taxInvoices,
+      cityLedger,
+      vendorExpenses,
+      agentCommissions,
+      paymentLinks,
+      paymentDisputes,
+      saasInvoices,
       journals,
       aging,
       managerReport,
@@ -809,6 +957,7 @@ export default async function Customer({
       s6EnterpriseSecurity,
       amenities,
       staff,
+      customRoles,
       invitations,
       subscription,
       tickets,
@@ -856,18 +1005,29 @@ export default async function Customer({
     regCards,
     promoCodes,
     reservations,
+    reservationRooms,
     groupBookings,
+    openShifts,
     shiftsCount,
     nightAuditsCount,
     folios,
+    paymentIntents,
+    sisterRoomTypes,
     activeBusinessDate,
     inHouseStays,
     hkTasks,
+    guestRequests,
     linenItems,
     maintAssets,
     maintTickets,
     corporateAccounts,
     taxInvoices,
+    cityLedger,
+    vendorExpenses,
+    agentCommissions,
+    paymentLinks,
+    paymentDisputes,
+    saasInvoices,
     journals,
     aging,
     managerReport,
@@ -900,6 +1060,7 @@ export default async function Customer({
     s6EnterpriseSecurity,
     amenities,
     staff,
+    customRoles,
     invitations,
     subscription,
     tickets,
@@ -1791,45 +1952,33 @@ export default async function Customer({
       )}
       {section === "staff" && (
         <div className="dashboard-grid">
-          <Panel title="Your team">
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Team member</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {staff.map((s) => (
-                    <tr key={s.email}>
-                      <td>{s.name}</td>
-                      <td>{s.email}</td>
-                      <td>
-                        <Badge tone="teal">{s.role}</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <h3>Invitations</h3>
-            {invitations.length ? (
-              invitations.map((i, index) => (
-                <p key={index}>
-                  {i.email} · {i.role} ·{" "}
-                  {i.accepted_at
-                    ? "Accepted"
-                    : new Date(i.expires_at) < new Date()
-                      ? "Expired"
-                      : "Pending"}
-                </p>
-              ))
-            ) : (
-              <p className="muted">No invitations yet.</p>
-            )}
-          </Panel>
+          <S7StaffManagementTools
+            propertyId={p.id}
+            currentUserId={u.id}
+            isOwner={p.role === "owner"}
+            staff={staff.map((s) => ({
+              user_id: String(s.user_id),
+              name: String(s.name),
+              email: String(s.email),
+              role: String(s.role),
+              custom_role_id: s.custom_role_id
+                ? String(s.custom_role_id)
+                : null,
+            }))}
+            customRoles={customRoles.map((cr) => ({
+              id: String(cr.id),
+              role_code: String(cr.role_code),
+              role_name: String(cr.role_name),
+              base_role: String(cr.base_role),
+            }))}
+            invitations={invitations.map((i) => ({
+              id: String(i.id),
+              email: String(i.email),
+              role: String(i.role),
+              accepted_at: i.accepted_at ? String(i.accepted_at) : null,
+              expires_at: String(i.expires_at),
+            }))}
+          />
           {p.role === "owner" && (
             <Panel title="Invite a teammate">
               <Form
@@ -2027,69 +2176,131 @@ export default async function Customer({
         </div>
       )}
       {section === "reservations" && (
-        <S2ReservationWorkbench
-          propertyId={p.id}
-          propertyName={p.name}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          locale={p.locale || "en"}
-          rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
-          ratePlans={ratePlans.map((rp) => ({
-            id: rp.id,
-            code: rp.code,
-            name: rp.name,
-            room_type_id: rp.room_type_id,
-            base_rate_minor: String(rp.base_rate_minor),
-          }))}
-          guests={guests}
-          reservations={reservations}
-          folios={folios}
-        />
+        <div className="stack-lg">
+          <S2ReservationWorkbench
+            propertyId={p.id}
+            propertyName={p.name}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+            ratePlans={ratePlans.map((rp) => ({
+              id: rp.id,
+              code: rp.code,
+              name: rp.name,
+              room_type_id: rp.room_type_id,
+              base_rate_minor: String(rp.base_rate_minor),
+            }))}
+            guests={guests}
+            reservations={reservations}
+            folios={folios}
+          />
+          <S7ReservationsFolioTools
+            propertyId={p.id}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            writable={writable}
+            reservations={reservations}
+            reservationRooms={reservationRooms}
+            roomTypes={rooms.map((r) => ({ id: r.id, name: r.name }))}
+            ratePlans={ratePlans.map((rp) => ({
+              id: rp.id,
+              code: rp.code,
+              name: rp.name,
+            }))}
+            units={units.map((u) => ({
+              id: u.id,
+              unit_code: u.unit_code,
+              name: u.name,
+              room_type_id: u.room_type_id,
+            }))}
+            folios={folios}
+            paymentIntents={paymentIntents}
+            otherProperties={properties
+              .filter((op) => op.id !== p.id)
+              .map((op) => ({ id: op.id, name: op.name }))}
+            sisterRoomTypes={sisterRoomTypes}
+          />
+        </div>
       )}
       {section === "guests" && (
-        <S2GuestWorkbench
-          propertyId={p.id}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          guests={guests}
-          templates={regTemplates}
-          cards={regCards}
-          promos={promoCodes}
-        />
+        <div className="stack-lg">
+          <S2GuestWorkbench
+            propertyId={p.id}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            guests={guests}
+            templates={regTemplates}
+            cards={regCards}
+            promos={promoCodes}
+          />
+          <S7GuestsTools
+            propertyId={p.id}
+            role={p.role}
+            writable={writable}
+            guests={guests}
+          />
+        </div>
       )}
       {section === "front-desk" && (
-        <S2FrontDeskWorkbench
-          propertyId={p.id}
-          businessDate={
-            p.business_date_iso || new Date().toISOString().slice(0, 10)
-          }
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          units={units.map((u) => ({
-            id: u.id,
-            unit_code: u.unit_code,
-            name: u.name,
-            room_type_name: u.room_type_name,
-            housekeeping_status: u.housekeeping_status,
-          }))}
-          groups={groupBookings}
-          shiftsCount={shiftsCount}
-          nightAuditsCount={nightAuditsCount}
-        />
+        <div className="stack-lg">
+          <S2FrontDeskWorkbench
+            propertyId={p.id}
+            businessDate={
+              p.business_date_iso || new Date().toISOString().slice(0, 10)
+            }
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            units={units.map((u) => ({
+              id: u.id,
+              unit_code: u.unit_code,
+              name: u.name,
+              room_type_name: u.room_type_name,
+              housekeeping_status: u.housekeeping_status,
+            }))}
+            groups={groupBookings}
+            shiftsCount={shiftsCount}
+            nightAuditsCount={nightAuditsCount}
+          />
+          <S7FrontDeskTools
+            propertyId={p.id}
+            writable={writable}
+            openShifts={openShifts}
+            groups={groupBookings.map((g) => ({
+              id: g.id,
+              group_code: g.group_code,
+              name: g.name,
+            }))}
+            guests={guests.map((g) => ({ id: g.id, full_name: g.full_name }))}
+            roomTypes={rooms.map((r) => ({ id: r.id, name: r.name }))}
+          />
+        </div>
       )}
       {section === "housekeeping" && (
-        <S3HousekeepingWorkbench
-          propertyId={p.id}
-          businessDate={activeBusinessDate}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          units={units.map((u) => ({
-            id: u.id,
-            unit_code: u.unit_code,
-            name: u.name,
-            room_type_name: u.room_type_name,
-            housekeeping_status: u.housekeeping_status,
-          }))}
-          tasks={hkTasks}
-          linenItems={linenItems}
-          inHouseStays={inHouseStays}
-        />
+        <div className="stack-lg">
+          <S3HousekeepingWorkbench
+            propertyId={p.id}
+            businessDate={activeBusinessDate}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            units={units.map((u) => ({
+              id: u.id,
+              unit_code: u.unit_code,
+              name: u.name,
+              room_type_name: u.room_type_name,
+              housekeeping_status: u.housekeeping_status,
+            }))}
+            tasks={hkTasks}
+            linenItems={linenItems}
+            inHouseStays={inHouseStays}
+          />
+          <S7HousekeepingTools
+            propertyId={p.id}
+            requests={guestRequests}
+            tasks={hkTasks.map((t) => ({
+              id: t.id,
+              task_type: t.task_type,
+              status: t.status,
+            }))}
+            units={units.map((u) => ({ id: u.id, unit_code: u.unit_code }))}
+          />
+        </div>
       )}
       {section === "maintenance" && (
         <S3MaintenanceWorkbench
@@ -2105,17 +2316,53 @@ export default async function Customer({
         />
       )}
       {section === "accounting" && (
-        <S3AccountingWorkbench
-          propertyId={p.id}
-          businessDate={activeBusinessDate}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          countryCode={(p.country_code || "US").toUpperCase()}
-          locale={p.locale || "en"}
-          corporateAccounts={corporateAccounts}
-          taxInvoices={taxInvoices}
-          journals={journals}
-          aging={aging}
-        />
+        <div className="stack-lg">
+          <S3AccountingWorkbench
+            propertyId={p.id}
+            businessDate={activeBusinessDate}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            countryCode={(p.country_code || "US").toUpperCase()}
+            locale={p.locale || "en"}
+            corporateAccounts={corporateAccounts}
+            taxInvoices={taxInvoices}
+            journals={journals}
+            aging={aging}
+          />
+          <S7AccountingGstTools
+            propertyId={p.id}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            role={p.role}
+            writable={writable}
+            taxInvoices={taxInvoices.map((inv) => ({
+              id: inv.id,
+              invoice_number: inv.invoice_number,
+              buyer_name: inv.buyer_name,
+              grand_total_minor: String(inv.grand_total_minor),
+            }))}
+            corporateAccounts={corporateAccounts.map((ca) => ({
+              id: ca.id,
+              account_code: ca.account_code,
+              legal_name: ca.legal_name,
+            }))}
+            reservations={reservations.map((r) => ({
+              id: r.id,
+              confirmation_code: r.confirmation_code,
+            }))}
+            folios={folios.map((f) => ({
+              id: f.id,
+              folio_number: f.folio_number,
+              reservation_id: f.reservation_id,
+            }))}
+            paymentIntents={paymentIntents}
+            cityLedger={cityLedger}
+            vendorExpenses={vendorExpenses}
+            commissions={agentCommissions}
+            paymentLinks={paymentLinks}
+            disputes={paymentDisputes}
+            saasInvoices={saasInvoices}
+          />
+        </div>
       )}
       {section === "reports" && (
         <S3ReportsWorkbench
@@ -2129,32 +2376,49 @@ export default async function Customer({
         />
       )}
       {section === "channels" && (
-        <S4ChannelManagerWorkbench
-          propertyId={p.id}
-          businessDate={activeBusinessDate}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          locale={p.locale || "en"}
-          writable={writable}
-          schemaReady={hasS41}
-          channels={s4Channels}
-          providers={s4Providers}
-          routes={s4Routes}
-          credentials={s4Credentials}
-          rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
-          ratePlans={ratePlans.map((rp) => ({
-            id: rp.id,
-            code: rp.code,
-            name: rp.name,
-          }))}
-          roomMappings={s4RoomMappings}
-          rateMappings={s4RateMappings}
-          commercialRules={s4CommercialRules}
-          outbox={s4Outbox}
-          migrations={s4Migrations}
-          reconciliations={s4Reconciliations}
-          payouts={s4Payouts}
-          healthAlerts={s4HealthAlerts}
-        />
+        <div className="stack-lg">
+          <S4ChannelManagerWorkbench
+            propertyId={p.id}
+            businessDate={activeBusinessDate}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            writable={writable}
+            schemaReady={hasS41}
+            channels={s4Channels}
+            providers={s4Providers}
+            routes={s4Routes}
+            credentials={s4Credentials}
+            rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+            ratePlans={ratePlans.map((rp) => ({
+              id: rp.id,
+              code: rp.code,
+              name: rp.name,
+            }))}
+            roomMappings={s4RoomMappings}
+            rateMappings={s4RateMappings}
+            commercialRules={s4CommercialRules}
+            outbox={s4Outbox}
+            migrations={s4Migrations}
+            reconciliations={s4Reconciliations}
+            payouts={s4Payouts}
+            healthAlerts={s4HealthAlerts}
+          />
+          <S7GrowthChannelsEnterpriseTools
+            mode="channels"
+            propertyId={p.id}
+            writable={writable}
+            routes={s4Routes.map((r) => ({
+              id: r.id,
+              channel_name: r.channel_name,
+              provider_name: r.provider_name,
+            }))}
+            payouts={s4Payouts.map((po) => ({
+              id: String(po.id),
+              expected_payout_minor: String(po.expected_payout_minor),
+              status: String(po.status),
+            }))}
+          />
+        </div>
       )}
       {section === "revenue" && (
         <S5RevenueWorkbench
@@ -2169,40 +2433,105 @@ export default async function Customer({
         />
       )}
       {section === "messaging" && (
-        <S5MessagingLoyaltyWorkbench
-          propertyId={p.id}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          countryCode={(p.country_code || "US").toUpperCase()}
-          writable={writable}
-          schemaReady={hasS52}
-          guests={guests.map((g) => ({
-            id: g.id,
-            first_name: g.first_name,
-            last_name: g.last_name,
-          }))}
-          overview={s5GuestGrowth}
-        />
+        <div className="stack-lg">
+          <S5MessagingLoyaltyWorkbench
+            propertyId={p.id}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            countryCode={(p.country_code || "US").toUpperCase()}
+            writable={writable}
+            schemaReady={hasS52}
+            guests={guests.map((g) => ({
+              id: g.id,
+              first_name: g.first_name,
+              last_name: g.last_name,
+            }))}
+            overview={s5GuestGrowth}
+          />
+          <S7MessagingTools
+            propertyId={p.id}
+            writable={writable}
+            guests={guests.map((g) => ({ id: g.id, full_name: g.full_name }))}
+            reviews={(s5GuestGrowth?.reviews ?? []).map((rv) => ({
+              id: String(rv.id),
+              reviewer_name: String(rv.source_channel ?? "direct_survey"),
+              rating: Number(rv.overall_rating ?? 5),
+              status: String(rv.issue_status ?? "open"),
+            }))}
+            loyaltyAccounts={(s5GuestGrowth?.loyaltyAccounts ?? []).map(
+              (la) => ({
+                id: String(la.id),
+                member_number: String(la.member_code ?? la.id),
+                points_balance: Number(la.points_balance ?? 0),
+              }),
+            )}
+          />
+        </div>
       )}
       {section === "growth" && (
-        <S5GrowthDistributionWorkbench
-          propertyId={p.id}
-          businessDate={activeBusinessDate}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          locale={p.locale || "en"}
-          writable={writable}
-          schemaReady={hasS53}
-          overview={s5DistributionGrowth}
-        />
+        <div className="stack-lg">
+          <S5GrowthDistributionWorkbench
+            propertyId={p.id}
+            businessDate={activeBusinessDate}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            writable={writable}
+            schemaReady={hasS53}
+            overview={s5DistributionGrowth}
+          />
+          <S7GrowthChannelsEnterpriseTools
+            mode="growth"
+            propertyId={p.id}
+            writable={writable}
+            abandonedCarts={(s5DistributionGrowth?.abandonedCarts ?? []).map(
+              (c) => ({
+                id: String(c.id),
+                guest_email: String(c.guest_email ?? "guest"),
+                status: String(c.recovery_status ?? "abandoned"),
+              }),
+            )}
+          />
+        </div>
       )}
       {section === "pos" && (
-        <S6PosKitchenWorkbench
-          propertyId={p.id}
-          currencyCode={(p.currency_code || "USD").toUpperCase()}
-          locale={p.locale || "en"}
-          writable={writable}
-          schemaReady={hasS61}
-          overview={s6PosKitchen}
-        />
+        <div className="stack-lg">
+          <S6PosKitchenWorkbench
+            propertyId={p.id}
+            currencyCode={(p.currency_code || "USD").toUpperCase()}
+            locale={p.locale || "en"}
+            writable={writable}
+            schemaReady={hasS61}
+            overview={s6PosKitchen}
+          />
+          <S7PosDiningTools
+            propertyId={p.id}
+            writable={writable}
+            outlets={(s6PosKitchen?.outlets ?? []).map((o) => ({
+              id: String(o.id),
+              code: String(o.code),
+              name: String(o.name),
+            }))}
+            orders={(s6PosKitchen?.orders ?? []).map((o) => ({
+              id: String(o.id),
+              order_number: String(o.order_number),
+              status: String(o.status),
+              total_minor: String(o.total_minor),
+              folio_posted_line_id: o.folio_posted_line_id
+                ? String(o.folio_posted_line_id)
+                : null,
+            }))}
+            folios={folios.map((f) => ({
+              id: f.id,
+              folio_number: f.folio_number,
+            }))}
+            reservations={reservations.map((r) => ({
+              id: r.id,
+              confirmation_code: r.confirmation_code,
+              guest_name: r.guest_name,
+              check_in_iso: r.check_in_iso,
+              check_out_iso: r.check_out_iso,
+            }))}
+          />
+        </div>
       )}
       {section === "activities" && (
         <S6ActivitiesOwnerWorkbench
@@ -2227,13 +2556,26 @@ export default async function Customer({
         />
       )}
       {section === "enterprise" && (
-        <S6EnterpriseSecurityApiWorkbench
-          propertyId={p.id}
-          countryCode={(p.country_code || "US").toUpperCase()}
-          writable={writable}
-          schemaReady={hasS63}
-          overview={s6EnterpriseSecurity}
-        />
+        <div className="stack-lg">
+          <S6EnterpriseSecurityApiWorkbench
+            propertyId={p.id}
+            countryCode={(p.country_code || "US").toUpperCase()}
+            writable={writable}
+            schemaReady={hasS63}
+            overview={s6EnterpriseSecurity}
+          />
+          <S7GrowthChannelsEnterpriseTools
+            mode="enterprise"
+            propertyId={p.id}
+            writable={writable}
+            apiClients={(s6EnterpriseSecurity?.apiClients ?? []).map((c) => ({
+              id: String(c.id),
+              client_name: String(c.client_name),
+              key_prefix: String(c.key_prefix),
+              status: String(c.status),
+            }))}
+          />
+        </div>
       )}
       {section === "settings" && <AccountSecurity user={u} />}
       {section === "settings" && (

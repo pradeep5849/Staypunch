@@ -786,6 +786,33 @@ export async function GET(
           aging,
         };
       }
+      if (resource === "tax-invoice-detail") {
+        const invoiceId = z
+          .string()
+          .uuid()
+          .parse(url.searchParams.get("invoiceId"));
+        const invoice = (
+          await db.query(
+            `SELECT *, to_char(issue_date,'YYYY-MM-DD') AS issue_date_iso
+             FROM tax_invoices WHERE id=$1 AND property_id=$2`,
+            [invoiceId, pid],
+          )
+        ).rows[0];
+        if (!invoice) throw new HttpError(404, "Tax invoice not found");
+        const lines = (
+          await db.query(
+            "SELECT * FROM tax_invoice_lines WHERE tax_invoice_id=$1 AND property_id=$2 ORDER BY id ASC",
+            [invoiceId, pid],
+          )
+        ).rows;
+        const prop = (
+          await db.query(
+            "SELECT name,address,email,phone,tax_jurisdiction,currency_code,locale FROM properties WHERE id=$1",
+            [pid],
+          )
+        ).rows[0];
+        return { invoice, lines, property: prop };
+      }
       if (resource === "reports-overview") {
         const startDate =
           url.searchParams.get("startDate") ??
@@ -965,7 +992,12 @@ export async function POST(
         db,
         u,
         pid,
-        resource === "staff"
+        [
+          "staff",
+          "staff-update-role",
+          "staff-remove",
+          "staff-revoke-invite",
+        ].includes(resource)
           ? "staff.write"
           : [
                 "support",
@@ -1329,6 +1361,111 @@ export async function POST(
           recipient: d.email,
           link: accountLink("/invite", secret),
         });
+      } else if (resource === "staff-update-role") {
+        const d = z
+          .object({
+            targetUserId: z.string().uuid(),
+            role: z.enum(["owner", "manager", "staff"]),
+            customRoleId: z.string().uuid().nullable().optional(),
+          })
+          .parse(body);
+        const existing = (
+          await db.query(
+            "SELECT user_id, role FROM memberships WHERE property_id=$1 AND user_id=$2",
+            [pid, d.targetUserId],
+          )
+        ).rows[0];
+        if (!existing) throw new HttpError(404, "Team member not found");
+        if (existing.role === "owner" && d.role !== "owner") {
+          const owners = Number(
+            (
+              await db.query(
+                "SELECT count(*)::int AS c FROM memberships WHERE property_id=$1 AND role='owner'",
+                [pid],
+              )
+            ).rows[0].c,
+          );
+          if (owners <= 1) {
+            throw new HttpError(
+              400,
+              "Cannot demote the last remaining property owner",
+            );
+          }
+        }
+        const hasCustomCol = Boolean(
+          (
+            await db.query(
+              "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='memberships' AND column_name='custom_role_id'",
+            )
+          ).rowCount,
+        );
+        if (hasCustomCol && d.customRoleId) {
+          const validCustom = (
+            await db.query(
+              "SELECT id FROM custom_rbac_roles WHERE id=$1 AND property_id=$2 AND is_active=true",
+              [d.customRoleId, pid],
+            )
+          ).rows[0];
+          if (!validCustom) {
+            throw new HttpError(
+              404,
+              "Active custom RBAC role not found for this property",
+            );
+          }
+        }
+        record = (
+          hasCustomCol && d.customRoleId !== undefined
+            ? await db.query(
+                "UPDATE memberships SET role=$3, custom_role_id=$4 WHERE property_id=$1 AND user_id=$2 RETURNING *",
+                [pid, d.targetUserId, d.role, d.customRoleId],
+              )
+            : await db.query(
+                "UPDATE memberships SET role=$3 WHERE property_id=$1 AND user_id=$2 RETURNING *",
+                [pid, d.targetUserId, d.role],
+              )
+        ).rows[0];
+      } else if (resource === "staff-remove") {
+        const d = z.object({ targetUserId: z.string().uuid() }).parse(body);
+        const existing = (
+          await db.query(
+            "SELECT user_id, role FROM memberships WHERE property_id=$1 AND user_id=$2",
+            [pid, d.targetUserId],
+          )
+        ).rows[0];
+        if (!existing) throw new HttpError(404, "Team member not found");
+        if (existing.role === "owner") {
+          const owners = Number(
+            (
+              await db.query(
+                "SELECT count(*)::int AS c FROM memberships WHERE property_id=$1 AND role='owner'",
+                [pid],
+              )
+            ).rows[0].c,
+          );
+          if (owners <= 1) {
+            throw new HttpError(
+              400,
+              "Cannot remove the last remaining property owner",
+            );
+          }
+        }
+        record = (
+          await db.query(
+            "DELETE FROM memberships WHERE property_id=$1 AND user_id=$2 RETURNING user_id, role",
+            [pid, d.targetUserId],
+          )
+        ).rows[0];
+      } else if (resource === "staff-revoke-invite") {
+        const d = z.object({ invitationId: z.string().uuid() }).parse(body);
+        record = (
+          await db.query(
+            "DELETE FROM staff_invitations WHERE id=$1 AND property_id=$2 AND accepted_at IS NULL RETURNING id, email",
+            [d.invitationId, pid],
+          )
+        ).rows[0];
+        if (!record) {
+          throw new HttpError(404, "Pending invitation not found");
+        }
       } else if (resource === "support") {
         const d = z
           .object({

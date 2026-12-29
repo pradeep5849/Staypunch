@@ -216,6 +216,14 @@ try {
       "kitchen_order_tickets",
       "pos_stock_movements",
       "pos_audit_events",
+      "activity_resources",
+      "activity_bookings",
+      "banquet_venues",
+      "banquet_events",
+      "banquet_event_orders",
+      "concierge_itinerary_items",
+      "owner_portal_accounts",
+      "owner_statements_ledger",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -293,6 +301,7 @@ try {
       "loyalty_points_ledger",
       "pos_stock_movements",
       "pos_audit_events",
+      "owner_statements_ledger",
     ];
     const appendOnlyCheck = await db.query<{
       relname: string;

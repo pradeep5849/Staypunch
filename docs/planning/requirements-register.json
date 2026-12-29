@@ -3067,7 +3067,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-05: activities, spa, equipment, transport, cabana and venue inventory; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-05: activities, spa, equipment, transport, cabana and venue inventory; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-06",
@@ -3085,7 +3092,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-06: capacity slots, instructor/staff/resource conflicts and waivers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-06: capacity slots, instructor/staff/resource conflicts and waivers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-07",
@@ -3103,7 +3117,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-07: banquet/wedding/event CRM, quotations, proposals and contracts; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-07: banquet/wedding/event CRM, quotations, proposals and contracts; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-08",
@@ -3121,7 +3142,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate I-08: group blocks, catering, deposits, event orders and profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate I-08: group blocks, catering, deposits, event orders and profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "I-09",
@@ -4346,7 +4374,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-01: owner portal for villa/vacation rental managers and owner statements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-01: owner portal for villa/vacation rental managers and owner statements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-02",
@@ -4366,7 +4401,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-02: vacation ownership and timeshare accounting where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-02: vacation ownership and timeshare accounting where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-03",
@@ -4386,7 +4428,14 @@
     "auditStatus": "not_implemented",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-03: parking and vehicle services, airport transfer, concierge itinerary; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-03: parking and vehicle services, airport transfer, concierge itinerary; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "stageS6": {
+      "slice": "S6-2",
+      "status": "implemented_foundation_pending_ui_migration_and_release",
+      "implemented": "Added 8 tenant-RLS tables (activity_resources, activity_bookings, banquet_venues, banquet_events, banquet_event_orders, concierge_itinerary_items, owner_portal_accounts, and append-only owner_statements_ledger), lib/s6/activities-banquets-service.ts (capacity/time conflict prevention, mandatory waiver check, banquet venue conflict prevention, BEO workflow, profitability & owner/timeshare split ledgers), and /api/workspace endpoints.",
+      "evidence": "db/migrations/20261229100000_s6_spa_activities_banquets.sql; lib/s6/activities-banquets-service.ts; tests/s6-activities-banquets.test.ts; tests/integration/s6-activities-banquets.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-04",

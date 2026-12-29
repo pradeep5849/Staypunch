@@ -41,13 +41,13 @@ export const moduleVisibilityMap: Readonly<
   },
   "staff-roles": {
     id: "staff-roles",
-    devStatus: "In Development",
-    roadmapStages: "S1A · S1B",
-    previewPath: "/app/staff",
+    devStatus: "Ready for Internal Testing",
+    roadmapStages: "S1A · S1B · S6",
+    previewPath: "/app/enterprise",
     implementedSummary:
-      "Tenant-scoped owner/manager/staff RBAC, verified-email gates, and SMTP staff invitations.",
+      "Tenant-scoped owner/manager/staff RBAC, SMTP invitations (/app/staff), plus Stage S6 custom granular RBAC role matrices and fail-closed Enterprise SSO/SCIM boundaries (/app/enterprise).",
     pendingSummary:
-      "Custom granular role matrices and enterprise SSO/SCIM (Stage S6).",
+      "Stage S6 production database migration, IdP certification, and commercial release.",
   },
   "reports-analytics": {
     id: "reports-analytics",
@@ -207,39 +207,43 @@ export const moduleVisibilityMap: Readonly<
   },
   "restaurant-pos": {
     id: "restaurant-pos",
-    devStatus: "Not Started",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S6",
-    previewPath: null,
-    implementedSummary: "None yet (scheduled in Stage S6).",
+    previewPath: "/app/pos",
+    implementedSummary:
+      "Multi-outlet F&B POS, dining tables, menu & retail SKUs, station-routed Kitchen Order Tickets (KOT), room-charge folio posting & audited reversal, meal-plan entitlements, and append-only stock/audit ledgers (/app/pos).",
     pendingSummary:
-      "Outlet menus, KOT routing, room-charge folio posting, and kitchen billing.",
+      "Stage S6 production database migration and commercial release approval.",
   },
   "resort-activities": {
     id: "resort-activities",
-    devStatus: "Not Started",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S6",
-    previewPath: null,
-    implementedSummary: "None yet (scheduled in Stage S6).",
+    previewPath: "/app/activities",
+    implementedSummary:
+      "Spa rooms, therapists, equipment & resort activities with atomic capacity/overlap protection, mandatory safety waiver enforcement, concierge transfers/parking, and owner/timeshare payout statements (/app/activities).",
     pendingSummary:
-      "Spa/experience slots, activity booking schedules, and folio billing.",
+      "Stage S6 production database migration and commercial release approval.",
   },
   "events-banquets": {
     id: "events-banquets",
-    devStatus: "Not Started",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S6",
-    previewPath: null,
-    implementedSummary: "None yet (scheduled in Stage S6).",
+    previewPath: "/app/banquets",
+    implementedSummary:
+      "Banquet halls/lawns, venue overlap protection, wedding & conference CRM proposals, exact minor-unit profitability margin calculator, and Banquet Event Orders (BEOs) (/app/banquets).",
     pendingSummary:
-      "Banquet hall calendars, BEOs, catering packages, and event invoicing.",
+      "Stage S6 production database migration and commercial release approval.",
   },
   "qr-guest-services": {
     id: "qr-guest-services",
-    devStatus: "In Development",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S3 · S5 · S6",
-    previewPath: "/app/housekeeping",
+    previewPath: "/app/pos",
     implementedSummary:
-      "Scoped stay-bound QR guest portal (/qr/[token]), token rotation/expiry, and live housekeeping/concierge service requests.",
-    pendingSummary: "Stage S5/S6 QR upsells and in-room dining POS orders.",
+      "Scoped stay-bound QR guest portal (/qr/[token]), token rotation/expiry, housekeeping/concierge requests (/app/housekeeping), plus Stage S6 token-verified QR in-room dining POS ordering (/app/pos).",
+    pendingSummary:
+      "Stage S6 production database migration and commercial release approval.",
   },
   "payments-refunds": {
     id: "payments-refunds",
@@ -271,12 +275,13 @@ export const moduleVisibilityMap: Readonly<
   },
   "corporate-ledger": {
     id: "corporate-ledger",
-    devStatus: "In Development",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S3 · S5 · S6",
     previewPath: "/app/accounting",
     implementedSummary:
-      "Corporate accounts, folio split to city ledger, AR/AP aging buckets, and payment settlement.",
-    pendingSummary: "Stage S5/S6 corporate self-service booking portal.",
+      "Corporate accounts, folio split to city ledger, AR/AP aging buckets (/app/accounting), contracted corporate net rates (/app/growth), and Stage S6 villa/owner split statements (/app/activities).",
+    pendingSummary:
+      "Stage S6 production database migration and commercial release approval.",
   },
   "whatsapp-messaging": {
     id: "whatsapp-messaging",
@@ -334,32 +339,33 @@ export const moduleVisibilityMap: Readonly<
   },
   "multi-property": {
     id: "multi-property",
-    devStatus: "In Development",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S1A · S1B · S6",
-    previewPath: "/app/property",
+    previewPath: "/app/enterprise",
     implementedSummary:
-      "Multi-country organization/brand/property hierarchy, multi-currency owner rollups, and cross-property CRS transfers.",
-    pendingSummary: "Stage S6 franchise/white-label governance tools.",
+      "Multi-country organization/brand/property hierarchy (/app/property), multi-currency owner rollups (/app/reports), cross-property CRS transfers, plus Stage S6 franchise brand standards & regional fiscalization (/app/enterprise).",
+    pendingSummary:
+      "Stage S6 production database migration and commercial release approval.",
   },
   "integrations-api": {
     id: "integrations-api",
-    devStatus: "In Development",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S1A · S4 · S6",
-    previewPath: "/app/channels",
+    previewPath: "/app/enterprise",
     implementedSummary:
-      "D-013 connectivity provider registry, adapter contracts, encrypted credential vault, and webhook/outbox monitoring.",
+      "D-013 connectivity provider registry (/app/channels), plus Stage S6 SHA-256 Public API clients, AES-256-GCM outbound webhooks, fail-closed IoT/smart-lock boundaries, regional fiscalization, and certified integration marketplace (/app/enterprise).",
     pendingSummary:
-      "Stage S4 production DB migration and Stage S6 public developer API & OAuth apps.",
+      "Stage S6 production database migration, external partner certifications, and commercial release approval.",
   },
   "security-audit": {
     id: "security-audit",
-    devStatus: "In Development",
+    devStatus: "Ready for Internal Testing",
     roadmapStages: "S1A · S6",
-    previewPath: "/app/settings",
+    previewPath: "/app/enterprise",
     implementedSummary:
-      "138-table RLS isolation, 21 append-only ledgers, active session management, CSRF/HSTS/CSP headers, and Super Admin audit trail.",
+      "164-table RLS isolation, 25 append-only ledgers, RFC 6238 TOTP MFA with 8 single-use recovery codes, fail-closed Enterprise SSO, deterministic fraud risk scoring ledger, CSRF/HSTS/CSP headers, and Super Admin audit trail (/app/enterprise, /app/settings).",
     pendingSummary:
-      "Stage S6 enterprise MFA/SSO enforcement and compliance export packs.",
+      "Stage S6 production database migration and commercial release approval.",
   },
   "subscription-billing": {
     id: "subscription-billing",

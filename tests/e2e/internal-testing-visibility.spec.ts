@@ -66,13 +66,13 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     channelCard.getByRole("link", { name: "Open internal preview →" }),
   ).toBeVisible();
 
-  // Verify Not Started module remains disabled.
+  // Verify Stage S6 module now exposes internal testing preview while keeping commercial Coming Soon lock.
   const posCard = page.locator("#restaurant-pos");
-  await expect(posCard).toContainText("Not Started");
+  await expect(posCard).toContainText("Ready for Internal Testing");
   await expect(posCard).toContainText("Coming Soon");
   await expect(
-    posCard.getByRole("button", { name: "Not yet available" }),
-  ).toBeDisabled();
+    posCard.getByRole("link", { name: "Open internal preview →" }),
+  ).toBeVisible();
 
   // Responsive & WCAG 2.1 AA on /app/modules across 1440px, 768px, 390px.
   for (const width of [1440, 768, 390]) {

@@ -44,6 +44,12 @@ import {
   S5MessagingLoyaltyWorkbench,
   S5RevenueWorkbench,
 } from "../../../components/s5-workspace-tools";
+import {
+  S6ActivitiesOwnerWorkbench,
+  S6BanquetsEventsWorkbench,
+  S6EnterpriseSecurityApiWorkbench,
+  S6PosKitchenWorkbench,
+} from "../../../components/s6-workspace-tools";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
@@ -53,6 +59,9 @@ import { getChannelSyncHealthSummary } from "../../../lib/s4/sync-engine";
 import { computeRevenueIntelligenceSnapshot } from "../../../lib/s5/revenue-intelligence";
 import { getGuestGrowthOverview } from "../../../lib/s5/guest-growth-service";
 import { getDistributionGrowthOverview } from "../../../lib/s5/distribution-growth-service";
+import { getPosKitchenOverview } from "../../../lib/s6/pos-kitchen-service";
+import { getActivitiesBanquetsOverview } from "../../../lib/s6/activities-banquets-service";
+import { getEnterpriseSecurityApiOverview } from "../../../lib/s6/enterprise-security-api-service";
 import { Workspace } from "../../../components/workspace";
 import { PageTitle, Panel, Empty, Badge } from "../../../components/ui";
 import { Form, Field, Select, Textarea } from "../../../components/forms";
@@ -85,6 +94,10 @@ export default async function Customer({
       "revenue",
       "messaging",
       "growth",
+      "pos",
+      "activities",
+      "banquets",
+      "enterprise",
       "staff",
       "subscription",
       "modules",
@@ -151,7 +164,10 @@ export default async function Customer({
                 to_regclass('public.property_channel_routes') IS NOT NULL AS has_s41,
                 to_regclass('public.revenue_budgets') IS NOT NULL AS has_s51,
                 to_regclass('public.growth_provider_boundaries') IS NOT NULL AS has_s52,
-                to_regclass('public.contracted_partner_rates') IS NOT NULL AS has_s53`,
+                to_regclass('public.contracted_partner_rates') IS NOT NULL AS has_s53,
+                to_regclass('public.pos_outlets') IS NOT NULL AS has_s61,
+                to_regclass('public.activity_resources') IS NOT NULL AS has_s62,
+                to_regclass('public.enterprise_sso_providers') IS NOT NULL AS has_s63`,
       )
     ).rows[0];
     const units = schemaFlags.has_s1b1
@@ -614,6 +630,19 @@ export default async function Customer({
       schemaFlags.has_s53 && section === "growth"
         ? await getDistributionGrowthOverview(db, p.id)
         : null;
+    const s6PosKitchen =
+      schemaFlags.has_s61 && section === "pos"
+        ? await getPosKitchenOverview(db, p.id)
+        : null;
+    const s6ActivitiesBanquets =
+      schemaFlags.has_s62 &&
+      (section === "activities" || section === "banquets")
+        ? await getActivitiesBanquetsOverview(db, p.id)
+        : null;
+    const s6EnterpriseSecurity =
+      schemaFlags.has_s63 && section === "enterprise"
+        ? await getEnterpriseSecurityApiOverview(db, u.id, p.id)
+        : null;
     const amenities = (
       await db.query("SELECT name FROM amenities WHERE property_id=$1", [p.id])
     ).rows;
@@ -684,6 +713,9 @@ export default async function Customer({
       hasS51: schemaFlags.has_s51,
       hasS52: schemaFlags.has_s52,
       hasS53: schemaFlags.has_s53,
+      hasS61: schemaFlags.has_s61,
+      hasS62: schemaFlags.has_s62,
+      hasS63: schemaFlags.has_s63,
       s4Channels,
       s4Providers,
       s4Routes,
@@ -699,6 +731,9 @@ export default async function Customer({
       s5RevenueSnapshot,
       s5GuestGrowth,
       s5DistributionGrowth,
+      s6PosKitchen,
+      s6ActivitiesBanquets,
+      s6EnterpriseSecurity,
       amenities,
       staff,
       invitations,
@@ -762,6 +797,9 @@ export default async function Customer({
     hasS51,
     hasS52,
     hasS53,
+    hasS61,
+    hasS62,
+    hasS63,
     s4Channels,
     s4Providers,
     s4Routes,
@@ -777,6 +815,9 @@ export default async function Customer({
     s5RevenueSnapshot,
     s5GuestGrowth,
     s5DistributionGrowth,
+    s6PosKitchen,
+    s6ActivitiesBanquets,
+    s6EnterpriseSecurity,
     amenities,
     staff,
     invitations,
@@ -821,6 +862,22 @@ export default async function Customer({
     growth: [
       "Distribution, metasearch, SEO & group sales.",
       "Contracted partner rates, fail-closed Google Hotel Ads/GDS feeds, parity monitoring, ROAS campaigns, SEO JSON-LD, OTA localization and group sales pipeline (Stage S5).",
+    ],
+    pos: [
+      "F&B POS, kitchen (KOT), QR dining & retail.",
+      "Multi-outlet menus, station KOT routing, room-charge folio posting & reversals, meal-plan entitlements and append-only stock/audit ledgers (Stage S6).",
+    ],
+    activities: [
+      "Spa, resort activities, concierge & owner portal.",
+      "Resource conflict protection, mandatory safety waivers, airport/valet concierge itineraries and immutable owner/timeshare payout statements (Stage S6).",
+    ],
+    banquets: [
+      "Banquets, weddings & events CRM.",
+      "Hall/lawn overlap protection, proposals, contracts, exact minor-unit profitability tracking and Banquet Event Orders (BEOs) (Stage S6).",
+    ],
+    enterprise: [
+      "Enterprise SSO, TOTP MFA, RBAC & Public API.",
+      "RFC 6238 TOTP MFA & recovery codes, custom granular RBAC, SHA-256 Public API keys, encrypted webhooks, franchise standards, fiscalization, IoT and risk ledger (Stage S6).",
     ],
     reservations: [
       "Reservations & folio foundations.",
@@ -2171,6 +2228,47 @@ export default async function Customer({
           writable={writable}
           schemaReady={hasS53}
           overview={s5DistributionGrowth}
+        />
+      )}
+      {section === "pos" && (
+        <S6PosKitchenWorkbench
+          propertyId={p.id}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          schemaReady={hasS61}
+          overview={s6PosKitchen}
+        />
+      )}
+      {section === "activities" && (
+        <S6ActivitiesOwnerWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          schemaReady={hasS62}
+          overview={s6ActivitiesBanquets}
+        />
+      )}
+      {section === "banquets" && (
+        <S6BanquetsEventsWorkbench
+          propertyId={p.id}
+          businessDate={activeBusinessDate}
+          currencyCode={(p.currency_code || "USD").toUpperCase()}
+          locale={p.locale || "en"}
+          writable={writable}
+          schemaReady={hasS62}
+          overview={s6ActivitiesBanquets}
+        />
+      )}
+      {section === "enterprise" && (
+        <S6EnterpriseSecurityApiWorkbench
+          propertyId={p.id}
+          countryCode={(p.country_code || "US").toUpperCase()}
+          writable={writable}
+          schemaReady={hasS63}
+          overview={s6EnterpriseSecurity}
         />
       )}
       {section === "settings" && <AccountSecurity user={u} />}

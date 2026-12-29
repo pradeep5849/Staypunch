@@ -87,6 +87,8 @@ export type RatePlanPricingInput = {
   id: string;
   currencyCode: string;
   pricingMode: "tax_exclusive" | "tax_inclusive";
+  pricingBasis?: "per_room" | "per_person";
+  occupancyGuestBasis?: "adults_only" | "total_guests";
   baseRateMinor: bigint;
   baseOccupancy: number;
   extraAdultFeeMinor: bigint;
@@ -236,9 +238,78 @@ function applyAdjustment(
   return result < ZERO ? ZERO : result;
 }
 
+function resolveOccupancyAnchor(
+  plan: RatePlanPricingInput,
+  adults: number,
+  childrenCount: number,
+): {
+  anchor: bigint;
+  source: string;
+  coveredAdults: number;
+  coveredChildren: number;
+} {
+  const pricingBasis = plan.pricingBasis ?? "per_room";
+  const guestBasis = plan.occupancyGuestBasis ?? "adults_only";
+  const occCount =
+    guestBasis === "total_guests" ? adults + childrenCount : adults;
+
+  // 1. Exact occupancy matrix match (e.g. explicit rates for 1, 2, 3, 4, 5, 6+ guests).
+  //    Never double-charge extra-adult fees for guests already priced in this tier.
+  const exact = plan.occupancyPricing[String(occCount)];
+  if (exact !== undefined) {
+    return {
+      anchor: exact,
+      source: `occupancy_matrix:${occCount}`,
+      coveredAdults: adults,
+      coveredChildren: guestBasis === "total_guests" ? childrenCount : 0,
+    };
+  }
+
+  // 2. Highest configured occupancy matrix tier below requested occupancy:
+  //    charge only guests strictly above that tier.
+  const lowerTiers = Object.keys(plan.occupancyPricing)
+    .map((k) => Number(k))
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= occCount)
+    .sort((a, b) => b - a);
+  if (lowerTiers.length > 0) {
+    const highestTier = lowerTiers[0];
+    const coveredAdults = Math.min(adults, highestTier);
+    const coveredChildren =
+      guestBasis === "total_guests"
+        ? Math.min(childrenCount, Math.max(0, highestTier - coveredAdults))
+        : 0;
+    return {
+      anchor: plan.occupancyPricing[String(highestTier)],
+      source: `occupancy_matrix_tier:${highestTier}`,
+      coveredAdults,
+      coveredChildren,
+    };
+  }
+
+  // 3. Explicit per-person pricing mode: multiply base rate by billable guest count.
+  if (pricingBasis === "per_person") {
+    const billableCount = Math.max(1, occCount);
+    return {
+      anchor: plan.baseRateMinor * BigInt(billableCount),
+      source: `per_person:${guestBasis}:${billableCount}`,
+      coveredAdults: adults,
+      coveredChildren: guestBasis === "total_guests" ? childrenCount : 0,
+    };
+  }
+
+  // 4. Default per-room base rate covering baseOccupancy adults.
+  return {
+    anchor: plan.baseRateMinor,
+    source: "base_rate",
+    coveredAdults: plan.baseOccupancy,
+    coveredChildren: 0,
+  };
+}
+
 function resolvePlanNightlyBase(
   plan: RatePlanPricingInput,
   adults: number,
+  childrenCount: number,
   stayDate: string,
   rules: RateRuleInput[],
   overrides: ApprovedOverrideInput[],
@@ -247,7 +318,15 @@ function resolvePlanNightlyBase(
     rules: RateRuleInput[];
     overrides: ApprovedOverrideInput[];
   },
-): { rateMinor: bigint; source: string } {
+): {
+  rateMinor: bigint;
+  source: string;
+  coveredAdults: number;
+  coveredChildren: number;
+} {
+  // Resolve occupancy coverage up front so approved overrides and rules never double-charge.
+  const ownAnchor = resolveOccupancyAnchor(plan, adults, childrenCount);
+
   // Precedence 1: Approved override (newest version/id wins).
   const matchingOverrides = overrides
     .filter((o) => o.stayDate === stayDate)
@@ -256,16 +335,22 @@ function resolvePlanNightlyBase(
     return {
       rateMinor: matchingOverrides[0].overrideRateMinor,
       source: `approved_override:${matchingOverrides[0].id}`,
+      coveredAdults: ownAnchor.coveredAdults,
+      coveredChildren: ownAnchor.coveredChildren,
     };
   }
 
-  // Starting anchor: derived parent rate (if linked) or plan's base/occupancy rate.
-  let anchor = plan.occupancyPricing[String(adults)] ?? plan.baseRateMinor;
-  let source = "base_rate";
+  // Starting anchor: derived parent rate (if linked) or plan's occupancy / per-person / base rate.
+  let anchor = ownAnchor.anchor;
+  let source = ownAnchor.source;
+  let coveredAdults = ownAnchor.coveredAdults;
+  let coveredChildren = ownAnchor.coveredChildren;
+
   if (parentContext && plan.derivedAdjustmentType) {
     const parentResolved = resolvePlanNightlyBase(
       parentContext.plan,
       adults,
+      childrenCount,
       stayDate,
       parentContext.rules,
       parentContext.overrides,
@@ -283,6 +368,8 @@ function resolvePlanNightlyBase(
     }
     if (anchor < ZERO) anchor = ZERO;
     source = `derived_from:${parentContext.plan.id}`;
+    coveredAdults = parentResolved.coveredAdults;
+    coveredChildren = parentResolved.coveredChildren;
   }
 
   // Precedence 2..5: date_override > event > holiday > weekend > seasonal (then priority DESC, id ASC).
@@ -310,10 +397,12 @@ function resolvePlanNightlyBase(
         winner.adjustmentValue,
       ),
       source: `rule:${winner.ruleType}:${winner.name}`,
+      coveredAdults,
+      coveredChildren,
     };
   }
 
-  return { rateMinor: anchor, source };
+  return { rateMinor: anchor, source, coveredAdults, coveredChildren };
 }
 
 function computeChildAndGuestFees(
@@ -322,14 +411,22 @@ function computeChildAndGuestFees(
   childrenAges: number[],
   infants: number,
   extraBeds: number,
+  coveredAdults: number,
+  coveredChildren: number,
 ): bigint {
-  const extraAdults = Math.max(0, adults - plan.baseOccupancy);
+  const extraAdults = Math.max(0, adults - coveredAdults);
   let total =
     BigInt(extraAdults) * plan.extraAdultFeeMinor +
     BigInt(infants) * plan.infantFeeMinor +
     BigInt(extraBeds) * plan.extraBedFeeMinor;
 
-  for (const age of childrenAges) {
+  // Only bill children not already covered by a total_guests occupancy matrix or per-person base.
+  const billableChildren =
+    coveredChildren > 0
+      ? [...childrenAges].sort((a, b) => a - b).slice(coveredChildren)
+      : childrenAges;
+
+  for (const age of billableChildren) {
     const band = plan.ageBandFees.find(
       (b) => age >= b.minAge && age <= b.maxAge,
     );
@@ -623,6 +720,7 @@ export function evaluateDeterministicQuote(
     const resolved = resolvePlanNightlyBase(
       input.ratePlan,
       input.adults,
+      input.childrenAges.length,
       stayDate,
       input.rules,
       input.overrides,
@@ -636,6 +734,8 @@ export function evaluateDeterministicQuote(
         input.childrenAges,
         input.infants,
         input.extraBeds,
+        resolved.coveredAdults,
+        resolved.coveredChildren,
       ) * BigInt(input.roomsRequested);
     const taxableBase = roomRateMinor + guestFeesMinor + perNightPkgTaxable;
     const taxEval = evaluateTaxRulesForNight(
@@ -736,6 +836,8 @@ export function evaluateDeterministicQuote(
     infants: input.infants,
     extraBeds: input.extraBeds,
     roomsRequested: input.roomsRequested,
+    pricingBasis: input.ratePlan.pricingBasis ?? "per_room",
+    occupancyGuestBasis: input.ratePlan.occupancyGuestBasis ?? "adults_only",
     ratePlanVersion: input.ratePlan.version,
     parentPlanVersion: input.parentPlan?.plan.version ?? null,
     calendarVersions: stayDates.map((d) => [

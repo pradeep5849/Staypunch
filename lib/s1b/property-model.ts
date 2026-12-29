@@ -868,3 +868,255 @@ export async function upsertOtaRoomMapping(
   );
   return row;
 }
+
+export const createAdditionalPropertySchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  type: z.enum(PROPERTY_TYPES).default("hotel"),
+  email: email.or(z.literal("")).default(""),
+  phone: z.string().trim().max(40).default(""),
+  address: z.string().trim().max(500).default(""),
+  countryCode: z
+    .string()
+    .trim()
+    .refine(isValidCountryCode, "Invalid ISO 3166-1 alpha-2 country code")
+    .transform(normalizeCountryCode)
+    .optional(),
+  region: z.string().trim().max(120).default(""),
+  city: z.string().trim().max(120).default(""),
+  timezone: z
+    .string()
+    .trim()
+    .refine(isValidIanaTimeZone, "Invalid IANA timezone")
+    .optional(),
+  currencyCode: z
+    .string()
+    .trim()
+    .refine(isValidIso4217Currency, "Invalid ISO 4217 currency code")
+    .transform((c) => c.toUpperCase())
+    .optional(),
+  locale: z
+    .string()
+    .trim()
+    .refine(isValidBcp47Locale, "Invalid BCP 47 locale tag")
+    .transform(normalizeBcp47Locale)
+    .default("en"),
+  taxJurisdiction: z.string().trim().max(80).default(""),
+});
+
+export async function createAdditionalProperty(
+  db: PoolClient,
+  user: Actor,
+  role: string,
+  sourcePropertyId: string,
+  rawInput: unknown,
+) {
+  if (role !== "owner") {
+    throw new HttpError(
+      403,
+      "Only the organization owner can create additional properties",
+    );
+  }
+  const d = createAdditionalPropertySchema.parse(rawInput);
+  const src = (
+    await db.query(
+      `SELECT p.organization_id, p.status, o.owner_id
+       FROM properties p
+       JOIN organizations o ON o.id = p.organization_id
+       WHERE p.id = $1`,
+      [sourcePropertyId],
+    )
+  ).rows[0];
+  if (!src) throw new HttpError(404, "Source property not found");
+  if (src.owner_id !== user.id) {
+    throw new HttpError(
+      403,
+      "Only the organization owner can add properties to this organization",
+    );
+  }
+
+  const minorUnits = d.currencyCode ? currencyMinorUnits(d.currencyCode) : null;
+  const businessDate = d.timezone
+    ? computeBusinessDate(new Date(), d.timezone, "04:00:00")
+    : null;
+  const confirmed = Boolean(d.countryCode && d.timezone && d.currencyCode);
+  const newStatus = src.status === "active" ? "active" : "pending";
+
+  const prop = (
+    await db.query(
+      `INSERT INTO properties(
+         organization_id,name,type,email,phone,address,status,
+         country_code,region,city,timezone,currency_code,currency_minor_units,
+         locale,tax_jurisdiction,current_business_date,location_confirmed_at
+       ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+       RETURNING *`,
+      [
+        src.organization_id,
+        d.name,
+        d.type,
+        d.email,
+        d.phone,
+        d.address,
+        newStatus,
+        d.countryCode ?? null,
+        d.region,
+        d.city,
+        d.timezone ?? null,
+        d.currencyCode ?? null,
+        minorUnits,
+        d.locale,
+        d.taxJurisdiction,
+        businessDate,
+        confirmed ? new Date() : null,
+      ],
+    )
+  ).rows[0];
+
+  await db.query(
+    "INSERT INTO memberships(property_id,user_id,role) VALUES($1,$2,'owner')",
+    [prop.id, user.id],
+  );
+
+  // Mirror starter/trial subscription if a plan exists for the source property.
+  const srcSub = (
+    await db.query(
+      "SELECT plan_id FROM subscriptions WHERE property_id=$1 LIMIT 1",
+      [sourcePropertyId],
+    )
+  ).rows[0];
+  const fallbackPlan = srcSub
+    ? { id: srcSub.plan_id }
+    : (await db.query("SELECT id FROM plans ORDER BY id ASC LIMIT 1")).rows[0];
+  if (fallbackPlan?.id) {
+    await db.query(
+      "INSERT INTO subscriptions(property_id,plan_id,status,renews_at) VALUES($1,$2,'trial',now() + interval '14 days')",
+      [prop.id, fallbackPlan.id],
+    );
+  }
+
+  await audit(db, user.id, "property.create_additional", "property", prop.id);
+  return prop;
+}
+
+export async function deletePropertyImage(
+  db: PoolClient,
+  user: Actor,
+  propertyId: string,
+  imageId: string,
+) {
+  const row = (
+    await db.query(
+      "DELETE FROM property_images WHERE id=$1 AND property_id=$2 RETURNING id",
+      [imageId, propertyId],
+    )
+  ).rows[0];
+  if (!row) throw new HttpError(404, "Property image not found");
+  await audit(db, user.id, "property_image.delete", "property_image", row.id);
+  return row;
+}
+
+export const updateRoomCategorySchema = z.object({
+  roomTypeId: z.string().uuid(),
+  name: z.string().trim().min(2).max(100).optional(),
+  code: z.string().trim().max(40).nullable().optional(),
+  capacity: z.coerce.number().int().min(1).max(5000).optional(),
+  units: z.coerce.number().int().min(1).max(10000).optional(),
+  categoryKind: z.enum(CATEGORY_KINDS).optional(),
+  inventoryMode: z.enum(INVENTORY_MODES).optional(),
+  baseOccupancy: z.coerce.number().int().min(1).max(5000).optional(),
+  maxAdults: z.coerce.number().int().min(1).max(5000).optional(),
+  maxChildren: z.coerce.number().int().min(0).max(1000).optional(),
+  maxInfants: z.coerce.number().int().min(0).max(500).optional(),
+  maxExtraBeds: z.coerce.number().int().min(0).max(50).optional(),
+  ageBandOverride: ageBandSchema.nullable().optional(),
+  isAccessible: z.boolean().optional(),
+  overbookingLimit: z.coerce.number().int().min(0).max(500).optional(),
+});
+
+export async function updateRoomCategory(
+  db: PoolClient,
+  user: Actor,
+  role: string,
+  propertyId: string,
+  rawInput: unknown,
+) {
+  const d = updateRoomCategorySchema.parse(rawInput);
+  if (d.overbookingLimit !== undefined && d.overbookingLimit > 0) {
+    const prop = (
+      await db.query("SELECT overbooking_enabled FROM properties WHERE id=$1", [
+        propertyId,
+      ])
+    ).rows[0];
+    if (
+      !prop?.overbooking_enabled ||
+      (role !== "owner" && user.platform_role !== "super_admin")
+    ) {
+      throw new HttpError(
+        403,
+        "Overbooking limit cannot exceed zero unless explicitly enabled by an authorized property owner",
+      );
+    }
+  }
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const push = (col: string, val: unknown) => {
+    params.push(val);
+    sets.push(`${col}=$${params.length}`);
+  };
+  if (d.name !== undefined) push("name", d.name);
+  if (d.code !== undefined) push("code", d.code);
+  if (d.capacity !== undefined) push("capacity", d.capacity);
+  if (d.units !== undefined) push("units", d.units);
+  if (d.categoryKind !== undefined) push("category_kind", d.categoryKind);
+  if (d.inventoryMode !== undefined) push("inventory_mode", d.inventoryMode);
+  if (d.baseOccupancy !== undefined) push("base_occupancy", d.baseOccupancy);
+  if (d.maxAdults !== undefined) push("max_adults", d.maxAdults);
+  if (d.maxChildren !== undefined) push("max_children", d.maxChildren);
+  if (d.maxInfants !== undefined) push("max_infants", d.maxInfants);
+  if (d.maxExtraBeds !== undefined) push("max_extra_beds", d.maxExtraBeds);
+  if (d.ageBandOverride !== undefined)
+    push(
+      "age_band_override",
+      d.ageBandOverride ? JSON.stringify(d.ageBandOverride) : null,
+    );
+  if (d.isAccessible !== undefined) push("is_accessible", d.isAccessible);
+  if (d.overbookingLimit !== undefined)
+    push("overbooking_limit", d.overbookingLimit);
+  if (sets.length === 0) {
+    throw new HttpError(400, "No room category fields provided to update");
+  }
+  params.push(d.roomTypeId, propertyId);
+  const row = (
+    await db.query(
+      `UPDATE room_types SET ${sets.join(",")}
+       WHERE id=$${params.length - 1} AND property_id=$${params.length}
+       RETURNING *`,
+      params,
+    )
+  ).rows[0];
+  if (!row) throw new HttpError(404, "Room category not found");
+  await audit(db, user.id, "room_type.update", "room_type", row.id);
+  return row;
+}
+
+export async function deleteInventoryUnitLink(
+  db: PoolClient,
+  user: Actor,
+  propertyId: string,
+  linkId: string,
+) {
+  const row = (
+    await db.query(
+      "DELETE FROM inventory_unit_links WHERE id=$1 AND property_id=$2 RETURNING id",
+      [linkId, propertyId],
+    )
+  ).rows[0];
+  if (!row) throw new HttpError(404, "Unit link not found");
+  await audit(
+    db,
+    user.id,
+    "inventory_unit_link.delete",
+    "inventory_unit_link",
+    row.id,
+  );
+  return row;
+}

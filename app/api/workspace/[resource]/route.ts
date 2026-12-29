@@ -2,16 +2,21 @@ import { enqueueEmail, accountLink } from "../../../../lib/email/messages";
 import { z } from "zod";
 import { transaction, audit } from "../../../../lib/db";
 import { suggestPropertyLocationDefaults } from "../../../../lib/global/suggestions";
+import { addCalendarDays } from "../../../../lib/global/time";
 import {
+  createAdditionalProperty,
   createBrand,
   createBuilding,
   createFloor,
   createInventoryUnit,
   createPropertyImage,
   createRoomCategory,
+  deleteInventoryUnitLink,
+  deletePropertyImage,
   linkInventoryUnits,
   PROPERTY_TEMPLATES,
   updatePropertyGlobalProfile,
+  updateRoomCategory,
   upsertOtaRoomMapping,
 } from "../../../../lib/s1b/property-model";
 import {
@@ -38,6 +43,7 @@ import {
   requestRateOverride,
   revalidateQuote,
   reviewRateOverride,
+  updateRatePlan,
   upsertOtaRateMapping,
 } from "../../../../lib/s1b/rate-service";
 import {
@@ -339,6 +345,38 @@ export async function GET(
           startDate,
           endDate,
         );
+      }
+      if (resource === "inventory-grid") {
+        const startDate =
+          url.searchParams.get("startDate") ??
+          new Date().toISOString().slice(0, 10);
+        const days = Math.min(
+          31,
+          Math.max(1, Number(url.searchParams.get("days") ?? 14) || 14),
+        );
+        const endDate = addCalendarDays(startDate, days);
+        const roomTypes = (
+          await db.query(
+            "SELECT id, name FROM room_types WHERE property_id=$1 ORDER BY name",
+            [pid],
+          )
+        ).rows;
+        const rows = [];
+        for (const rt of roomTypes) {
+          const snap = await queryAvailabilitySnapshot(
+            db,
+            pid,
+            String(rt.id),
+            startDate,
+            endDate,
+          );
+          rows.push({
+            roomTypeId: String(rt.id),
+            roomTypeName: String(rt.name),
+            days: snap.days,
+          });
+        }
+        return { startDate, days, rows };
       }
       if (resource === "inventory-movements") {
         const rows = (
@@ -956,18 +994,36 @@ export async function POST(
           pid,
           body,
         );
+      } else if (resource === "properties-create") {
+        record = await createAdditionalProperty(db, u, access.role, pid, body);
       } else if (resource === "rooms") {
         record = await createRoomCategory(db, u, access.role, pid, body);
+      } else if (resource === "rooms-update") {
+        record = await updateRoomCategory(db, u, access.role, pid, body);
       } else if (resource === "buildings") {
         record = await createBuilding(db, u, pid, body);
       } else if (resource === "floors") {
         record = await createFloor(db, u, pid, body);
       } else if (resource === "images") {
         record = await createPropertyImage(db, u, pid, body);
+      } else if (resource === "images-delete") {
+        record = await deletePropertyImage(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.imageId),
+        );
       } else if (resource === "units") {
         record = await createInventoryUnit(db, u, pid, body);
       } else if (resource === "unit-links") {
         record = await linkInventoryUnits(db, u, pid, body);
+      } else if (resource === "unit-links-delete") {
+        record = await deleteInventoryUnitLink(
+          db,
+          u,
+          pid,
+          z.string().uuid().parse(body.linkId),
+        );
       } else if (resource === "ota-room-mappings") {
         record = await upsertOtaRoomMapping(db, u, pid, body);
       } else if (resource === "inventory-capacity") {
@@ -1008,6 +1064,8 @@ export async function POST(
         record = await expireStaleHolds(db, u, pid);
       } else if (resource === "rate-plans") {
         record = await createRatePlan(db, u, pid, body);
+      } else if (resource === "rate-plans-update") {
+        record = await updateRatePlan(db, u, pid, body);
       } else if (resource === "rate-rules") {
         record = await createRateRule(db, u, pid, body);
       } else if (resource === "rate-rules-copy") {

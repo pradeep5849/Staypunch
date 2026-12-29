@@ -23,10 +23,7 @@ import {
   PROPERTY_TYPES,
   UNIT_KINDS,
 } from "../../../lib/s1b/property-model";
-import {
-  GlobalOnboardingSetup,
-  QuotePreviewSimulator,
-} from "../../../components/s1b-workspace-tools";
+import { GlobalOnboardingSetup } from "../../../components/s1b-workspace-tools";
 import {
   S2FrontDeskWorkbench,
   S2GuestWorkbench,
@@ -50,6 +47,12 @@ import {
   S6EnterpriseSecurityApiWorkbench,
   S6PosKitchenWorkbench,
 } from "../../../components/s6-workspace-tools";
+import {
+  S7InventoryCalendarTools,
+  S7PropertyManagementTools,
+  S7RatesPricingTools,
+  S7RoomsManagementTools,
+} from "../../../components/s7-setup-tools";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
@@ -186,6 +189,42 @@ export default async function Customer({
           )
         ).rows
       : [];
+    const propertyImages =
+      schemaFlags.has_s1b1 && section === "property"
+        ? (
+            await db.query(
+              "SELECT id,room_type_id,url,alt_text,is_primary,sort_order FROM property_images WHERE property_id=$1 ORDER BY is_primary DESC, sort_order, created_at DESC LIMIT 60",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const brands =
+      schemaFlags.has_s1b1 && section === "property"
+        ? (
+            await db.query(
+              "SELECT id,name,code,default_locale FROM brands WHERE organization_id=$1 ORDER BY name",
+              [p.organization_id],
+            )
+          ).rows
+        : [];
+    const floors =
+      schemaFlags.has_s1b1 && section === "property"
+        ? (
+            await db.query(
+              "SELECT f.id,f.building_id,b.name AS building_name,f.label,f.level_number FROM floors f JOIN buildings b ON b.id=f.building_id WHERE f.property_id=$1 ORDER BY b.sort_order,f.level_number",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const unitLinks =
+      schemaFlags.has_s1b1 && section === "rooms"
+        ? (
+            await db.query(
+              "SELECT id,parent_unit_id,child_unit_id,link_type FROM inventory_unit_links WHERE property_id=$1 ORDER BY created_at DESC LIMIT 100",
+              [p.id],
+            )
+          ).rows
+        : [];
     const blocks = schemaFlags.has_s1b2
       ? (
           await db.query(
@@ -210,6 +249,33 @@ export default async function Customer({
           )
         ).rows
       : [];
+    const rateRules =
+      schemaFlags.has_s1b3 && section === "rates"
+        ? (
+            await db.query(
+              "SELECT id,rate_plan_id,rule_type,name,to_char(start_date,'YYYY-MM-DD') AS start_iso,to_char(end_date,'YYYY-MM-DD') AS end_iso,adjustment_mode,adjustment_value FROM rate_rules WHERE property_id=$1 AND is_active=true ORDER BY start_date DESC LIMIT 60",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const rateRestrictions =
+      schemaFlags.has_s1b3 && section === "rates"
+        ? (
+            await db.query(
+              "SELECT id,room_type_id,to_char(start_date,'YYYY-MM-DD') AS start_iso,to_char(end_date,'YYYY-MM-DD') AS end_iso,min_stay,max_stay,closed_to_arrival,closed_to_departure,stop_sell FROM rate_restrictions WHERE property_id=$1 ORDER BY start_date DESC LIMIT 60",
+              [p.id],
+            )
+          ).rows
+        : [];
+    const packages =
+      schemaFlags.has_s1b3 && section === "rates"
+        ? (
+            await db.query(
+              "SELECT id,rate_plan_id,code,name,to_char(start_date,'YYYY-MM-DD') AS start_iso,to_char(end_date,'YYYY-MM-DD') AS end_iso FROM packages WHERE property_id=$1 AND is_active=true ORDER BY code LIMIT 60",
+              [p.id],
+            )
+          ).rows
+        : [];
     const taxRules = schemaFlags.has_s1b3
       ? (
           await db.query(
@@ -682,9 +748,16 @@ export default async function Customer({
       rooms,
       units,
       buildings,
+      propertyImages,
+      brands,
+      floors,
+      unitLinks,
       blocks,
       allotments,
       ratePlans,
+      rateRules,
+      rateRestrictions,
+      packages,
       taxRules,
       overrides,
       guests,
@@ -766,9 +839,16 @@ export default async function Customer({
     rooms,
     units,
     buildings,
+    propertyImages,
+    brands,
+    floors,
+    unitLinks,
     blocks,
     allotments,
     ratePlans,
+    rateRules,
+    rateRestrictions,
+    packages,
     taxRules,
     overrides,
     guests,
@@ -1237,100 +1317,74 @@ export default async function Customer({
               </Panel>
             )}
           </div>
+          <S7PropertyManagementTools
+            property={{
+              id: p.id,
+              name: p.name,
+              type: p.type,
+              email: p.email,
+              phone: p.phone,
+              address: p.address,
+              policies: (p.policies ?? {}) as Record<string, unknown>,
+            }}
+            organizationId={p.organization_id}
+            role={p.role}
+            writable={writable}
+            roomTypes={rooms.map((r) => ({ id: r.id, name: r.name }))}
+            images={propertyImages}
+            brands={brands}
+            buildings={buildings.map((b) => ({
+              id: b.id,
+              name: b.name,
+              code: b.code ?? "",
+            }))}
+            floors={floors}
+            timezones={listIanaTimeZones()}
+            currencies={listIso4217Currencies()}
+            propertyTypes={[...PROPERTY_TYPES]}
+          />
         </>
       )}
       {section === "rooms" && (
         <>
-          <div className="dashboard-grid">
-            <Panel title="Accommodation category catalogue">
-              {rooms.length ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Category</th>
-                        <th>Kind</th>
-                        <th>Mode</th>
-                        <th>Capacity</th>
-                        <th>Units</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rooms.map((r) => (
-                        <tr key={r.id}>
-                          <td>{r.name}</td>
-                          <td>
-                            {String(r.category_kind ?? "room").replaceAll(
-                              "_",
-                              " ",
-                            )}
-                          </td>
-                          <td>
-                            {String(r.inventory_mode ?? "pooled").replaceAll(
-                              "_",
-                              " ",
-                            )}
-                          </td>
-                          <td>{r.capacity} guests</td>
-                          <td>{r.units}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <Empty
-                  title="A blank canvas for your rooms"
-                  description="Add your first room type to begin organizing your property."
-                />
-              )}
-            </Panel>
-            {writable && (
-              <Panel title="Add a room type">
-                <Form
-                  endpoint="/api/workspace/rooms"
-                  values={{ propertyId: p.id }}
-                  label="Add room type"
-                >
-                  <Field label="Room type name" name="name" />
-                  <div className="two">
-                    <Select
-                      label="Accommodation kind"
-                      name="categoryKind"
-                      options={[...CATEGORY_KINDS]}
-                      value="room"
-                    />
-                    <Select
-                      label="Inventory mode"
-                      name="inventoryMode"
-                      options={[...INVENTORY_MODES]}
-                      value="pooled"
-                    />
-                  </div>
-                  <div className="two">
-                    <Field
-                      label="Guest capacity"
-                      name="capacity"
-                      type="number"
-                      min={1}
-                      max={5000}
-                    />
-                    <Field
-                      label="Number of units"
-                      name="units"
-                      type="number"
-                      min={1}
-                      max={10000}
-                    />
-                  </div>
-                </Form>
-              </Panel>
-            )}
-          </div>
+          <S7RoomsManagementTools
+            propertyId={p.id}
+            writable={writable}
+            rooms={rooms.map((r) => ({
+              id: r.id,
+              name: r.name,
+              code: r.code ?? null,
+              category_kind: r.category_kind ?? "room",
+              inventory_mode: r.inventory_mode ?? "pooled",
+              capacity: Number(r.capacity ?? 2),
+              units: Number(r.units ?? 1),
+              base_occupancy: Number(r.base_occupancy ?? 2),
+              max_adults: Number(r.max_adults ?? r.capacity ?? 2),
+              max_children: Number(r.max_children ?? 0),
+              max_infants: Number(r.max_infants ?? 0),
+              max_extra_beds: Number(r.max_extra_beds ?? 0),
+              age_band_override: r.age_band_override ?? null,
+              is_accessible: Boolean(r.is_accessible),
+            }))}
+            units={units.map((u) => ({
+              id: u.id,
+              unit_code: u.unit_code,
+              name: u.name,
+              room_type_name: u.room_type_name,
+            }))}
+            unitLinks={unitLinks}
+            categoryKinds={[...CATEGORY_KINDS]}
+            inventoryModes={[...INVENTORY_MODES]}
+          />
           <div className="dashboard-grid">
             <Panel title="Individual inventory units">
               {units.length ? (
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Individual inventory units"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -1417,10 +1471,28 @@ export default async function Customer({
               </strong>
             </p>
           </Panel>
+          <S7InventoryCalendarTools
+            propertyId={p.id}
+            role={p.role}
+            writable={writable}
+            initialStartDate={activeBusinessDate}
+            rooms={rooms.map((r) => ({
+              id: r.id,
+              name: r.name,
+              units: Number(r.units ?? 1),
+            }))}
+            blocks={blocks}
+            overbookingEnabled={Boolean(p.overbooking_enabled)}
+          />
           <div className="dashboard-grid">
             <Panel title="Active & recent blocks (OOO / OOS / Maintenance / Owner)">
               {blocks.length ? (
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Inventory blocks"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -1495,7 +1567,12 @@ export default async function Customer({
           <div className="dashboard-grid">
             <Panel title="Inventory allotments (corporate / wholesaler / group)">
               {allotments.length ? (
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Inventory allotments"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -1603,226 +1680,113 @@ export default async function Customer({
               · Timezone: <strong>{p.timezone || "Unconfirmed"}</strong>
             </p>
           </Panel>
-          <div className="dashboard-grid">
-            <Panel title="Rate plans">
-              {ratePlans.length ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Code</th>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Channel</th>
-                        <th>Base rate</th>
+          <S7RatesPricingTools
+            propertyId={p.id}
+            currencyCode={p.currency_code}
+            locale={p.locale || "en"}
+            role={p.role}
+            writable={writable}
+            rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
+            ratePlans={ratePlans}
+            rateRules={rateRules}
+            restrictions={rateRestrictions}
+            packages={packages}
+            overrides={overrides}
+          />
+          <Panel title="Worldwide tax rules">
+            {taxRules.length ? (
+              <div
+                className="table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label="Worldwide tax rules"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Type</th>
+                      <th>Value</th>
+                      <th>Mode</th>
+                      <th>Effective</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {taxRules.map((tr) => (
+                      <tr key={tr.id}>
+                        <td>{tr.code}</td>
+                        <td>{String(tr.tax_type).replaceAll("_", " ")}</td>
+                        <td>{tr.rate_value}</td>
+                        <td>
+                          {tr.inclusion_mode}
+                          {tr.is_compound ? " (compound)" : ""}
+                        </td>
+                        <td>
+                          {tr.eff_from}
+                          {tr.eff_to ? ` → ${tr.eff_to}` : "+"}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {ratePlans.map((rp) => (
-                        <tr key={rp.id}>
-                          <td>{rp.code}</td>
-                          <td>{rp.name}</td>
-                          <td>{rp.room_type_name}</td>
-                          <td>{rp.channel_scope}</td>
-                          <td>
-                            {formatMinorCurrency(
-                              rp.base_rate_minor,
-                              rp.currency_code,
-                              p.locale || "en",
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="muted small">No rate plans created yet.</p>
-              )}
-            </Panel>
-            {writable && rooms.length > 0 && p.currency_code && (
-              <Panel title="Create rate plan">
-                <Form
-                  endpoint="/api/workspace/rate-plans"
-                  values={{ propertyId: p.id }}
-                  label="Create rate plan"
-                >
-                  <label>
-                    Room category
-                    <select name="roomTypeId" defaultValue={rooms[0].id}>
-                      {rooms.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="two">
-                    <Field label="Plan code" name="code" placeholder="BAR" />
-                    <Field
-                      label="Plan name"
-                      name="name"
-                      placeholder="Best Available Rate"
-                    />
-                  </div>
-                  <div className="two">
-                    <Select
-                      label="Channel scope"
-                      name="channelScope"
-                      options={[
-                        "all",
-                        "direct",
-                        "ota",
-                        "corporate",
-                        "wholesaler",
-                        "member",
-                      ]}
-                      value="all"
-                    />
-                    <Select
-                      label="Meal plan"
-                      name="mealPlan"
-                      options={[
-                        "room_only",
-                        "bed_and_breakfast",
-                        "half_board",
-                        "full_board",
-                        "all_inclusive",
-                        "custom",
-                      ]}
-                      value="room_only"
-                    />
-                  </div>
-                  <Field
-                    label={`Base rate (minor units in ${p.currency_code})`}
-                    name="baseRateMinor"
-                    type="number"
-                    min={0}
-                    value={10000}
-                  />
-                </Form>
-              </Panel>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="muted small">No tax rules configured yet.</p>
             )}
-          </div>
-          <div className="dashboard-grid">
-            <Panel title="Worldwide tax rules">
-              {taxRules.length ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Code</th>
-                        <th>Type</th>
-                        <th>Value</th>
-                        <th>Mode</th>
-                        <th>Effective</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {taxRules.map((tr) => (
-                        <tr key={tr.id}>
-                          <td>{tr.code}</td>
-                          <td>{String(tr.tax_type).replaceAll("_", " ")}</td>
-                          <td>{tr.rate_value}</td>
-                          <td>
-                            {tr.inclusion_mode}
-                            {tr.is_compound ? " (compound)" : ""}
-                          </td>
-                          <td>
-                            {tr.eff_from}
-                            {tr.eff_to ? ` → ${tr.eff_to}` : "+"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="muted small">No tax rules configured yet.</p>
-              )}
-              {writable && (
-                <div style={{ marginTop: 16 }}>
-                  <Form
-                    endpoint="/api/workspace/tax-rules"
-                    values={{ propertyId: p.id }}
-                    label="Add tax rule"
-                  >
-                    <div className="two">
-                      <Field
-                        label="Tax code"
-                        name="code"
-                        placeholder="VAT-10"
-                      />
-                      <Field
-                        label="Tax name"
-                        name="name"
-                        placeholder="Local VAT"
-                      />
-                    </div>
-                    <div className="two">
-                      <Select
-                        label="Tax type"
-                        name="taxType"
-                        options={[
-                          "percentage_bps",
-                          "fixed_per_night",
-                          "fixed_per_person_per_night",
-                          "fixed_per_stay",
-                          "tiered_percentage_bps",
-                        ]}
-                        value="percentage_bps"
-                      />
-                      <Field
-                        label="Rate (bps or minor units)"
-                        name="rateValue"
-                        type="number"
-                        min={0}
-                        value={1000}
-                      />
-                    </div>
-                    <div className="two">
-                      <Select
-                        label="Inclusion mode"
-                        name="inclusionMode"
-                        options={["exclusive", "inclusive"]}
-                        value="exclusive"
-                      />
-                      <Field
-                        label="Effective from"
-                        name="effectiveFrom"
-                        type="date"
-                        value="2026-01-01"
-                      />
-                    </div>
-                  </Form>
-                </div>
-              )}
-            </Panel>
-            <Panel title="Deterministic quote preview simulator">
-              <QuotePreviewSimulator
-                propertyId={p.id}
-                currencyCode={p.currency_code}
-                locale={p.locale || "en"}
-                roomTypes={rooms.map((r) => ({ id: r.id, name: r.name }))}
-                ratePlans={ratePlans.map((rp) => ({
-                  id: rp.id,
-                  code: rp.code,
-                  name: rp.name,
-                  room_type_id: rp.room_type_id,
-                }))}
-              />
-              {overrides.length > 0 && (
-                <div style={{ marginTop: 16 }}>
-                  <h3>Recent rate override requests</h3>
-                  {overrides.map((ov) => (
-                    <p key={ov.id} className="small muted">
-                      {ov.rate_plan_code} · {ov.stay_iso} · {ov.status}
-                    </p>
-                  ))}
-                </div>
-              )}
-            </Panel>
-          </div>
+            {writable && (
+              <div style={{ marginTop: 16 }}>
+                <Form
+                  endpoint="/api/workspace/tax-rules"
+                  values={{ propertyId: p.id }}
+                  label="Add tax rule"
+                >
+                  <div className="two">
+                    <Field label="Tax code" name="code" placeholder="VAT-10" />
+                    <Field
+                      label="Tax name"
+                      name="name"
+                      placeholder="Local VAT"
+                    />
+                  </div>
+                  <div className="two">
+                    <Select
+                      label="Tax type"
+                      name="taxType"
+                      options={[
+                        "percentage_bps",
+                        "fixed_per_night",
+                        "fixed_per_person_per_night",
+                        "fixed_per_stay",
+                        "tiered_percentage_bps",
+                      ]}
+                      value="percentage_bps"
+                    />
+                    <Field
+                      label="Rate (bps or minor units)"
+                      name="rateValue"
+                      type="number"
+                      min={0}
+                      value={1000}
+                    />
+                  </div>
+                  <div className="two">
+                    <Select
+                      label="Inclusion mode"
+                      name="inclusionMode"
+                      options={["exclusive", "inclusive"]}
+                      value="exclusive"
+                    />
+                    <Field
+                      label="Effective from"
+                      name="effectiveFrom"
+                      type="date"
+                      value="2026-01-01"
+                    />
+                  </div>
+                </Form>
+              </div>
+            )}
+          </Panel>
         </>
       )}
       {section === "staff" && (

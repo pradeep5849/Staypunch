@@ -58,6 +58,10 @@ export const createRatePlanSchema = z.object({
   pricingMode: z
     .enum(["tax_exclusive", "tax_inclusive"])
     .default("tax_exclusive"),
+  pricingBasis: z.enum(["per_room", "per_person"]).default("per_room"),
+  occupancyGuestBasis: z
+    .enum(["adults_only", "total_guests"])
+    .default("adults_only"),
   parentRatePlanId: z.string().uuid().nullable().optional(),
   derivedAdjustmentType: z
     .enum(["fixed_minor", "percent_bps"])
@@ -81,6 +85,45 @@ export const createRatePlanSchema = z.object({
     .default([]),
   occupancyPricing: z.record(z.string(), nonNegMinor).default({}),
   cancellationPolicy: z.record(z.string(), z.unknown()).default({}),
+});
+
+export const updateRatePlanSchema = z.object({
+  ratePlanId: z.string().uuid(),
+  name: z.string().trim().min(2).max(160).optional(),
+  mealPlan: z
+    .enum([
+      "room_only",
+      "bed_and_breakfast",
+      "half_board",
+      "full_board",
+      "all_inclusive",
+      "custom",
+    ])
+    .optional(),
+  channelScope: z
+    .enum(["all", "direct", "ota", "corporate", "wholesaler", "member"])
+    .optional(),
+  pricingMode: z.enum(["tax_exclusive", "tax_inclusive"]).optional(),
+  pricingBasis: z.enum(["per_room", "per_person"]).optional(),
+  occupancyGuestBasis: z.enum(["adults_only", "total_guests"]).optional(),
+  baseRateMinor: nonNegMinor.optional(),
+  extraAdultFeeMinor: nonNegMinor.optional(),
+  childFeeMinor: nonNegMinor.optional(),
+  infantFeeMinor: nonNegMinor.optional(),
+  extraBedFeeMinor: nonNegMinor.optional(),
+  ageBandFees: z
+    .array(
+      z.object({
+        minAge: z.number().int().min(0).max(120),
+        maxAge: z.number().int().min(0).max(120),
+        feeMinor: nonNegMinor,
+      }),
+    )
+    .max(12)
+    .optional(),
+  occupancyPricing: z.record(z.string(), nonNegMinor).optional(),
+  cancellationPolicy: z.record(z.string(), z.unknown()).optional(),
+  isActive: z.boolean().optional(),
 });
 
 export const createRateRuleSchema = z
@@ -310,38 +353,140 @@ export async function createRatePlan(
       );
     }
   }
+  const hasBasisCols = Boolean(
+    (
+      await db.query(
+        `SELECT count(*)::int AS c FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='rate_plans'
+           AND column_name IN ('pricing_basis','occupancy_guest_basis')`,
+      )
+    ).rows[0]?.c === 2,
+  );
   const row = (
-    await db.query(
-      `INSERT INTO rate_plans(
-         property_id,room_type_id,code,name,currency_code,meal_plan,channel_scope,pricing_mode,
-         parent_rate_plan_id,derived_adjustment_type,derived_adjustment_value,base_rate_minor,
-         extra_adult_fee_minor,child_fee_minor,infant_fee_minor,extra_bed_fee_minor,
-         age_band_fees,occupancy_pricing,cancellation_policy
-       ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING *`,
-      [
-        propertyId,
-        d.roomTypeId,
-        d.code,
-        d.name,
-        currencyCode,
-        d.mealPlan,
-        d.channelScope,
-        d.pricingMode,
-        d.parentRatePlanId ?? null,
-        d.derivedAdjustmentType ?? null,
-        d.derivedAdjustmentValue,
-        d.baseRateMinor,
-        d.extraAdultFeeMinor,
-        d.childFeeMinor,
-        d.infantFeeMinor,
-        d.extraBedFeeMinor,
-        JSON.stringify(d.ageBandFees),
-        JSON.stringify(d.occupancyPricing),
-        JSON.stringify(d.cancellationPolicy),
-      ],
-    )
+    hasBasisCols
+      ? await db.query(
+          `INSERT INTO rate_plans(
+             property_id,room_type_id,code,name,currency_code,meal_plan,channel_scope,pricing_mode,
+             pricing_basis,occupancy_guest_basis,
+             parent_rate_plan_id,derived_adjustment_type,derived_adjustment_value,base_rate_minor,
+             extra_adult_fee_minor,child_fee_minor,infant_fee_minor,extra_bed_fee_minor,
+             age_band_fees,occupancy_pricing,cancellation_policy
+           ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) RETURNING *`,
+          [
+            propertyId,
+            d.roomTypeId,
+            d.code,
+            d.name,
+            currencyCode,
+            d.mealPlan,
+            d.channelScope,
+            d.pricingMode,
+            d.pricingBasis,
+            d.occupancyGuestBasis,
+            d.parentRatePlanId ?? null,
+            d.derivedAdjustmentType ?? null,
+            d.derivedAdjustmentValue,
+            d.baseRateMinor,
+            d.extraAdultFeeMinor,
+            d.childFeeMinor,
+            d.infantFeeMinor,
+            d.extraBedFeeMinor,
+            JSON.stringify(d.ageBandFees),
+            JSON.stringify(d.occupancyPricing),
+            JSON.stringify(d.cancellationPolicy),
+          ],
+        )
+      : await db.query(
+          `INSERT INTO rate_plans(
+             property_id,room_type_id,code,name,currency_code,meal_plan,channel_scope,pricing_mode,
+             parent_rate_plan_id,derived_adjustment_type,derived_adjustment_value,base_rate_minor,
+             extra_adult_fee_minor,child_fee_minor,infant_fee_minor,extra_bed_fee_minor,
+             age_band_fees,occupancy_pricing,cancellation_policy
+           ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING *`,
+          [
+            propertyId,
+            d.roomTypeId,
+            d.code,
+            d.name,
+            currencyCode,
+            d.mealPlan,
+            d.channelScope,
+            d.pricingMode,
+            d.parentRatePlanId ?? null,
+            d.derivedAdjustmentType ?? null,
+            d.derivedAdjustmentValue,
+            d.baseRateMinor,
+            d.extraAdultFeeMinor,
+            d.childFeeMinor,
+            d.infantFeeMinor,
+            d.extraBedFeeMinor,
+            JSON.stringify(d.ageBandFees),
+            JSON.stringify(d.occupancyPricing),
+            JSON.stringify(d.cancellationPolicy),
+          ],
+        )
   ).rows[0];
   await audit(db, user.id, "rate_plan.create", "rate_plan", row.id);
+  return row;
+}
+
+export async function updateRatePlan(
+  db: PoolClient,
+  user: Actor,
+  propertyId: string,
+  rawInput: unknown,
+) {
+  const d = updateRatePlanSchema.parse(rawInput);
+  const hasBasisCols = Boolean(
+    (
+      await db.query(
+        `SELECT count(*)::int AS c FROM information_schema.columns
+         WHERE table_schema='public' AND table_name='rate_plans'
+           AND column_name IN ('pricing_basis','occupancy_guest_basis')`,
+      )
+    ).rows[0]?.c === 2,
+  );
+  const sets: string[] = ["version = version + 1"];
+  const params: unknown[] = [];
+  const push = (col: string, val: unknown) => {
+    params.push(val);
+    sets.push(`${col} = $${params.length}`);
+  };
+  if (d.name !== undefined) push("name", d.name);
+  if (d.mealPlan !== undefined) push("meal_plan", d.mealPlan);
+  if (d.channelScope !== undefined) push("channel_scope", d.channelScope);
+  if (d.pricingMode !== undefined) push("pricing_mode", d.pricingMode);
+  if (hasBasisCols && d.pricingBasis !== undefined)
+    push("pricing_basis", d.pricingBasis);
+  if (hasBasisCols && d.occupancyGuestBasis !== undefined)
+    push("occupancy_guest_basis", d.occupancyGuestBasis);
+  if (d.baseRateMinor !== undefined) push("base_rate_minor", d.baseRateMinor);
+  if (d.extraAdultFeeMinor !== undefined)
+    push("extra_adult_fee_minor", d.extraAdultFeeMinor);
+  if (d.childFeeMinor !== undefined) push("child_fee_minor", d.childFeeMinor);
+  if (d.infantFeeMinor !== undefined)
+    push("infant_fee_minor", d.infantFeeMinor);
+  if (d.extraBedFeeMinor !== undefined)
+    push("extra_bed_fee_minor", d.extraBedFeeMinor);
+  if (d.ageBandFees !== undefined)
+    push("age_band_fees", JSON.stringify(d.ageBandFees));
+  if (d.occupancyPricing !== undefined)
+    push("occupancy_pricing", JSON.stringify(d.occupancyPricing));
+  if (d.cancellationPolicy !== undefined)
+    push("cancellation_policy", JSON.stringify(d.cancellationPolicy));
+  if (d.isActive !== undefined) push("is_active", d.isActive);
+
+  params.push(d.ratePlanId, propertyId);
+  const row = (
+    await db.query(
+      `UPDATE rate_plans SET ${sets.join(", ")}
+       WHERE id=$${params.length - 1} AND property_id=$${params.length}
+       RETURNING *`,
+      params,
+    )
+  ).rows[0];
+  if (!row) throw new HttpError(404, "Rate plan not found");
+  await audit(db, user.id, "rate_plan.update", "rate_plan", row.id);
   return row;
 }
 
@@ -692,6 +837,12 @@ function mapRatePlanRow(
     id: String(row.id),
     currencyCode: String(row.currency_code),
     pricingMode: row.pricing_mode as "tax_exclusive" | "tax_inclusive",
+    pricingBasis:
+      row.pricing_basis === "per_person" ? "per_person" : "per_room",
+    occupancyGuestBasis:
+      row.occupancy_guest_basis === "total_guests"
+        ? "total_guests"
+        : "adults_only",
     baseRateMinor: BigInt(String(row.base_rate_minor)),
     baseOccupancy,
     extraAdultFeeMinor: BigInt(String(row.extra_adult_fee_minor ?? 0)),

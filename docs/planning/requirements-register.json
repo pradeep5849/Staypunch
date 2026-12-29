@@ -2964,7 +2964,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-01: restaurant POS, tables, orders, kitchen order tickets and menu taxes; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2989,7 +2989,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-02: room-charge posting to guest folio with reversal and settlement; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3014,7 +3014,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-03: qR in-room ordering, guest room verification and service tracking; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3039,7 +3039,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-04: buffet, meal plan, package entitlements and consumption rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3064,7 +3064,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-05: activities, spa, equipment, transport, cabana and venue inventory; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3089,7 +3089,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-06: capacity slots, instructor/staff/resource conflicts and waivers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3114,7 +3114,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-07: banquet/wedding/event CRM, quotations, proposals and contracts; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3139,7 +3139,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-08: group blocks, catering, deposits, event orders and profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3164,7 +3164,7 @@
       "qr-guest-services"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate I-09: retail POS, inventory, stock adjustments and outlet-level reporting; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4371,7 +4371,7 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-01: owner portal for villa/vacation rental managers and owner statements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4398,7 +4398,7 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-02: vacation ownership and timeshare accounting where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4425,7 +4425,7 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-03: parking and vehicle services, airport transfer, concierge itinerary; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4452,17 +4452,19 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed iot_smart_lock_boundaries (live_production_enabled=false DB CHECK) and workspace API boundary.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
     "acceptance": "Demonstrate N-04: self-service kiosks, room access and IoT/smart-lock interfaces; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "currentStatus": {
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "production_schema_verified_pending_s7_functional_audit_and_release",
       "slice": "S6-3",
       "implemented": "Added tenant-RLS iot_smart_lock_boundaries with fail-closed live_production_enabled=false DB lock, lib/s6/enterprise-security-api-service.ts, and /api/workspace/iot-boundaries endpoint.",
       "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts; components/s6-workspace-tools.tsx; tests/e2e/s6-hospitality-enterprise.spec.ts",
       "moduleReleased": false,
-      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released)."
+      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released).",
+      "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
+      "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
   },
   {
@@ -4480,17 +4482,19 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "Stage S6 Slice S6-3 implemented franchise_brand_standards table, service, and workspace API.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-05: franchise hierarchy, brand standards and central configuration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "currentStatus": {
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "production_schema_verified_pending_s7_functional_audit_and_release",
       "slice": "S6-3",
       "implemented": "Added tenant-RLS franchise_brand_standards (policy rules, compliance statuses) plus enterprise SSO, RFC 6238 TOTP MFA, custom granular RBAC, and Public API/webhook foundations.",
       "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts; components/s6-workspace-tools.tsx; tests/e2e/s6-hospitality-enterprise.spec.ts",
       "moduleReleased": false,
-      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released)."
+      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released).",
+      "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
+      "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
   },
   {
@@ -4508,17 +4512,19 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed regional_fiscalization_connectors (live_production_enabled=false DB CHECK) and workspace API.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-06: international localization and regional fiscalization connectors; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "currentStatus": {
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "production_schema_verified_pending_s7_functional_audit_and_release",
       "slice": "S6-3",
       "implemented": "Added tenant-RLS regional_fiscalization_connectors with ISO country code scoping and fail-closed live_production_enabled=false DB lock.",
       "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts; components/s6-workspace-tools.tsx; tests/e2e/s6-hospitality-enterprise.spec.ts",
       "moduleReleased": false,
-      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released)."
+      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released).",
+      "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
+      "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
   },
   {
@@ -4536,17 +4542,19 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "Stage S6 Slice S6-3 implemented deterministic fraud risk scoring and append-only risk_fraud_assessments ledger (#25).",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate N-07: fraud scoring, risk controls and consented guest identity verification; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "currentStatus": {
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "production_schema_verified_pending_s7_functional_audit_and_release",
       "slice": "S6-3",
       "implemented": "Added immutable append-only risk_fraud_assessments ledger (25th append-only ledger), deterministic scoreBookingFraudRisk (0..100 + signals + consented ID verification discount), and /api/workspace/risk-assessments endpoint.",
       "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts; components/s6-workspace-tools.tsx; tests/e2e/s6-hospitality-enterprise.spec.ts",
       "moduleReleased": false,
-      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released)."
+      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released).",
+      "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
+      "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
   },
   {
@@ -4564,17 +4572,19 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "implemented_preview_coming_soon_pending_production_migration_and_release",
+    "auditStatus": "production_schema_verified_pending_s7_functional_audit_and_release",
     "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed marketplace_partner_apps (live_production_enabled=false DB CHECK) with partner revenue-share bps and certification workflow.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
     "acceptance": "Demonstrate N-08: marketplace for certified integrations and partner revenue share; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "currentStatus": {
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "production_schema_verified_pending_s7_functional_audit_and_release",
       "slice": "S6-3",
       "implemented": "Added tenant-RLS marketplace_partner_apps with revenue_share_bps, certification_status workflow, and fail-closed live_production_enabled=false DB lock.",
       "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts; components/s6-workspace-tools.tsx; tests/e2e/s6-hospitality-enterprise.spec.ts",
       "moduleReleased": false,
-      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released)."
+      "uiPreview": "Wired into /app/pos, /app/activities, /app/banquets, and /app/enterprise with zero-downtime to_regclass guards, responsive layouts (1440px/768px/390px), WCAG 2.1 AA Playwright E2E, and 39/39 internal preview hub (0/39 commercially released).",
+      "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
+      "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
   }
 ]

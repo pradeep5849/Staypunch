@@ -47,7 +47,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Tenant-scoped owner/manager/staff RBAC, SMTP invitations (/app/staff), plus Stage S6 custom granular RBAC role matrices and fail-closed Enterprise SSO/SCIM boundaries (/app/enterprise).",
     pendingSummary:
-      "Stage S6 production database migration, IdP certification, and commercial release.",
+      "Stage S7 functional audit, IdP certification, and commercial release (S6 production DB migration 52495440812 verified live).",
   },
   "reports-analytics": {
     id: "reports-analytics",
@@ -213,7 +213,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Multi-outlet F&B POS, dining tables, menu & retail SKUs, station-routed Kitchen Order Tickets (KOT), room-charge folio posting & audited reversal, meal-plan entitlements, and append-only stock/audit ledgers (/app/pos).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "resort-activities": {
     id: "resort-activities",
@@ -223,7 +223,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Spa rooms, therapists, equipment & resort activities with atomic capacity/overlap protection, mandatory safety waiver enforcement, concierge transfers/parking, and owner/timeshare payout statements (/app/activities).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "events-banquets": {
     id: "events-banquets",
@@ -233,7 +233,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Banquet halls/lawns, venue overlap protection, wedding & conference CRM proposals, exact minor-unit profitability margin calculator, and Banquet Event Orders (BEOs) (/app/banquets).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "qr-guest-services": {
     id: "qr-guest-services",
@@ -243,7 +243,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Scoped stay-bound QR guest portal (/qr/[token]), token rotation/expiry, housekeeping/concierge requests (/app/housekeeping), plus Stage S6 token-verified QR in-room dining POS ordering (/app/pos).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "payments-refunds": {
     id: "payments-refunds",
@@ -281,7 +281,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Corporate accounts, folio split to city ledger, AR/AP aging buckets (/app/accounting), contracted corporate net rates (/app/growth), and Stage S6 villa/owner split statements (/app/activities).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "whatsapp-messaging": {
     id: "whatsapp-messaging",
@@ -345,7 +345,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "Multi-country organization/brand/property hierarchy (/app/property), multi-currency owner rollups (/app/reports), cross-property CRS transfers, plus Stage S6 franchise brand standards & regional fiscalization (/app/enterprise).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "integrations-api": {
     id: "integrations-api",
@@ -355,7 +355,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "D-013 connectivity provider registry (/app/channels), plus Stage S6 SHA-256 Public API clients, AES-256-GCM outbound webhooks, fail-closed IoT/smart-lock boundaries, regional fiscalization, and certified integration marketplace (/app/enterprise).",
     pendingSummary:
-      "Stage S6 production database migration, external partner certifications, and commercial release approval.",
+      "Stage S7 functional audit, external partner certifications, and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "security-audit": {
     id: "security-audit",
@@ -365,7 +365,7 @@ export const moduleVisibilityMap: Readonly<
     implementedSummary:
       "164-table RLS isolation, 25 append-only ledgers, RFC 6238 TOTP MFA with 8 single-use recovery codes, fail-closed Enterprise SSO, deterministic fraud risk scoring ledger, CSRF/HSTS/CSP headers, and Super Admin audit trail (/app/enterprise, /app/settings).",
     pendingSummary:
-      "Stage S6 production database migration and commercial release approval.",
+      "Stage S7 complete functional audit and commercial release approval (S6 production DB migration 52495440812 verified live).",
   },
   "subscription-billing": {
     id: "subscription-billing",

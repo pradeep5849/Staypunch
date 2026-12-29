@@ -49,7 +49,7 @@ export async function AccountSecurity({ user }: { user: Actor }) {
       <Panel title="Active sessions">
         <p className="small muted">
           Revocation applies immediately. Times shown in India Standard Time.
-          Device identification and MFA remain future work.
+          TOTP MFA challenges are enforced at sign-in once verified.
         </p>
         {sessions.map((s) => (
           <div className="record" key={s.id}>

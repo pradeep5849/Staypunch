@@ -1,0 +1,1678 @@
+{
+  "generatedAt": "2026-12-29T18:20:48.340Z",
+  "baselineCommit": "403c700",
+  "totalWorkspaceResources": 207,
+  "totalAdminResources": 10,
+  "byPostS7Status": {
+    "wired_in_ui": 181,
+    "server_rendered_or_internal": 4,
+    "integration_only": 21,
+    "missing_user_facing_ui": 1
+  },
+  "remainingMissingUserFacing": [
+    {
+      "name": "inventory-holds-commit",
+      "classification": "user_facing",
+      "baseStatus": "missing_ui_planned_s7",
+      "methods": ["POST"]
+    }
+  ],
+  "workspaceResources": [
+    {
+      "index": 1,
+      "resource": "abandoned-carts",
+      "endpoint": "/api/workspace/abandoned-carts",
+      "classification": "internal_automation",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 2,
+      "resource": "abandoned-carts-recover",
+      "endpoint": "/api/workspace/abandoned-carts-recover",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 3,
+      "resource": "accounting",
+      "endpoint": "/api/workspace/accounting",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 4,
+      "resource": "accounting-journals",
+      "endpoint": "/api/workspace/accounting-journals",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 5,
+      "resource": "activities-banquets-overview",
+      "endpoint": "/api/workspace/activities-banquets-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 6,
+      "resource": "activity-bookings",
+      "endpoint": "/api/workspace/activity-bookings",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 7,
+      "resource": "activity-resources",
+      "endpoint": "/api/workspace/activity-resources",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 8,
+      "resource": "agent-commissions",
+      "endpoint": "/api/workspace/agent-commissions",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 9,
+      "resource": "agent-commissions-reconcile",
+      "endpoint": "/api/workspace/agent-commissions-reconcile",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 10,
+      "resource": "ai-concierge-ask",
+      "endpoint": "/api/workspace/ai-concierge-ask",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 11,
+      "resource": "apply-template",
+      "endpoint": "/api/workspace/apply-template",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 12,
+      "resource": "banquet-event-orders",
+      "endpoint": "/api/workspace/banquet-event-orders",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 13,
+      "resource": "banquet-events",
+      "endpoint": "/api/workspace/banquet-events",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 14,
+      "resource": "banquet-venues",
+      "endpoint": "/api/workspace/banquet-venues",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 15,
+      "resource": "brands",
+      "endpoint": "/api/workspace/brands",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 16,
+      "resource": "buildings",
+      "endpoint": "/api/workspace/buildings",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 17,
+      "resource": "cash-bank-ledger",
+      "endpoint": "/api/workspace/cash-bank-ledger",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 18,
+      "resource": "channel-ari-sync",
+      "endpoint": "/api/workspace/channel-ari-sync",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 19,
+      "resource": "channel-commercial-rules",
+      "endpoint": "/api/workspace/channel-commercial-rules",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 20,
+      "resource": "channel-content-sync",
+      "endpoint": "/api/workspace/channel-content-sync",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 21,
+      "resource": "channel-dlq-replay",
+      "endpoint": "/api/workspace/channel-dlq-replay",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 22,
+      "resource": "channel-inbound-event",
+      "endpoint": "/api/workspace/channel-inbound-event",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 23,
+      "resource": "channel-outbox-process",
+      "endpoint": "/api/workspace/channel-outbox-process",
+      "classification": "internal_automation",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 24,
+      "resource": "channel-payout-reconcile",
+      "endpoint": "/api/workspace/channel-payout-reconcile",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 25,
+      "resource": "channel-poll",
+      "endpoint": "/api/workspace/channel-poll",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 26,
+      "resource": "channel-rate-mappings",
+      "endpoint": "/api/workspace/channel-rate-mappings",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 27,
+      "resource": "channel-reconcile",
+      "endpoint": "/api/workspace/channel-reconcile",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 28,
+      "resource": "channel-room-mappings",
+      "endpoint": "/api/workspace/channel-room-mappings",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 29,
+      "resource": "channel-route-migrate",
+      "endpoint": "/api/workspace/channel-route-migrate",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 30,
+      "resource": "channel-routes",
+      "endpoint": "/api/workspace/channel-routes",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 31,
+      "resource": "channel-sync-health",
+      "endpoint": "/api/workspace/channel-sync-health",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 32,
+      "resource": "channels-overview",
+      "endpoint": "/api/workspace/channels-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 33,
+      "resource": "city-ledger-payment",
+      "endpoint": "/api/workspace/city-ledger-payment",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 34,
+      "resource": "competitor-rates",
+      "endpoint": "/api/workspace/competitor-rates",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 35,
+      "resource": "concierge-itinerary",
+      "endpoint": "/api/workspace/concierge-itinerary",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 36,
+      "resource": "contracted-partner-rates",
+      "endpoint": "/api/workspace/contracted-partner-rates",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 37,
+      "resource": "corporate-accounts",
+      "endpoint": "/api/workspace/corporate-accounts",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 38,
+      "resource": "custom-rbac-roles",
+      "endpoint": "/api/workspace/custom-rbac-roles",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 39,
+      "resource": "demand-events",
+      "endpoint": "/api/workspace/demand-events",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 40,
+      "resource": "digital-checkin",
+      "endpoint": "/api/workspace/digital-checkin",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 41,
+      "resource": "distribution-growth-overview",
+      "endpoint": "/api/workspace/distribution-growth-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 42,
+      "resource": "dynamic-pricing-rules",
+      "endpoint": "/api/workspace/dynamic-pricing-rules",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 43,
+      "resource": "enterprise-security-overview",
+      "endpoint": "/api/workspace/enterprise-security-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 44,
+      "resource": "enterprise-sso",
+      "endpoint": "/api/workspace/enterprise-sso",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 45,
+      "resource": "fiscalization-connectors",
+      "endpoint": "/api/workspace/fiscalization-connectors",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 46,
+      "resource": "floors",
+      "endpoint": "/api/workspace/floors",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 47,
+      "resource": "folio-detail",
+      "endpoint": "/api/workspace/folio-detail",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 48,
+      "resource": "folio-line-items",
+      "endpoint": "/api/workspace/folio-line-items",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 49,
+      "resource": "folio-reverse",
+      "endpoint": "/api/workspace/folio-reverse",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 50,
+      "resource": "folio-split",
+      "endpoint": "/api/workspace/folio-split",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 51,
+      "resource": "folios",
+      "endpoint": "/api/workspace/folios",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 52,
+      "resource": "folios-open",
+      "endpoint": "/api/workspace/folios-open",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 53,
+      "resource": "forecast-backtest",
+      "endpoint": "/api/workspace/forecast-backtest",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 54,
+      "resource": "franchise-standards",
+      "endpoint": "/api/workspace/franchise-standards",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 55,
+      "resource": "front-desk",
+      "endpoint": "/api/workspace/front-desk",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 56,
+      "resource": "front-desk-incidents",
+      "endpoint": "/api/workspace/front-desk-incidents",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 57,
+      "resource": "front-desk-shift-close",
+      "endpoint": "/api/workspace/front-desk-shift-close",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 58,
+      "resource": "front-desk-shift-open",
+      "endpoint": "/api/workspace/front-desk-shift-open",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 59,
+      "resource": "group-bookings",
+      "endpoint": "/api/workspace/group-bookings",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 60,
+      "resource": "group-bookings-bulk",
+      "endpoint": "/api/workspace/group-bookings-bulk",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 61,
+      "resource": "group-sales-leads",
+      "endpoint": "/api/workspace/group-sales-leads",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 62,
+      "resource": "guest-anonymize",
+      "endpoint": "/api/workspace/guest-anonymize",
+      "classification": "intentionally_restricted",
+      "baselineUiStatus": "restricted_owner_only_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 63,
+      "resource": "guest-consents",
+      "endpoint": "/api/workspace/guest-consents",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 64,
+      "resource": "guest-duplicates",
+      "endpoint": "/api/workspace/guest-duplicates",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 65,
+      "resource": "guest-growth-overview",
+      "endpoint": "/api/workspace/guest-growth-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 66,
+      "resource": "guest-journeys",
+      "endpoint": "/api/workspace/guest-journeys",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 67,
+      "resource": "guest-merge",
+      "endpoint": "/api/workspace/guest-merge",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 68,
+      "resource": "guest-messages-dispatch",
+      "endpoint": "/api/workspace/guest-messages-dispatch",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 69,
+      "resource": "guest-notes",
+      "endpoint": "/api/workspace/guest-notes",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 70,
+      "resource": "guest-requests",
+      "endpoint": "/api/workspace/guest-requests",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 71,
+      "resource": "guest-requests-update",
+      "endpoint": "/api/workspace/guest-requests-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 72,
+      "resource": "guest-reviews",
+      "endpoint": "/api/workspace/guest-reviews",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 73,
+      "resource": "guest-reviews-resolve",
+      "endpoint": "/api/workspace/guest-reviews-resolve",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 74,
+      "resource": "guests",
+      "endpoint": "/api/workspace/guests",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 75,
+      "resource": "guests-update",
+      "endpoint": "/api/workspace/guests-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 76,
+      "resource": "hierarchy",
+      "endpoint": "/api/workspace/hierarchy",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 77,
+      "resource": "housekeeping",
+      "endpoint": "/api/workspace/housekeeping",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 78,
+      "resource": "housekeeping-tasks",
+      "endpoint": "/api/workspace/housekeeping-tasks",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 79,
+      "resource": "housekeeping-tasks-update",
+      "endpoint": "/api/workspace/housekeeping-tasks-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 80,
+      "resource": "housekeeping-transition",
+      "endpoint": "/api/workspace/housekeeping-transition",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 81,
+      "resource": "images",
+      "endpoint": "/api/workspace/images",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 82,
+      "resource": "images-delete",
+      "endpoint": "/api/workspace/images-delete",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 83,
+      "resource": "import-csv",
+      "endpoint": "/api/workspace/import-csv",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 84,
+      "resource": "inventory-allotments",
+      "endpoint": "/api/workspace/inventory-allotments",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 85,
+      "resource": "inventory-allotments-release",
+      "endpoint": "/api/workspace/inventory-allotments-release",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 86,
+      "resource": "inventory-availability",
+      "endpoint": "/api/workspace/inventory-availability",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 87,
+      "resource": "inventory-blocks",
+      "endpoint": "/api/workspace/inventory-blocks",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 88,
+      "resource": "inventory-blocks-release",
+      "endpoint": "/api/workspace/inventory-blocks-release",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 89,
+      "resource": "inventory-capacity",
+      "endpoint": "/api/workspace/inventory-capacity",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 90,
+      "resource": "inventory-grid",
+      "endpoint": "/api/workspace/inventory-grid",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 91,
+      "resource": "inventory-holds",
+      "endpoint": "/api/workspace/inventory-holds",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 92,
+      "resource": "inventory-holds-commit",
+      "endpoint": "/api/workspace/inventory-holds-commit",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "missing_user_facing_ui"
+    },
+    {
+      "index": 93,
+      "resource": "inventory-holds-expire",
+      "endpoint": "/api/workspace/inventory-holds-expire",
+      "classification": "internal_automation",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "internal_automation_backend"
+    },
+    {
+      "index": 94,
+      "resource": "inventory-holds-release",
+      "endpoint": "/api/workspace/inventory-holds-release",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 95,
+      "resource": "inventory-movements",
+      "endpoint": "/api/workspace/inventory-movements",
+      "classification": "internal_automation",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "internal_automation_backend"
+    },
+    {
+      "index": 96,
+      "resource": "inventory-overbooking",
+      "endpoint": "/api/workspace/inventory-overbooking",
+      "classification": "intentionally_restricted",
+      "baselineUiStatus": "restricted_owner_only_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 97,
+      "resource": "iot-boundaries",
+      "endpoint": "/api/workspace/iot-boundaries",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 98,
+      "resource": "knowledge-base",
+      "endpoint": "/api/workspace/knowledge-base",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 99,
+      "resource": "linen-minibar-items",
+      "endpoint": "/api/workspace/linen-minibar-items",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 100,
+      "resource": "linen-minibar-movements",
+      "endpoint": "/api/workspace/linen-minibar-movements",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 101,
+      "resource": "location-suggestions",
+      "endpoint": "/api/workspace/location-suggestions",
+      "classification": "integration_only",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 102,
+      "resource": "lost-and-found",
+      "endpoint": "/api/workspace/lost-and-found",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 103,
+      "resource": "loyalty-enroll",
+      "endpoint": "/api/workspace/loyalty-enroll",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 104,
+      "resource": "loyalty-points",
+      "endpoint": "/api/workspace/loyalty-points",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 105,
+      "resource": "loyalty-program",
+      "endpoint": "/api/workspace/loyalty-program",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 106,
+      "resource": "maintenance",
+      "endpoint": "/api/workspace/maintenance",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 107,
+      "resource": "maintenance-assets",
+      "endpoint": "/api/workspace/maintenance-assets",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 108,
+      "resource": "maintenance-pm-generate",
+      "endpoint": "/api/workspace/maintenance-pm-generate",
+      "classification": "internal_automation",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 109,
+      "resource": "maintenance-tickets",
+      "endpoint": "/api/workspace/maintenance-tickets",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 110,
+      "resource": "maintenance-tickets-update",
+      "endpoint": "/api/workspace/maintenance-tickets-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 111,
+      "resource": "marketing-campaigns",
+      "endpoint": "/api/workspace/marketing-campaigns",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 112,
+      "resource": "marketplace-apps",
+      "endpoint": "/api/workspace/marketplace-apps",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 113,
+      "resource": "meal-plan-entitlements",
+      "endpoint": "/api/workspace/meal-plan-entitlements",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 114,
+      "resource": "message-templates",
+      "endpoint": "/api/workspace/message-templates",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 115,
+      "resource": "metasearch-feed-profiles",
+      "endpoint": "/api/workspace/metasearch-feed-profiles",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 116,
+      "resource": "mfa-totp-enroll",
+      "endpoint": "/api/workspace/mfa-totp-enroll",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 117,
+      "resource": "mfa-totp-verify",
+      "endpoint": "/api/workspace/mfa-totp-verify",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 118,
+      "resource": "night-audit-close",
+      "endpoint": "/api/workspace/night-audit-close",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 119,
+      "resource": "operations-sla-sweep",
+      "endpoint": "/api/workspace/operations-sla-sweep",
+      "classification": "internal_automation",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "internal_automation_backend"
+    },
+    {
+      "index": 120,
+      "resource": "ota-content-localizations",
+      "endpoint": "/api/workspace/ota-content-localizations",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 121,
+      "resource": "ota-rate-mappings",
+      "endpoint": "/api/workspace/ota-rate-mappings",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 122,
+      "resource": "ota-room-mappings",
+      "endpoint": "/api/workspace/ota-room-mappings",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 123,
+      "resource": "outbound-webhooks",
+      "endpoint": "/api/workspace/outbound-webhooks",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 124,
+      "resource": "owner-portal-accounts",
+      "endpoint": "/api/workspace/owner-portal-accounts",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 125,
+      "resource": "owner-rollup",
+      "endpoint": "/api/workspace/owner-rollup",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 126,
+      "resource": "owner-statements",
+      "endpoint": "/api/workspace/owner-statements",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 127,
+      "resource": "packages",
+      "endpoint": "/api/workspace/packages",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 128,
+      "resource": "payment-disputes",
+      "endpoint": "/api/workspace/payment-disputes",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 129,
+      "resource": "payment-disputes-update",
+      "endpoint": "/api/workspace/payment-disputes-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 130,
+      "resource": "payment-intents",
+      "endpoint": "/api/workspace/payment-intents",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 131,
+      "resource": "payment-links",
+      "endpoint": "/api/workspace/payment-links",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 132,
+      "resource": "payment-links-action",
+      "endpoint": "/api/workspace/payment-links-action",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 133,
+      "resource": "payment-reconcile",
+      "endpoint": "/api/workspace/payment-reconcile",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 134,
+      "resource": "pos-folio-post",
+      "endpoint": "/api/workspace/pos-folio-post",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 135,
+      "resource": "pos-folio-reverse",
+      "endpoint": "/api/workspace/pos-folio-reverse",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 136,
+      "resource": "pos-kitchen-overview",
+      "endpoint": "/api/workspace/pos-kitchen-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 137,
+      "resource": "pos-kot-status",
+      "endpoint": "/api/workspace/pos-kot-status",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 138,
+      "resource": "pos-menu-items",
+      "endpoint": "/api/workspace/pos-menu-items",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 139,
+      "resource": "pos-orders",
+      "endpoint": "/api/workspace/pos-orders",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 140,
+      "resource": "pos-outlets",
+      "endpoint": "/api/workspace/pos-outlets",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 141,
+      "resource": "pos-stock-adjust",
+      "endpoint": "/api/workspace/pos-stock-adjust",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 142,
+      "resource": "pos-tables",
+      "endpoint": "/api/workspace/pos-tables",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 143,
+      "resource": "price-parity-checks",
+      "endpoint": "/api/workspace/price-parity-checks",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 144,
+      "resource": "promo-codes",
+      "endpoint": "/api/workspace/promo-codes",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 145,
+      "resource": "promo-validate",
+      "endpoint": "/api/workspace/promo-validate",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 146,
+      "resource": "properties-create",
+      "endpoint": "/api/workspace/properties-create",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 147,
+      "resource": "property",
+      "endpoint": "/api/workspace/property",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 148,
+      "resource": "provider-credentials",
+      "endpoint": "/api/workspace/provider-credentials",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 149,
+      "resource": "public-api-clients",
+      "endpoint": "/api/workspace/public-api-clients",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 150,
+      "resource": "public-api-clients-revoke",
+      "endpoint": "/api/workspace/public-api-clients-revoke",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 151,
+      "resource": "qr-tokens",
+      "endpoint": "/api/workspace/qr-tokens",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 152,
+      "resource": "quote-preview",
+      "endpoint": "/api/workspace/quote-preview",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 153,
+      "resource": "quote-revalidate",
+      "endpoint": "/api/workspace/quote-revalidate",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 154,
+      "resource": "rate-overrides",
+      "endpoint": "/api/workspace/rate-overrides",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 155,
+      "resource": "rate-overrides-review",
+      "endpoint": "/api/workspace/rate-overrides-review",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 156,
+      "resource": "rate-plans",
+      "endpoint": "/api/workspace/rate-plans",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 157,
+      "resource": "rate-plans-update",
+      "endpoint": "/api/workspace/rate-plans-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 158,
+      "resource": "rate-recommendations-generate",
+      "endpoint": "/api/workspace/rate-recommendations-generate",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 159,
+      "resource": "rate-recommendations-review",
+      "endpoint": "/api/workspace/rate-recommendations-review",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 160,
+      "resource": "rate-restrictions",
+      "endpoint": "/api/workspace/rate-restrictions",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 161,
+      "resource": "rate-rules",
+      "endpoint": "/api/workspace/rate-rules",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 162,
+      "resource": "rate-rules-copy",
+      "endpoint": "/api/workspace/rate-rules-copy",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 163,
+      "resource": "rates-overview",
+      "endpoint": "/api/workspace/rates-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 164,
+      "resource": "refunds",
+      "endpoint": "/api/workspace/refunds",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 165,
+      "resource": "registration-cards",
+      "endpoint": "/api/workspace/registration-cards",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 166,
+      "resource": "registration-templates",
+      "endpoint": "/api/workspace/registration-templates",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 167,
+      "resource": "reply",
+      "endpoint": "/api/workspace/reply",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 168,
+      "resource": "report-definitions",
+      "endpoint": "/api/workspace/report-definitions",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 169,
+      "resource": "reports-export",
+      "endpoint": "/api/workspace/reports-export",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 170,
+      "resource": "reports-overview",
+      "endpoint": "/api/workspace/reports-overview",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 171,
+      "resource": "reservations",
+      "endpoint": "/api/workspace/reservations",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 172,
+      "resource": "reservations-cancel",
+      "endpoint": "/api/workspace/reservations-cancel",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 173,
+      "resource": "reservations-check-in",
+      "endpoint": "/api/workspace/reservations-check-in",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 174,
+      "resource": "reservations-check-out",
+      "endpoint": "/api/workspace/reservations-check-out",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 175,
+      "resource": "reservations-confirm",
+      "endpoint": "/api/workspace/reservations-confirm",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 176,
+      "resource": "reservations-crs-transfer",
+      "endpoint": "/api/workspace/reservations-crs-transfer",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 177,
+      "resource": "reservations-modify",
+      "endpoint": "/api/workspace/reservations-modify",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 178,
+      "resource": "reservations-no-show",
+      "endpoint": "/api/workspace/reservations-no-show",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 179,
+      "resource": "reservations-reinstate",
+      "endpoint": "/api/workspace/reservations-reinstate",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 180,
+      "resource": "reservations-room-move",
+      "endpoint": "/api/workspace/reservations-room-move",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 181,
+      "resource": "reservations-sweep-deposits",
+      "endpoint": "/api/workspace/reservations-sweep-deposits",
+      "classification": "internal_automation",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "internal_automation_backend"
+    },
+    {
+      "index": 182,
+      "resource": "revenue-budgets",
+      "endpoint": "/api/workspace/revenue-budgets",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 183,
+      "resource": "revenue-intelligence",
+      "endpoint": "/api/workspace/revenue-intelligence",
+      "classification": "integration_only",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 184,
+      "resource": "risk-assessments",
+      "endpoint": "/api/workspace/risk-assessments",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 185,
+      "resource": "room-suggestions",
+      "endpoint": "/api/workspace/room-suggestions",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 186,
+      "resource": "rooms",
+      "endpoint": "/api/workspace/rooms",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 187,
+      "resource": "rooms-update",
+      "endpoint": "/api/workspace/rooms-update",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 188,
+      "resource": "saas-dunning",
+      "endpoint": "/api/workspace/saas-dunning",
+      "classification": "intentionally_restricted",
+      "baselineUiStatus": "restricted_owner_only_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 189,
+      "resource": "saas-invoices",
+      "endpoint": "/api/workspace/saas-invoices",
+      "classification": "intentionally_restricted",
+      "baselineUiStatus": "restricted_owner_only_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 190,
+      "resource": "staff",
+      "endpoint": "/api/workspace/staff",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 191,
+      "resource": "staff-comments",
+      "endpoint": "/api/workspace/staff-comments",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 192,
+      "resource": "staff-remove",
+      "endpoint": "/api/workspace/staff-remove",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 193,
+      "resource": "staff-revoke-invite",
+      "endpoint": "/api/workspace/staff-revoke-invite",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 194,
+      "resource": "staff-update-role",
+      "endpoint": "/api/workspace/staff-update-role",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 195,
+      "resource": "support",
+      "endpoint": "/api/workspace/support",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 196,
+      "resource": "tax-invoice-detail",
+      "endpoint": "/api/workspace/tax-invoice-detail",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 197,
+      "resource": "tax-invoices",
+      "endpoint": "/api/workspace/tax-invoices",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 198,
+      "resource": "tax-rules",
+      "endpoint": "/api/workspace/tax-rules",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 199,
+      "resource": "templates",
+      "endpoint": "/api/workspace/templates",
+      "classification": "integration_only",
+      "baselineUiStatus": "backend_or_read_helper",
+      "postS7Status": "integration_only_backend"
+    },
+    {
+      "index": 200,
+      "resource": "unit-housekeeping",
+      "endpoint": "/api/workspace/unit-housekeeping",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 201,
+      "resource": "unit-links",
+      "endpoint": "/api/workspace/unit-links",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 202,
+      "resource": "unit-links-delete",
+      "endpoint": "/api/workspace/unit-links-delete",
+      "classification": "user_facing",
+      "baselineUiStatus": "added_in_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 203,
+      "resource": "units",
+      "endpoint": "/api/workspace/units",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 204,
+      "resource": "vendor-expenses",
+      "endpoint": "/api/workspace/vendor-expenses",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 205,
+      "resource": "vendor-expenses-pay",
+      "endpoint": "/api/workspace/vendor-expenses-pay",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 206,
+      "resource": "waitlist",
+      "endpoint": "/api/workspace/waitlist",
+      "classification": "user_facing",
+      "baselineUiStatus": "missing_ui_planned_s7",
+      "postS7Status": "wired_in_ui"
+    },
+    {
+      "index": 207,
+      "resource": "website-pages",
+      "endpoint": "/api/workspace/website-pages",
+      "classification": "user_facing",
+      "baselineUiStatus": "wired_in_ui",
+      "postS7Status": "wired_in_ui"
+    }
+  ]
+}

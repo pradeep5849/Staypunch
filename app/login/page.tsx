@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Brand } from "../../components/ui";
-import { Form, Field } from "../../components/forms";
+import { LoginForm } from "../../components/login-form";
 import { redirect } from "next/navigation";
 import { actor } from "../../lib/security";
 export default async function Login() {
@@ -30,23 +30,7 @@ export default async function Login() {
             Sign in to your StayPunch360 account. Authorized platform
             administrators go directly to the Super Admin dashboard.
           </p>
-          <Form endpoint="/api/auth/login" label="Sign in →">
-            <Field
-              label="Email address"
-              name="email"
-              type="email"
-              autoComplete="username"
-            />
-            <Field
-              label="Password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-            />
-            <Link href="/reset-password" className="small">
-              Forgot password?
-            </Link>
-          </Form>
+          <LoginForm />
           <p className="small">
             New here? <Link href="/register">Create a property account ›</Link>
           </p>

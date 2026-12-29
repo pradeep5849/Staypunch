@@ -10,7 +10,27 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-29 (Stage S7 Slice S7-0: Durable Functional Audit Evidence Register, 82 Screenshots & 197-Resource API-to-UI Traceability Matrix)
+## Latest checkpoint — 2026-12-29 (Stage S7 COMPLETE in Code & Isolated Acceptance: Slices S7-0..S7-4, 0 Missing User-Facing UI Gaps, Mandatory TOTP MFA & Custom RBAC Enforced — PAUSED Before Stage S7 Production DB Migration & Secret Configuration)
+
+- Date/time UTC: 2026-12-29T18:24:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Completed all five approved **Stage S7 remediation slices (`S7-0` through `S7-4`)** addressing every confirmed `P0` and `P1` finding from the 2026-12-29 functional & usability audit, preserving all **146 original requirement IDs** (`tests/scope.test.ts`), all **39 planned modules (`0/39` commercially released, `approvedReleases = {}`)**, `D-001`–`D-013`, and fail-closed external boundaries (`live_production_enabled = false`).
+- Branch: `feat/s7-4-mfa-rbac-security-and-acceptance` (from `main` `0c5247d`)
+- Pushed commit SHA (preceding `main` commit): `0c5247d` (PR #66 merge commit, `Validate` `52540057914` + `GitGuardian` PASS)
+- Completed Stage S7 PRs & Evidence:
+  - **PR #63 (`S7-0`, `7c9359a`, `Validate` `52512729362` + `GitGuardian` PASS)**: Archived complete 2026-12-29 audit baseline (`docs/audits/2026-12-29-s7-baseline/`: 82 SHA-256-indexed screenshots, raw results, 197-resource API-to-UI traceability matrix) and `docs/planning/s7-implementation-plan.md`.
+  - **PR #64 (`S7-1`, `a465eeb`, `Validate` `52529496541` + `GitGuardian` PASS)**: Fixed `P0` occupancy pricing double-charge bug (`lib/s1b/pricing-engine.ts`), added `per_room`/`per_person` & `1..6+` occupancy pricing modes, added `20261229140000_s7_pricing_policies_rbac_mfa.sql` (`22` migrations, `164/164` RLS tables, `25` append-only ledgers, verified restore drill), built full property/multi-property/photos/policies/rooms/14-day Availability Calendar/shared-inventory/rates UI (`components/s7-setup-tools.tsx`), and added permanent unit & PostgreSQL integration regression tests.
+  - **PR #65 (`S7-2`, `e2bc2e0`, `Validate` `52531950255` + `GitGuardian` PASS)**: Built complete 4-step interactive Guest-Facing Booking Engine (`components/booking-engine-client.tsx` on `/book/[propertyId]`) with dates, 1–10 adults, children + individual child ages, extra beds, live availability & exact quotes, promo codes, 15-min atomic hold timer, sandbox deposit checkout, instant printable `#SP-...` confirmation, mobile `390px`, and `?embed=1` hotel website embed mode (`tests/e2e/s7-booking-engine.spec.ts`).
+  - **PR #66 (`S7-3`, `0c5247d`, `Validate` `52540057914` + `GitGuardian` PASS)**: Built full operational UI coverage across Reservations/Folios, Front Desk, POS room charges/reversals, QR In-Room Dining cart, Printable GST Tax Invoices (`GET /api/workspace/tax-invoice-detail`), Accounting AP/AR/commissions/cash-bank/links/disputes, Guests/CRM/GDPR, Housekeeping/Messaging/Growth/Channels/Enterprise, and owner-only Staff Role/Custom RBAC/Removal/Invite-Revocation (`components/s7-operations-tools.tsx`, `components/s7-staff-tools.tsx`, `tests/integration/s7-staff-and-operations.test.ts`).
+  - **PR #67 (`S7-4`, `feat/s7-4-mfa-rbac-security-and-acceptance`)**: Enforced 2-step RFC 6238 TOTP MFA at `/api/auth/login` → `/api/auth/mfa-verify` (no session cookie before MFA, 5-attempt lockout, single-use recovery codes, zero-downtime `sessions.mfa_verified_at` stamping, live `/app/settings` enrollment UI), enforced `custom_rbac_roles` consistently across UI/API/backend (`lib/security.ts`) with strict base-role ceiling & zero privilege escalation, added read-only `scripts/check-credential-encryption.ts` + `docs/security/credential-encryption-readiness.md`, archived post-S7 207-resource API-to-UI traceability matrix (`0` missing user-facing UI gaps) + 14 comparison screenshots (`docs/audits/2026-12-29-s7-post-remediation/`), updated `docs/planning/requirements-register.json` (preserving all 146 IDs), and verified full unit (`91/91`), PostgreSQL integration, restore drill, `0` prod npm vulnerabilities, and complete 18-step Playwright acceptance (`tests/e2e/s7-complete-hotel-lifecycle.spec.ts` + all regression suites).
+- Remaining work (**HARD STOP — Separate Explicit Owner Approval Required**):
+  1. Do NOT run `manual-database-migrate.yml` on production for `20261229140000_s7_pricing_policies_rbac_mfa.sql` until explicit owner approval is granted.
+  2. Do NOT configure or modify `STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY` in Hostinger or GitHub production secrets until explicit owner approval is granted.
+  3. Do NOT activate live OTA, payment, WhatsApp, or external integrations or commercially release any module (`0/39` released) without separate explicit owner approval.
+- Writer released: yes (after PR #67 merges cleanly on green CI + GitGuardian).
+
+## Previous checkpoint — 2026-12-29 (Stage S7 Slice S7-0: Durable Functional Audit Evidence Register, 82 Screenshots & 197-Resource API-to-UI Traceability Matrix)
 
 - Date/time UTC: 2026-12-29T11:38:00Z
 - Outgoing agent: Antigravity

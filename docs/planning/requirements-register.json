@@ -2030,12 +2030,17 @@
     "acceptance": "Demonstrate F-01: occupancy, ADR, RevPAR, TRevPAR, GOPPAR where financial inputs exist; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2058,12 +2063,17 @@
     "acceptance": "Demonstrate F-02: pickup, booking pace, lead time, length of stay, cancellation and no-show trends; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2086,12 +2096,17 @@
     "acceptance": "Demonstrate F-03: demand forecast by date, room type, segment, channel and property; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2114,12 +2129,17 @@
     "acceptance": "Demonstrate F-04: competitor rate shopping and parity monitoring from licensed data; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2142,12 +2162,17 @@
     "acceptance": "Demonstrate F-05: rate recommendations with confidence, approval and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2170,12 +2195,17 @@
     "acceptance": "Demonstrate F-06: dynamic pricing rules, minimum/maximum caps and override history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2198,12 +2228,17 @@
     "acceptance": "Demonstrate F-07: revenue heatmaps, holiday/local event overlays and budget vs actual; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2226,12 +2261,17 @@
     "acceptance": "Demonstrate F-08: channel mix, net revenue after commissions and cost of acquisition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2254,12 +2294,17 @@
     "acceptance": "Demonstrate F-09: forecast backtesting, alerts and explainable AI pricing decisions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -2282,12 +2327,17 @@
     "acceptance": "Demonstrate F-10: rate fences, corporate rates, promotions and package profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-1",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 6 tenant-RLS revenue intelligence tables (revenue_budgets, local_demand_events, competitor_rate_snapshots, dynamic_pricing_rules, rate_recommendations, append-only forecast_backtest_runs), lib/s5/revenue-intelligence.ts, and /api/workspace revenue endpoints preserving D-010 minor-unit currency safety and hard min/max pricing caps.",
       "evidence": "db/migrations/20261228180000_s5_revenue_intelligence.sql; lib/s5/revenue-intelligence.ts; tests/s5-revenue-intelligence.test.ts; tests/integration/s5-revenue-intelligence.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/revenue (S5RevenueWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3086,12 +3136,17 @@
     "acceptance": "Demonstrate J-01: whatsApp template messaging via approved provider, consent and opt-out; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3123,12 +3178,17 @@
     },
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3154,12 +3214,17 @@
     "acceptance": "Demonstrate J-03: unified inbox for permitted OTA, email, WhatsApp and guest messages; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3185,12 +3250,17 @@
     "acceptance": "Demonstrate J-04: guest segments, repeat-stay preferences and marketing attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3216,12 +3286,17 @@
     "acceptance": "Demonstrate J-05: review requests, feedback surveys, issue resolution and reputation insights; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3247,12 +3322,17 @@
     "acceptance": "Demonstrate J-06: loyalty points, tiers, referral, vouchers, member-only rates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3278,12 +3358,17 @@
     "acceptance": "Demonstrate J-07: aI chatbot with human handoff, grounded property FAQs and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3309,12 +3394,17 @@
     "acceptance": "Demonstrate J-08: aI-assisted replies, translation and knowledge-base management; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3340,12 +3430,17 @@
     "acceptance": "Demonstrate J-09: guest self-service portal, digital check-in/KYC where lawful; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3371,12 +3466,17 @@
     "acceptance": "Demonstrate J-10: kiosk, digital keys and smart-lock integrations as optional hardware features; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-2",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 11 tenant-RLS guest growth tables (fail-closed growth_provider_boundaries with live_production_enabled=false, templates, consent-enforced journeys, unified_inbox_threads, append-only unified_inbox_messages, reviews/surveys, loyalty program/accounts, append-only loyalty_points_ledger, property_knowledge_base, masked digital_checkin_submissions), lib/s5/guest-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228183000_s5_guest_growth_messaging_ai.sql; lib/s5/guest-growth-service.ts; tests/s5-guest-growth.test.ts; tests/integration/s5-guest-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/messaging (S5MessagingLoyaltyWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3400,12 +3500,17 @@
     "acceptance": "Demonstrate K-01: corporate and agent accounts, contracted net rates and commission schedules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3429,12 +3534,17 @@
     "acceptance": "Demonstrate K-02: gDS and wholesale distribution subject to commercial agreements; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3458,12 +3568,17 @@
     "acceptance": "Demonstrate K-03: google Hotel Ads/free booking links through approved partner or own approved integration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3487,12 +3602,17 @@
     "acceptance": "Demonstrate K-04: price feed accuracy, hotel content, landing-page parity and eligibility monitoring; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3516,12 +3636,17 @@
     "acceptance": "Demonstrate K-05: google Ads attribution, direct-booking ROAS and conversion funnels; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3545,12 +3670,17 @@
     "acceptance": "Demonstrate K-06: promotions, coupons, email campaigns and abandoned-cart recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3574,12 +3704,17 @@
     "acceptance": "Demonstrate K-07: hotel website builder, landing pages, SEO schema and AI-search discoverability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3603,12 +3738,17 @@
     "acceptance": "Demonstrate K-08: oTA content localization, channel promotions and content health score; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {
@@ -3632,12 +3772,17 @@
     "acceptance": "Demonstrate K-09: group/event sales pipeline and sales-team performance; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS5": {
       "slice": "S5-3",
-      "status": "implemented_preview_coming_soon_pending_production_migration_and_release",
+      "status": "verified_in_production_preview_coming_soon",
       "implemented": "Added 8 tenant-RLS distribution & growth tables (contracted_partner_rates, fail-closed metasearch_feed_profiles with live_production_enabled=false, price_parity_checks, marketing_campaigns, consent-gated abandoned_booking_carts, property_website_pages with JSON-LD SEO, ota_content_localizations with 0..100 health score, and group_sales_leads), lib/s5/distribution-growth-service.ts, and /api/workspace endpoints.",
       "evidence": "db/migrations/20261228190000_s5_distribution_growth_sales.sql; lib/s5/distribution-growth-service.ts; tests/s5-distribution-growth.test.ts; tests/integration/s5-distribution-growth.test.ts",
       "moduleReleased": false,
       "uiWorkbench": "/app/growth (S5GrowthDistributionWorkbench, zero-downtime to_regclass guarded)",
-      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)"
+      "e2eEvidence": "tests/e2e/s5-commercial-growth.spec.ts (responsive 1440/768/390px + WCAG 2.1 AA axe)",
+      "productionMigrationRunId": "52478098779",
+      "productionAdminReadinessRunId": "52478288867",
+      "productionMailerCheckRunId": "52478293509",
+      "productionSmtpCheckRunId": "52478297752",
+      "productionVerifiedAt": "2026-12-29T08:06:35Z"
     }
   },
   {

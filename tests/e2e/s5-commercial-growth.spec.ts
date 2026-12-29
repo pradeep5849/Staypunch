@@ -273,18 +273,12 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
     "accessibility violations on /app/growth",
   ).toEqual([]);
 
-  // 5. Verify /app/modules reflects S5 Ready for Internal Testing previews while 0/39 commercially released!
+  // 5. Verify /app/modules reflects S5 Verified previews while 0/39 commercially released!
   await page.goto("/app/modules");
-  await expect(page.locator("#dynamic-pricing")).toContainText(
-    "Ready for Internal Testing",
-  );
+  await expect(page.locator("#dynamic-pricing")).toContainText("Verified");
   await expect(page.locator("#dynamic-pricing")).toContainText("Coming Soon");
-  await expect(page.locator("#ai-chatbot")).toContainText(
-    "Ready for Internal Testing",
-  );
-  await expect(page.locator("#google-hotel-ads")).toContainText(
-    "Ready for Internal Testing",
-  );
+  await expect(page.locator("#ai-chatbot")).toContainText("Verified");
+  await expect(page.locator("#google-hotel-ads")).toContainText("Verified");
   await expect(page.locator("#restaurant-pos")).toContainText("Not Started");
 
   const released = (

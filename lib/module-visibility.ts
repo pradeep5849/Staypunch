@@ -51,13 +51,12 @@ export const moduleVisibilityMap: Readonly<
   },
   "reports-analytics": {
     id: "reports-analytics",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S3 · S5",
     previewPath: "/app/reports",
     implementedSummary:
       "Reconciled Daily Manager report, multi-currency Owner Rollup, formula-safe CSV/XLSX exports with SHA-256 lineage digests, plus Stage S5 TRevPAR/GOPPAR & pace analytics (/app/revenue).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "booking-engine": {
     id: "booking-engine",
@@ -89,23 +88,21 @@ export const moduleVisibilityMap: Readonly<
   },
   "group-bookings": {
     id: "group-bookings",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S2 · S5",
     previewPath: "/app/growth",
     implementedSummary:
       "Group blocks, room allocations, bulk check-in/out (/app/front-desk), plus Stage S5 group/event sales pipeline & multi-currency weighted forecast (/app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "guest-crm": {
     id: "guest-crm",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S2 · S5",
     previewPath: "/app/guests",
     implementedSummary:
       "Tenant-isolated guest profiles, duplicate merge, append-only consent ledger, registration cards, GDPR anonymization, plus Stage S5 messaging, loyalty & masked digital KYC (/app/messaging).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "inventory-management": {
     id: "inventory-management",
@@ -138,63 +135,57 @@ export const moduleVisibilityMap: Readonly<
   },
   "revenue-management": {
     id: "revenue-management",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S3 · S5",
     previewPath: "/app/revenue",
     implementedSummary:
       "Reconciled Occupancy/ADR/RevPAR/TRevPAR/GOPPAR, monthly budgets, demand event overlays, channel net-mix, and immutable forecast backtesting (/app/revenue).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "rate-shopping": {
     id: "rate-shopping",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/revenue",
     implementedSummary:
       "Licensed/manual competitor rate parity snapshots (zero scraping), parity gap tracking, and metasearch landing-page parity monitoring (/app/revenue, /app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and licensed external rate-shopping partner certification.",
+    pendingSummary: "licensed external rate-shopping partner certification.",
   },
   "rate-management": {
     id: "rate-management",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S1B · S5",
     previewPath: "/app/rates",
     implementedSummary:
       "Multi-currency rate plans, derived plans, LOS/CTA/CTD/stop-sell restrictions, worldwide tax rules, role-based override approvals, plus Stage S5 contracted corporate/agent net rates (/app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "dynamic-pricing": {
     id: "dynamic-pricing",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/revenue",
     implementedSummary:
       "Occupancy/lead-time dynamic pricing rules with hard min/max minor-unit caps, explainable recommendations, confidence scores, and approval/override audit trail (/app/revenue).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "google-hotel-ads": {
     id: "google-hotel-ads",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/growth",
     implementedSummary:
       "Fail-closed Google Hotel Ads & Free Booking Links feed profiles (live_production_enabled=false DB lock), price parity/eligibility checks, and Google Ads ROAS attribution (/app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and Google Hotel Center partner certification.",
+    pendingSummary: "Google Hotel Center partner certification.",
   },
   "gds-wholesalers": {
     id: "gds-wholesalers",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S4 · S5",
     previewPath: "/app/growth",
     implementedSummary:
       "GDS/Amadeus/Sabre/Travelport and B2B wholesaler fail-closed feed boundaries, contracted net rates, and allotment caps (/app/channels, /app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial GDS/wholesaler contracts.",
+    pendingSummary: "commercial GDS/wholesaler contracts.",
   },
   housekeeping: {
     id: "housekeeping",
@@ -289,63 +280,57 @@ export const moduleVisibilityMap: Readonly<
   },
   "whatsapp-messaging": {
     id: "whatsapp-messaging",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/messaging",
     implementedSummary:
       "Fail-closed WhatsApp BSP boundary (live_production_enabled=false), approved templates, strict opt-in/opt-out consent gates, and append-only unified inbox (/app/messaging).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and official WhatsApp BSP contract/certification.",
+    pendingSummary: "official WhatsApp BSP contract/certification.",
   },
   "whatsapp-automation": {
     id: "whatsapp-automation",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/messaging",
     implementedSummary:
       "Booking/pre-arrival/during-stay/post-stay/abandoned-cart lifecycle journeys with DB-enforced require_consent=true checks (/app/messaging).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and official WhatsApp BSP activation.",
+    pendingSummary: "official WhatsApp BSP activation.",
   },
   "ai-automation": {
     id: "ai-automation",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/messaging",
     implementedSummary:
       "Human-in-the-loop AI reply drafting, dynamic pricing rationale explanations, and forecast backtest drift alerts (/app/messaging, /app/revenue).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "ai-chatbot": {
     id: "ai-chatbot",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S5",
     previewPath: "/app/messaging",
     implementedSummary:
       "Property-grounded FAQ concierge citing authored knowledge base entries with automatic human handoff on refunds, disputes, emergencies, or unknown topics (/app/messaging).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "loyalty-promotions": {
     id: "loyalty-promotions",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S2 · S5",
     previewPath: "/app/messaging",
     implementedSummary:
       "Promo codes (/app/guests), loyalty programs, silver/gold/platinum tier promotion, referral codes, and append-only loyalty_points_ledger (/app/messaging).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "marketing-reviews": {
     id: "marketing-reviews",
-    devStatus: "Ready for Internal Testing",
+    devStatus: "Verified",
     roadmapStages: "S2 · S5",
     previewPath: "/app/growth",
     implementedSummary:
       "Post-stay review/survey resolution (/app/messaging), Google Ads ROAS & conversion funnels, consent-gated abandoned-cart recovery, Schema.org SEO builder, and OTA content health (/app/growth).",
-    pendingSummary:
-      "Stage S5 production DB migration approval and commercial release.",
+    pendingSummary: "commercial release.",
   },
   "multi-property": {
     id: "multi-property",
@@ -372,7 +357,7 @@ export const moduleVisibilityMap: Readonly<
     roadmapStages: "S1A · S6",
     previewPath: "/app/settings",
     implementedSummary:
-      "113-table RLS isolation, 18 append-only ledgers, active session management, CSRF/HSTS/CSP headers, and Super Admin audit trail.",
+      "138-table RLS isolation, 21 append-only ledgers, active session management, CSRF/HSTS/CSP headers, and Super Admin audit trail.",
     pendingSummary:
       "Stage S6 enterprise MFA/SSO enforcement and compliance export packs.",
   },

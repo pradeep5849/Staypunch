@@ -18,7 +18,9 @@ export default async function QrGuestPortalPage({
       )
     ).rows[0]?.ok;
     if (!ready) return null;
-    return verifyAndLoadGuestPortal(db, token);
+    const loaded = await verifyAndLoadGuestPortal(db, token);
+    if (!loaded) return null;
+    return loaded;
   });
   if (!portal) notFound();
 

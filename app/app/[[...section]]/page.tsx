@@ -4,7 +4,12 @@ import {
 } from "../../../components/account-security";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
-import { actor, propertyAccess } from "../../../lib/security";
+import {
+  actor,
+  canCustomRoleAccess,
+  propertyAccess,
+  type CustomRoleRecord,
+} from "../../../lib/security";
 import { transaction } from "../../../lib/db";
 import { modules } from "../../../lib/modules";
 import {
@@ -64,6 +69,7 @@ import {
   S7ReservationsFolioTools,
 } from "../../../components/s7-operations-tools";
 import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
+import { MfaSettingsCard } from "../../../components/mfa-settings-card";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
@@ -738,6 +744,52 @@ export default async function Customer({
         [p.id],
       )
     ).rows;
+    const myCustomRoleId =
+      hasCustomRoleCol && p.role !== "platform_inspector"
+        ? (staff.find((s) => s.user_id === u.id)?.custom_role_id ?? null)
+        : null;
+    let activeCustomRole: CustomRoleRecord | null = null;
+    if (myCustomRoleId && schemaFlags.has_s63) {
+      const cr = (
+        await db.query(
+          "SELECT id,role_code,role_name,base_role,permissions,is_active FROM custom_rbac_roles WHERE id=$1 AND property_id=$2",
+          [myCustomRoleId, p.id],
+        )
+      ).rows[0];
+      if (cr) {
+        activeCustomRole = {
+          id: cr.id,
+          role_code: cr.role_code,
+          role_name: cr.role_name,
+          base_role: cr.base_role,
+          permissions: Array.isArray(cr.permissions)
+            ? cr.permissions.map(String)
+            : [],
+          is_active: Boolean(cr.is_active),
+        };
+      }
+    }
+    const mfaSummary =
+      section === "settings"
+        ? {
+            verifiedCount: Number(
+              (
+                await db.query<{ c: string }>(
+                  "SELECT count(*)::text c FROM auth_factors WHERE user_id=$1 AND verified_at IS NOT NULL",
+                  [u.id],
+                )
+              ).rows[0]?.c ?? "0",
+            ),
+            unusedRecoveryCodes: Number(
+              (
+                await db.query<{ c: string }>(
+                  "SELECT count(*)::text c FROM recovery_codes WHERE user_id=$1 AND used_at IS NULL",
+                  [u.id],
+                )
+              ).rows[0]?.c ?? "0",
+            ),
+          }
+        : { verifiedCount: 0, unusedRecoveryCodes: 0 };
     const customRoles =
       schemaFlags.has_s63 && section === "staff"
         ? (
@@ -802,7 +854,7 @@ export default async function Customer({
       sisterPropIds.length > 0
         ? (
             await db.query(
-              "SELECT id,property_id,name FROM room_types WHERE property_id = ANY($1::uuid[]) AND active=true ORDER BY name",
+              "SELECT id,property_id,name FROM room_types WHERE property_id = ANY($1::uuid[]) ORDER BY name",
               [sisterPropIds],
             )
           ).rows
@@ -958,6 +1010,8 @@ export default async function Customer({
       amenities,
       staff,
       customRoles,
+      activeCustomRole,
+      mfaSummary,
       invitations,
       subscription,
       tickets,
@@ -1061,12 +1115,43 @@ export default async function Customer({
     amenities,
     staff,
     customRoles,
+    activeCustomRole,
+    mfaSummary,
     invitations,
     subscription,
     tickets,
     messages,
   } = data;
-  const writable = ["owner", "manager"].includes(p.role);
+  const sectionResourceHint: Record<string, string> = {
+    property: "property",
+    rooms: "rooms",
+    inventory: "inventory",
+    rates: "rates",
+    reservations: "reservations",
+    "front-desk": "front-desk",
+    guests: "guests",
+    housekeeping: "housekeeping",
+    maintenance: "maintenance",
+    accounting: "accounting",
+    reports: "reports",
+    channels: "channels",
+    revenue: "revenue",
+    messaging: "messaging",
+    growth: "growth",
+    pos: "pos-orders",
+    activities: "activity-bookings",
+    banquets: "banquet-events",
+    enterprise: "enterprise",
+    staff: "staff",
+  };
+  const writable =
+    ["owner", "manager"].includes(p.role) &&
+    canCustomRoleAccess(
+      p.role,
+      activeCustomRole,
+      "property.write",
+      sectionResourceHint[section],
+    ).allowed;
   const intro: Record<string, [string, string]> = {
     dashboard: [
       `Welcome back, ${u.name.split(" ")[0]}.`,
@@ -2585,21 +2670,37 @@ export default async function Customer({
             <p>{u.email}</p>
             <p>
               Property role: <Badge tone="teal">{p.role}</Badge>
+              {activeCustomRole && (
+                <>
+                  {" "}
+                  · Custom RBAC:{" "}
+                  <Badge tone="gold">{activeCustomRole.role_name}</Badge>
+                </>
+              )}
             </p>
             <Link href="/reset-password" className="button outline">
               Reset password
             </Link>
           </Panel>
-          <Panel title="Security">
-            <h3>Scoped access. Clear boundaries.</h3>
+          <Panel title="Security & Two-Factor Authentication (TOTP)">
+            <h3>Scoped access. Mandatory MFA when enrolled.</h3>
             <p className="muted">
               Sessions expire after seven days. Password resets revoke all
-              existing sessions. Property access is checked on the server.
+              existing sessions. Property and custom RBAC permissions are
+              enforced on every server request.
             </p>
-            <Badge>Two-factor authentication · Architecture only</Badge>
-            <p className="small muted">
-              Enrollment and verification are not enabled in this release.
-            </p>
+            <Badge tone={mfaSummary.verifiedCount > 0 ? "teal" : "gold"}>
+              {mfaSummary.verifiedCount > 0
+                ? "Two-factor authentication · Enforced on login"
+                : "Two-factor authentication · Ready to enroll"}
+            </Badge>
+            {p.role !== "platform_inspector" && (
+              <MfaSettingsCard
+                propertyId={p.id}
+                mfaVerifiedCount={mfaSummary.verifiedCount}
+                remainingRecoveryCodes={mfaSummary.unusedRecoveryCodes}
+              />
+            )}
           </Panel>
         </div>
       )}

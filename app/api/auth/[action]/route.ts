@@ -5,6 +5,8 @@ import { cookies } from "next/headers";
 import { compare, hash as passwordHash } from "bcryptjs";
 import { z } from "zod";
 import { transaction, audit } from "../../../../lib/db";
+import { decryptProviderCredential } from "../../../../lib/s4/credential-vault";
+import { verifyTotpCode } from "../../../../lib/s6/enterprise-security-api-service";
 import {
   actor,
   requireActor,
@@ -43,10 +45,18 @@ export async function POST(
     ];
     const self = selfActions.includes(action) ? await requireActor() : null;
     // Commit throttling independently, including failed attempts. Never trust client-supplied IP headers.
+    const rateLimitSubject =
+      self?.id ??
+      (["reset", "verify-email"].includes(action) &&
+      typeof body.token === "string"
+        ? hash(body.token)
+        : action === "mfa-verify" && typeof body.challengeToken === "string"
+          ? hash(body.challengeToken)
+          : address);
     await transaction(null, (db) =>
       rateLimit(
         db,
-        `auth:${action}:${self?.id ?? (["reset", "verify-email"].includes(action) && typeof body.token === "string" ? hash(body.token) : address)}`,
+        `auth:${action}:${rateLimitSubject}`,
         ["reset-request", "verify-request"].includes(action) ? 3 : 10,
       ),
     );
@@ -75,17 +85,227 @@ export async function POST(
       );
       if (!u || !valid || u.status !== "active")
         throw new HttpError(401, "Invalid email or password");
-      const secret = token();
-      await transaction(u.id, async (db) => {
+
+      // Check whether this user has an enrolled & verified TOTP MFA factor.
+      // When present, issue a 5-minute single-use challenge WITHOUT creating a session cookie.
+      const loginOutcome = await transaction(u.id, async (db) => {
+        const verifiedFactor = (
+          await db.query<{ id: string }>(
+            "SELECT id FROM auth_factors WHERE user_id=$1 AND verified_at IS NOT NULL ORDER BY verified_at DESC LIMIT 1",
+            [u.id],
+          )
+        ).rows[0];
+        if (verifiedFactor) {
+          await db.query(
+            "DELETE FROM auth_challenges WHERE user_id=$1 AND expires_at<=now()",
+            [u.id],
+          );
+          const challengeToken = `${u.id}.${token()}`;
+          await db.query(
+            `INSERT INTO auth_challenges(token_hash,user_id,factor_id,attempts,expires_at)
+             VALUES($1,$2,$3,0,now()+interval '5 minutes')`,
+            [hash(challengeToken), u.id, verifiedFactor.id],
+          );
+          await audit(db, u.id, "auth.mfa.challenge", "user", u.id);
+          return { mfaRequired: true as const, challengeToken };
+        }
+        const secret = token();
         await db.query(
           "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",
           [hash(secret), u.id],
         );
         await audit(db, u.id, "auth.login", "user", u.id);
+        return { mfaRequired: false as const, secret };
       });
-      (await cookies()).set(sessionCookie, secret, cookieOptions);
+
+      if (loginOutcome.mfaRequired) {
+        return Response.json({
+          ok: true,
+          mfaRequired: true,
+          challengeToken: loginOutcome.challengeToken,
+          message:
+            "Two-factor authentication required. Enter your 6-digit authenticator code or a single-use recovery code.",
+        });
+      }
+
+      (await cookies()).set(sessionCookie, loginOutcome.secret, cookieOptions);
       return Response.json({
         ok: true,
+        redirect: u.platform_role === "super_admin" ? "/admin" : "/app",
+      });
+    }
+    if (action === "mfa-verify") {
+      const data = z
+        .object({
+          challengeToken: z.string().trim().min(40).max(200),
+          code: z.string().trim().min(6).max(32),
+        })
+        .parse(body);
+      const dotIdx = data.challengeToken.indexOf(".");
+      if (dotIdx <= 0) {
+        throw new HttpError(401, "Invalid or expired MFA challenge");
+      }
+      const userIdCandidate = data.challengeToken.slice(0, dotIdx);
+      const parsedUserId = z.string().uuid().safeParse(userIdCandidate);
+      if (!parsedUserId.success) {
+        throw new HttpError(401, "Invalid or expired MFA challenge");
+      }
+      const userId = parsedUserId.data;
+      const u = await transaction(
+        null,
+        async (db) =>
+          (
+            await db.query(
+              "SELECT id,platform_role,status FROM users WHERE id=$1",
+              [userId],
+            )
+          ).rows[0],
+      );
+      if (!u || u.status !== "active") {
+        throw new HttpError(401, "Invalid or expired MFA challenge");
+      }
+
+      const tokenHash = hash(data.challengeToken);
+      const verifyResult = await transaction(userId, async (db) => {
+        const ch = (
+          await db.query<{
+            token_hash: string;
+            factor_id: string;
+            attempts: number;
+            expires_at: Date;
+            encrypted_secret: Buffer;
+          }>(
+            `SELECT c.token_hash,c.factor_id,c.attempts,c.expires_at,f.encrypted_secret
+             FROM auth_challenges c
+             JOIN auth_factors f ON f.id=c.factor_id
+             WHERE c.token_hash=$1 AND c.user_id=$2
+             FOR UPDATE OF c`,
+            [tokenHash, userId],
+          )
+        ).rows[0];
+        if (!ch || new Date(ch.expires_at).getTime() <= Date.now()) {
+          if (ch) {
+            await db.query("DELETE FROM auth_challenges WHERE token_hash=$1", [
+              tokenHash,
+            ]);
+          }
+          return { outcome: "expired" as const };
+        }
+        if (ch.attempts >= 5) {
+          await db.query("DELETE FROM auth_challenges WHERE token_hash=$1", [
+            tokenHash,
+          ]);
+          return { outcome: "locked" as const };
+        }
+
+        let matchedMethod: "totp" | "recovery_code" | null = null;
+        try {
+          const env = JSON.parse(ch.encrypted_secret.toString("utf8")) as {
+            encryptedPayload: string;
+            encryptionIv: string;
+            encryptionTag: string;
+          };
+          const decrypted = decryptProviderCredential(env);
+          if (
+            decrypted.totpSecret &&
+            verifyTotpCode(decrypted.totpSecret, data.code)
+          ) {
+            matchedMethod = "totp";
+          }
+        } catch {
+          // Fall through to recovery code check / failure path without leaking vault internals.
+        }
+
+        if (!matchedMethod) {
+          const recHash = hash(data.code.trim().toUpperCase());
+          const recUsed = await db.query(
+            `UPDATE recovery_codes SET used_at=now()
+             WHERE user_id=$1 AND code_hash=$2 AND used_at IS NULL
+             RETURNING code_hash`,
+            [userId, recHash],
+          );
+          if (recUsed.rowCount && recUsed.rowCount > 0) {
+            matchedMethod = "recovery_code";
+          }
+        }
+
+        if (!matchedMethod) {
+          const nextAttempts = ch.attempts + 1;
+          if (nextAttempts >= 5) {
+            await db.query("DELETE FROM auth_challenges WHERE token_hash=$1", [
+              tokenHash,
+            ]);
+            await audit(db, userId, "auth.mfa.locked", "user", userId);
+            return { outcome: "locked" as const };
+          }
+          await db.query(
+            "UPDATE auth_challenges SET attempts=$2 WHERE token_hash=$1",
+            [tokenHash, nextAttempts],
+          );
+          await audit(db, userId, "auth.mfa.failed", "user", userId);
+          return {
+            outcome: "invalid" as const,
+            remaining: 5 - nextAttempts,
+          };
+        }
+
+        await db.query("DELETE FROM auth_challenges WHERE token_hash=$1", [
+          tokenHash,
+        ]);
+        const secret = token();
+        const hasMfaVerifiedCol = Boolean(
+          (
+            await db.query(
+              "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='sessions' AND column_name='mfa_verified_at'",
+            )
+          ).rowCount,
+        );
+        if (hasMfaVerifiedCol) {
+          await db.query(
+            "INSERT INTO sessions(token_hash,user_id,expires_at,mfa_verified_at) VALUES($1,$2,now()+interval '7 days',now())",
+            [hash(secret), userId],
+          );
+        } else {
+          await db.query(
+            "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",
+            [hash(secret), userId],
+          );
+        }
+        await audit(
+          db,
+          userId,
+          matchedMethod === "recovery_code"
+            ? "auth.mfa.verify_recovery"
+            : "auth.mfa.verify",
+          "user",
+          userId,
+        );
+        return { outcome: "ok" as const, secret, method: matchedMethod };
+      });
+
+      if (verifyResult.outcome === "expired") {
+        throw new HttpError(
+          401,
+          "MFA challenge expired. Please sign in again.",
+        );
+      }
+      if (verifyResult.outcome === "locked") {
+        throw new HttpError(
+          429,
+          "Too many failed MFA attempts. Challenge locked; please sign in again.",
+        );
+      }
+      if (verifyResult.outcome === "invalid") {
+        throw new HttpError(
+          401,
+          `Invalid authenticator or recovery code (${verifyResult.remaining} attempt(s) remaining).`,
+        );
+      }
+
+      (await cookies()).set(sessionCookie, verifyResult.secret, cookieOptions);
+      return Response.json({
+        ok: true,
+        mfaMethod: verifyResult.method,
         redirect: u.platform_role === "super_admin" ? "/admin" : "/app",
       });
     }

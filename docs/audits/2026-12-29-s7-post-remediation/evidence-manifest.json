@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-29T18:21:56.734Z",
+  "screenshotCount": 14,
+  "screenshots": [
+    {
+      "name": "post-book-engine-1440.png",
+      "url": "/book/159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "bb41e7aa27291ee5cad1b26daaf3b9cc18afd2ce786419c26c3ff220236dd06f"
+    },
+    {
+      "name": "post-book-engine-mobile-390.png",
+      "url": "/book/159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 390,
+      "sha256": "9228a2e62a77602a55177ea844f22436650f441fceaa0a2a2598ca61a181f723"
+    },
+    {
+      "name": "post-book-engine-embed-1440.png",
+      "url": "/book/159b999e-9a56-4736-85fb-5799e662300e?embed=1",
+      "width": 1440,
+      "sha256": "7acdd98d75fc73873c3ac80f585ceb3a18628cfa2418337a244dfc23c13d05be"
+    },
+    {
+      "name": "post-app-property-1440.png",
+      "url": "/app/property?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "74133f65c21ace334236d859db0864156998aed5a42e6eb0e944576f1d8c3194"
+    },
+    {
+      "name": "post-app-rooms-1440.png",
+      "url": "/app/rooms?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "1f30e4e7e30591a9074c39efb9e6803e25559562e9dd742af3aab527636eecc7"
+    },
+    {
+      "name": "post-app-inventory-1440.png",
+      "url": "/app/inventory?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "1e295696b0c101af7d66a9b6d073a6ae8bd1828f2d38d42d21fad0f3151e05e6"
+    },
+    {
+      "name": "post-app-rates-1440.png",
+      "url": "/app/rates?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "4667fe22fd8aed9b0060eb02c2e98f9f4c6fedfcfa6749de95826ed4136d503b"
+    },
+    {
+      "name": "post-app-reservations-1440.png",
+      "url": "/app/reservations?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "c88ea8ca717573eab3c299feb242ca4be79ea0946fcc7228ea54fa93ab0c9c0a"
+    },
+    {
+      "name": "post-app-accounting-1440.png",
+      "url": "/app/accounting?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "b2c68054ed93ee340cbe52a7e224b9ea9e3c67e77545d107c41b8514afdb46e6"
+    },
+    {
+      "name": "post-app-pos-1440.png",
+      "url": "/app/pos?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "a58d8307bff6a2e31654b96b0a0ebb124186eee05adbd4d60f6ece28832d799f"
+    },
+    {
+      "name": "post-app-staff-1440.png",
+      "url": "/app/staff?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "4590a2638406a3cea8258d6335b8cb7f61f7e19b1800f56856b27cc14344b221"
+    },
+    {
+      "name": "post-app-settings-1440.png",
+      "url": "/app/settings?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "c3ea6626601e931500072b42fc2686a3615fd34bc616ae7e6f2ab8d0979190a5"
+    },
+    {
+      "name": "post-app-modules-1440.png",
+      "url": "/app/modules?property=159b999e-9a56-4736-85fb-5799e662300e",
+      "width": 1440,
+      "sha256": "ec1c0d1c5ecfbaf7e6ccdd85237831ce1d9c07f53aa1c6b81fa6910f8edd3baf"
+    },
+    {
+      "name": "post-login-mfa-challenge-1440.png",
+      "url": "/login (step 2 MFA)",
+      "width": 1440,
+      "sha256": "79d78b75497d9e24b054224353113c48bbd0c6e120bb05b3ba41863b37a8ca31"
+    }
+  ]
+}

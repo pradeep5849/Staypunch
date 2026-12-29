@@ -266,7 +266,7 @@ export async function GET(
     }
     const pid = z.string().uuid().parse(url.searchParams.get("propertyId"));
     const data = await transaction(u.id, async (db) => {
-      await propertyAccess(db, u, pid, "property.read");
+      await propertyAccess(db, u, pid, "property.read", resource);
       if (resource === "hierarchy") {
         const property = (
           await db.query("SELECT * FROM properties WHERE id=$1", [pid])
@@ -988,6 +988,8 @@ export async function POST(
 
     const pid = z.string().uuid().parse(body.propertyId);
     const result = await transaction(u.id, async (db) => {
+      const isSelfMfa =
+        resource === "mfa-totp-enroll" || resource === "mfa-totp-verify";
       const access = await propertyAccess(
         db,
         u,
@@ -1013,9 +1015,12 @@ export async function POST(
                   "quote-revalidate",
                   "promo-validate",
                   "reports-export",
+                  "mfa-totp-enroll",
+                  "mfa-totp-verify",
                 ].includes(resource)
               ? "property.read"
               : "property.write",
+        isSelfMfa ? undefined : resource,
       );
       let record: unknown;
       if (resource === "property") {

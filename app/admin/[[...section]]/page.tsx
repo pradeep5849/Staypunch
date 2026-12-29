@@ -929,10 +929,10 @@ export default async function Admin({
               delivery worker before enabling public registration.
             </p>
             <h3>Two-factor authentication</h3>
-            <Badge>Architecture only</Badge>
+            <Badge tone="teal">TOTP MFA enforced on login</Badge>
             <p className="muted small">
-              See the security architecture for encrypted factors, challenge
-              sessions and recovery-code requirements.
+              RFC 6238 TOTP authenticators, 5-attempt lockout challenges, and
+              single-use recovery codes are enforced at sign-in when enrolled.
             </p>
             <h3>Infrastructure secrets</h3>
             <p className="small muted">

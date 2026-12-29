@@ -64,6 +64,7 @@ test("Stage S2 guest CRM, registration cards, promo codes, reservations lifecycl
   await expect(
     page.getByText("Guest profile and append-only consent entries saved."),
   ).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Clara Bennett" })).toBeVisible();
 
   await page
     .getByRole("button", { name: "Save registration template" })

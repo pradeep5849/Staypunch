@@ -200,6 +200,17 @@ import {
   upsertPosTable,
 } from "../../../../lib/s6/pos-kitchen-service";
 import {
+  bookActivitySlot,
+  createConciergeItineraryItem,
+  getActivitiesBanquetsOverview,
+  issueOwnerStatement,
+  upsertActivityResource,
+  upsertBanquetEvent,
+  upsertBanquetEventOrder,
+  upsertBanquetVenue,
+  upsertOwnerPortalAccount,
+} from "../../../../lib/s6/activities-banquets-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -866,6 +877,9 @@ export async function GET(
       if (resource === "pos-kitchen-overview") {
         return getPosKitchenOverview(db, pid);
       }
+      if (resource === "activities-banquets-overview") {
+        return getActivitiesBanquetsOverview(db, pid);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1499,6 +1513,34 @@ export async function POST(
           ...body,
           propertyId: pid,
         });
+      } else if (resource === "activity-resources") {
+        record = await upsertActivityResource(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "activity-bookings") {
+        record = await bookActivitySlot(db, u, { ...body, propertyId: pid });
+      } else if (resource === "banquet-venues") {
+        record = await upsertBanquetVenue(db, u, { ...body, propertyId: pid });
+      } else if (resource === "banquet-events") {
+        record = await upsertBanquetEvent(db, u, { ...body, propertyId: pid });
+      } else if (resource === "banquet-event-orders") {
+        record = await upsertBanquetEventOrder(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "concierge-itinerary") {
+        record = await createConciergeItineraryItem(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "owner-portal-accounts") {
+        record = await upsertOwnerPortalAccount(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "owner-statements") {
+        record = await issueOwnerStatement(db, u, { ...body, propertyId: pid });
       } else throw new HttpError(404, "Unknown resource");
       await audit(db, u.id, `workspace.${resource}.save`, "property", pid);
       return {

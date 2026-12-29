@@ -105,14 +105,28 @@ export default async function Customer({
     if (u.platform_role === "super_admin") {
       const inspected = (
         await db.query(
-          "SELECT p.*,'platform_inspector'::text AS role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p ORDER BY p.created_at LIMIT 50",
+          "SELECT p.*,'platform_inspector'::text AS role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p ORDER BY p.created_at DESC LIMIT 50",
         )
       ).rows;
       const seen = new Set(memberProperties.map((r) => r.id));
-      properties = [
-        ...memberProperties,
-        ...inspected.filter((r) => !seen.has(r.id)),
-      ];
+      const extras = inspected.filter((r) => !seen.has(r.id));
+      for (const row of extras) seen.add(row.id);
+      if (
+        selected &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          selected,
+        ) &&
+        !seen.has(selected)
+      ) {
+        const direct = (
+          await db.query(
+            "SELECT p.*,'platform_inspector'::text AS role,to_char(p.current_business_date,'YYYY-MM-DD') AS business_date_iso FROM properties p WHERE p.id=$1",
+            [selected],
+          )
+        ).rows[0];
+        if (direct) extras.unshift(direct);
+      }
+      properties = [...memberProperties, ...extras];
     }
     const p = properties.find((p) => p.id === selected) ?? properties[0];
     if (!p) return null;

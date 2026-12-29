@@ -155,7 +155,9 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
     .fill("What time is breakfast?");
   await page.getByRole("button", { name: "Ask AI concierge" }).click();
   await expect(
-    page.getByText(/Breakfast is served from 07:30 to 10:30 daily/),
+    page.getByText(
+      /Concierge Reply:.*Breakfast is served from 07:30 to 10:30 daily/,
+    ),
   ).toBeVisible();
 
   await page

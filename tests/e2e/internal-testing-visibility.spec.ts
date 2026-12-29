@@ -192,7 +192,9 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     .getByRole("navigation", { name: "Property navigation" })
     .getByRole("link", { name: /Channels/ })
     .click();
-  await page.waitForURL(new RegExp(`/app/channels\\?property=${propId}`));
+  await expect(page).toHaveURL(
+    new RegExp(`/app/channels\\?property=${propId}`),
+  );
   await expect(
     page.getByText(/Super Admin Authorized Read-Only Testing Preview/),
   ).toBeVisible();

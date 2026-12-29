@@ -148,6 +148,14 @@ try {
       "kitchen_order_tickets",
       "pos_stock_movements",
       "pos_audit_events",
+      "activity_resources",
+      "activity_bookings",
+      "banquet_venues",
+      "banquet_events",
+      "banquet_event_orders",
+      "concierge_itinerary_items",
+      "owner_portal_accounts",
+      "owner_statements_ledger",
     ];
     const tables = (
       await db.query(

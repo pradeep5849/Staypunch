@@ -224,6 +224,17 @@ try {
       "concierge_itinerary_items",
       "owner_portal_accounts",
       "owner_statements_ledger",
+      "auth_factors",
+      "recovery_codes",
+      "enterprise_sso_providers",
+      "custom_rbac_roles",
+      "public_api_clients",
+      "outbound_webhook_endpoints",
+      "franchise_brand_standards",
+      "regional_fiscalization_connectors",
+      "iot_smart_lock_boundaries",
+      "risk_fraud_assessments",
+      "marketplace_partner_apps",
     ];
     const appPrivRes = await db.query<{
       relname: string;
@@ -302,6 +313,7 @@ try {
       "pos_stock_movements",
       "pos_audit_events",
       "owner_statements_ledger",
+      "risk_fraud_assessments",
     ];
     const appendOnlyCheck = await db.query<{
       relname: string;
@@ -351,19 +363,34 @@ try {
       ota_live: number;
       growth_live: number;
       metasearch_live: number;
+      sso_live: number;
+      webhooks_live: number;
+      fiscal_live: number;
+      iot_live: number;
+      marketplace_live: number;
     }>(
       `SELECT (SELECT count(*)::int FROM public.connectivity_providers WHERE live_production_enabled = true) AS ota_live,
               (SELECT count(*)::int FROM public.growth_provider_boundaries WHERE live_production_enabled = true) AS growth_live,
-              (SELECT count(*)::int FROM public.metasearch_feed_profiles WHERE live_production_enabled = true) AS metasearch_live`,
+              (SELECT count(*)::int FROM public.metasearch_feed_profiles WHERE live_production_enabled = true) AS metasearch_live,
+              (SELECT count(*)::int FROM public.enterprise_sso_providers WHERE live_production_enabled = true) AS sso_live,
+              (SELECT count(*)::int FROM public.outbound_webhook_endpoints WHERE live_production_enabled = true) AS webhooks_live,
+              (SELECT count(*)::int FROM public.regional_fiscalization_connectors WHERE live_production_enabled = true) AS fiscal_live,
+              (SELECT count(*)::int FROM public.iot_smart_lock_boundaries WHERE live_production_enabled = true) AS iot_live,
+              (SELECT count(*)::int FROM public.marketplace_partner_apps WHERE live_production_enabled = true) AS marketplace_live`,
     );
     const lp = liveProviders.rows[0];
     if (
       (lp?.ota_live ?? 0) > 0 ||
       (lp?.growth_live ?? 0) > 0 ||
-      (lp?.metasearch_live ?? 0) > 0
+      (lp?.metasearch_live ?? 0) > 0 ||
+      (lp?.sso_live ?? 0) > 0 ||
+      (lp?.webhooks_live ?? 0) > 0 ||
+      (lp?.fiscal_live ?? 0) > 0 ||
+      (lp?.iot_live ?? 0) > 0 ||
+      (lp?.marketplace_live ?? 0) > 0
     ) {
       throw new Error(
-        "Live OTA, messaging/AI, and metasearch/GDS production providers must remain disabled until explicit owner approval",
+        "Live OTA, messaging/AI, metasearch/GDS, SSO, outbound webhook, fiscalization, IoT, and marketplace production boundaries must remain disabled until explicit owner approval",
       );
     }
 

@@ -207,8 +207,14 @@ try {
       "0",
       "Anonymous app context cannot read tenant properties",
     );
+    assert.equal(
+      (await app.query("SELECT count(*) total FROM auth_factors")).rows[0]
+        .total,
+      "0",
+      "Anonymous app context cannot read MFA factors under self-only RLS",
+    );
     await assert.rejects(
-      app.query("SELECT * FROM auth_factors"),
+      app.query("SELECT * FROM email_outbox"),
       /permission denied/,
     );
   } finally {

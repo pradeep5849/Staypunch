@@ -156,6 +156,15 @@ try {
       "concierge_itinerary_items",
       "owner_portal_accounts",
       "owner_statements_ledger",
+      "enterprise_sso_providers",
+      "custom_rbac_roles",
+      "public_api_clients",
+      "outbound_webhook_endpoints",
+      "franchise_brand_standards",
+      "regional_fiscalization_connectors",
+      "iot_smart_lock_boundaries",
+      "risk_fraud_assessments",
+      "marketplace_partner_apps",
     ];
     const tables = (
       await db.query(

@@ -69,9 +69,10 @@ test("runtime cannot assign platform roles or read outbox/MFA; mailer cannot rea
     app.query("SELECT * FROM email_outbox"),
     /permission denied/,
   );
-  await assert.rejects(
-    app.query("SELECT * FROM auth_factors"),
-    /permission denied/,
+  assert.equal(
+    (await app.query("SELECT count(*) total FROM auth_factors")).rows[0].total,
+    "0",
+    "Anonymous app context must not read any MFA factors under self-only RLS",
   );
   await assert.rejects(
     mailer.query("SELECT * FROM users"),

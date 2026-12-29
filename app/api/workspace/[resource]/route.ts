@@ -211,6 +211,21 @@ import {
   upsertOwnerPortalAccount,
 } from "../../../../lib/s6/activities-banquets-service";
 import {
+  createPublicApiClient,
+  enrollUserTotpMfa,
+  getEnterpriseSecurityApiOverview,
+  recordRiskFraudAssessment,
+  revokePublicApiClient,
+  upsertCustomRbacRole,
+  upsertEnterpriseSsoProvider,
+  upsertFranchiseBrandStandard,
+  upsertIotSmartLockBoundary,
+  upsertMarketplacePartnerApp,
+  upsertOutboundWebhookEndpoint,
+  upsertRegionalFiscalizationConnector,
+  verifyUserTotpMfa,
+} from "../../../../lib/s6/enterprise-security-api-service";
+import {
   checkOrigin,
   hash,
   HttpError,
@@ -880,6 +895,9 @@ export async function GET(
       if (resource === "activities-banquets-overview") {
         return getActivitiesBanquetsOverview(db, pid);
       }
+      if (resource === "enterprise-security-overview") {
+        return getEnterpriseSecurityApiOverview(db, u.id, pid);
+      }
       throw new HttpError(404, "Unknown resource");
     });
     return Response.json(data);
@@ -1541,6 +1559,60 @@ export async function POST(
         });
       } else if (resource === "owner-statements") {
         record = await issueOwnerStatement(db, u, { ...body, propertyId: pid });
+      } else if (resource === "mfa-totp-enroll") {
+        record = await enrollUserTotpMfa(db, u, pid);
+      } else if (resource === "mfa-totp-verify") {
+        record = await verifyUserTotpMfa(db, u, { ...body, propertyId: pid });
+      } else if (resource === "enterprise-sso") {
+        record = await upsertEnterpriseSsoProvider(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "custom-rbac-roles") {
+        record = await upsertCustomRbacRole(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "public-api-clients") {
+        record = await createPublicApiClient(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "public-api-clients-revoke") {
+        record = await revokePublicApiClient(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "outbound-webhooks") {
+        record = await upsertOutboundWebhookEndpoint(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "franchise-standards") {
+        record = await upsertFranchiseBrandStandard(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "fiscalization-connectors") {
+        record = await upsertRegionalFiscalizationConnector(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "iot-boundaries") {
+        record = await upsertIotSmartLockBoundary(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "risk-assessments") {
+        record = await recordRiskFraudAssessment(db, u, {
+          ...body,
+          propertyId: pid,
+        });
+      } else if (resource === "marketplace-apps") {
+        record = await upsertMarketplacePartnerApp(db, u, {
+          ...body,
+          propertyId: pid,
+        });
       } else throw new HttpError(404, "Unknown resource");
       await audit(db, u.id, `workspace.${resource}.save`, "property", pid);
       return {

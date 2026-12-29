@@ -4452,10 +4452,17 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "blocked_by_third_party_approval",
-    "auditEvidence": "No operational implementation in audited main.",
+    "auditStatus": "implemented_foundation_coming_soon",
+    "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed iot_smart_lock_boundaries (live_production_enabled=false DB CHECK) and workspace API boundary.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate N-04: self-service kiosks, room access and IoT/smart-lock interfaces; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-04: self-service kiosks, room access and IoT/smart-lock interfaces; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "currentStatus": {
+      "status": "implemented_foundation_coming_soon",
+      "slice": "S6-3",
+      "implemented": "Added tenant-RLS iot_smart_lock_boundaries with fail-closed live_production_enabled=false DB lock, lib/s6/enterprise-security-api-service.ts, and /api/workspace/iot-boundaries endpoint.",
+      "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-05",
@@ -4472,10 +4479,17 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
-    "auditEvidence": "No operational implementation in audited main.",
+    "auditStatus": "implemented_foundation_coming_soon",
+    "auditEvidence": "Stage S6 Slice S6-3 implemented franchise_brand_standards table, service, and workspace API.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-05: franchise hierarchy, brand standards and central configuration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-05: franchise hierarchy, brand standards and central configuration; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "currentStatus": {
+      "status": "implemented_foundation_coming_soon",
+      "slice": "S6-3",
+      "implemented": "Added tenant-RLS franchise_brand_standards (policy rules, compliance statuses) plus enterprise SSO, RFC 6238 TOTP MFA, custom granular RBAC, and Public API/webhook foundations.",
+      "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-06",
@@ -4492,10 +4506,17 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
-    "auditEvidence": "No operational implementation in audited main.",
+    "auditStatus": "implemented_foundation_coming_soon",
+    "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed regional_fiscalization_connectors (live_production_enabled=false DB CHECK) and workspace API.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-06: international localization and regional fiscalization connectors; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-06: international localization and regional fiscalization connectors; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "currentStatus": {
+      "status": "implemented_foundation_coming_soon",
+      "slice": "S6-3",
+      "implemented": "Added tenant-RLS regional_fiscalization_connectors with ISO country code scoping and fail-closed live_production_enabled=false DB lock.",
+      "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-07",
@@ -4512,10 +4533,17 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
-    "auditEvidence": "No operational implementation in audited main.",
+    "auditStatus": "implemented_foundation_coming_soon",
+    "auditEvidence": "Stage S6 Slice S6-3 implemented deterministic fraud risk scoring and append-only risk_fraud_assessments ledger (#25).",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate N-07: fraud scoring, risk controls and consented guest identity verification; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-07: fraud scoring, risk controls and consented guest identity verification; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "currentStatus": {
+      "status": "implemented_foundation_coming_soon",
+      "slice": "S6-3",
+      "implemented": "Added immutable append-only risk_fraud_assessments ledger (25th append-only ledger), deterministic scoreBookingFraudRisk (0..100 + signals + consented ID verification discount), and /api/workspace/risk-assessments endpoint.",
+      "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts",
+      "moduleReleased": false
+    }
   },
   {
     "id": "N-08",
@@ -4532,9 +4560,16 @@
       "security-audit"
     ],
     "owner": "Operations engineering",
-    "auditStatus": "blocked_by_third_party_approval",
-    "auditEvidence": "No operational implementation in audited main.",
+    "auditStatus": "implemented_foundation_coming_soon",
+    "auditEvidence": "Stage S6 Slice S6-3 implemented fail-closed marketplace_partner_apps (live_production_enabled=false DB CHECK) with partner revenue-share bps and certification workflow.",
     "externalDependency": "Provider contract/API approval and sandbox certification required.",
-    "acceptance": "Demonstrate N-08: marketplace for certified integrations and partner revenue share; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate N-08: marketplace for certified integrations and partner revenue share; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "currentStatus": {
+      "status": "implemented_foundation_coming_soon",
+      "slice": "S6-3",
+      "implemented": "Added tenant-RLS marketplace_partner_apps with revenue_share_bps, certification_status workflow, and fail-closed live_production_enabled=false DB lock.",
+      "evidence": "db/migrations/20261229110000_s6_enterprise_sso_mfa_api.sql; lib/s6/enterprise-security-api-service.ts; tests/s6-enterprise-security-api.test.ts; tests/integration/s6-enterprise-security-api.test.ts",
+      "moduleReleased": false
+    }
   }
 ]

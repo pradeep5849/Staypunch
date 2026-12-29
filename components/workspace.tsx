@@ -129,7 +129,8 @@ export function Workspace({
                           title={`Dev status: ${vis.devStatus} (${vis.roadmapStages}) · Commercial: Coming Soon`}
                         >
                           <span>{module.name}</span>
-                          <small>Coming Soon</small>
+                          <small>Dev: {vis.devStatus}</small>
+                          <small>Commercial: Coming Soon</small>
                         </Link>
                       );
                     })}

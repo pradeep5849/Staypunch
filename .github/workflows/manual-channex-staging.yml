@@ -50,12 +50,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --import tsx scripts/setup-validation-database.ts
       - run: npm run migrate && npm run db:grants && npm run db:check
-      - name: Verify temporary tunnel binary
-        if: github.event.head_commit.message == 'Verify Channex signed webhook'
-        run: |
-          curl -fsSL https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-amd64 -o /tmp/cloudflared
-          echo '758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  /tmp/cloudflared' | sha256sum -c -
-          chmod 700 /tmp/cloudflared
       - name: Seed isolated PMS
         if: github.event.head_commit.message == 'Verify Channex booking lifecycle' || github.event.head_commit.message == 'Verify Channex signed webhook'
         run: node --import tsx scripts/channex-lifecycle.ts --seed

@@ -53,7 +53,15 @@ async function manage(method: string, resource: string, body?: unknown) {
         console.log("Webhook management error", label);
     throw Error();
   }
-  if (method !== "DELETE") return (await response.json()).data;
+  if (method !== "DELETE") {
+    const result = await response.json();
+    if (resource === "webhooks/test")
+      console.log(
+        "Probe HTTP provider delivery",
+        Number(result.delivery?.status_code ?? result.status),
+      );
+    return result.data;
+  }
 }
 export async function signedProbe(
   property: string,
@@ -66,7 +74,7 @@ export async function signedProbe(
     rejected = false;
   const server = createServer(async (req, res) => {
     try {
-      if (req.method !== "POST" || req.url !== path) {
+      if (req.method !== "POST" || req.url?.split("?")[0] !== path) {
         res.writeHead(404).end();
         return;
       }
@@ -116,56 +124,50 @@ export async function signedProbe(
   await once(server, "listening");
   const addr = server.address();
   assert(addr && typeof addr !== "string");
-  const tunnel = spawn(
-    "/tmp/cloudflared",
+  let hook = "",
+    key = "",
+    booking = "";
+  // Temporary anonymous forwarding only. No SSH agent, key, account or app access.
+  const alternate = spawn(
+    "ssh",
     [
-      "tunnel",
-      "--no-autoupdate",
-      "--protocol",
-      "http2",
-      "--url",
-      "http://127.0.0.1:" + addr.port,
+      "-F",
+      "/dev/null",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "IdentityFile=none",
+      "-o",
+      "IdentityAgent=none",
+      "-o",
+      "StrictHostKeyChecking=accept-new",
+      "-o",
+      "UserKnownHostsFile=/tmp/probe-known-hosts",
+      "-o",
+      "ExitOnForwardFailure=yes",
+      "-o",
+      "ConnectTimeout=12",
+      "-R",
+      "80:127.0.0.1:" + addr.port,
+      "nokey@localhost.run",
     ],
     {
-      env: { NODE_ENV: "test", HOME: "/tmp", PATH: "/usr/bin:/bin" },
+      env: { HOME: "/tmp", PATH: "/usr/bin:/bin", NODE_ENV: "test" },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
-  let alternate: ReturnType<typeof spawn> | undefined;
-  let host = "",
-    hook = "",
-    key = "",
-    booking = "";
-  tunnel.once("exit", (code) => console.log("Tunnel exit", code));
-  for (const stream of [tunnel.stderr, tunnel.stdout])
-    stream.on("data", (chunk) => {
-      for (const label of [
-        "429",
-        "403",
-        "failed to request quick Tunnel",
-        "timeout",
-        "certificate",
-        "Quick Tunnel",
-        "unknown flag",
-        "registered tunnel connection",
-      ])
-        if (String(chunk).toLowerCase().includes(label.toLowerCase()))
-          console.log("Tunnel diagnostic", label);
-      host ||=
-        String(chunk).match(
-          /https:\/\/[a-z0-9]+(?:-[a-z0-9]+){3,}\.trycloudflare\.com\b/,
-        )?.[0] ?? "";
-    });
+  let address = "";
+  alternate.stdout?.on("data", (chunk) => {
+    address ||=
+      String(chunk).match(/https:\/\/[a-z0-9-]+\.lhr\.life\b/)?.[0] ?? "";
+  });
   try {
-    for (let i = 0; i < 30 && !host; i++) await delay(1000);
-    console.log("Tunnel assigned", !!host);
-    assert(host);
-    const callback_url = host + path;
-    await delay(12000);
-    process.env.CHANNEX_STAGING_WEBHOOK_SECRET = randomUUID();
+    for (let j = 0; j < 20 && !address; j++) await delay(1000);
+    console.log("Tunnel assigned alternate", !!address);
+    assert(address);
     const webhook = {
       property_id: property,
-      callback_url,
+      callback_url: address + path,
       event_mask: "booking",
       is_global: false,
       is_active: false,
@@ -174,54 +176,19 @@ export async function signedProbe(
       request_params: {},
       is_signed: false,
     };
-    for (let i = 0; i < 3 && !rejected; i++) {
-      try {
-        await manage("POST", "webhooks/test", { webhook });
-      } catch {
-        if (i > 0) throw Error();
-      }
-      if (!rejected && i === 0) {
-        // Temporary anonymous forwarding only. No SSH agent, key, account or app access.
-        alternate = spawn(
-          "ssh",
-          [
-            "-F",
-            "/dev/null",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "IdentityFile=none",
-            "-o",
-            "IdentityAgent=none",
-            "-o",
-            "StrictHostKeyChecking=accept-new",
-            "-o",
-            "UserKnownHostsFile=/tmp/probe-known-hosts",
-            "-o",
-            "ExitOnForwardFailure=yes",
-            "-o",
-            "ConnectTimeout=12",
-            "-R",
-            "80:127.0.0.1:" + addr.port,
-            "nokey@localhost.run",
-          ],
-          {
-            env: { HOME: "/tmp", PATH: "/usr/bin:/bin", NODE_ENV: "test" },
-            stdio: ["ignore", "pipe", "pipe"],
-          },
-        );
-        let address = "";
-        alternate.stdout?.on("data", (chunk) => {
-          address ||=
-            String(chunk).match(
-              /https:\/\/[a-z0-9-]+\.(?:lhr\.life|localhost\.run)\b/,
-            )?.[0] ?? "";
-        });
-        for (let j = 0; j < 20 && !address; j++) await delay(1000);
-        console.log("Tunnel assigned alternate", !!address);
-        if (address) webhook.callback_url = address + path;
-      }
-      if (!rejected) await delay(5000);
+    process.env.CHANNEX_STAGING_WEBHOOK_SECRET = randomUUID();
+    await delay(4000);
+    const probe = await fetch(webhook.callback_url, {
+      method: "POST",
+      body: "{}",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => null);
+    console.log("Probe HTTP", probe?.status ?? 0);
+    rejected = false;
+    for (let i = 0; i < 2 && !rejected; i++) {
+      await manage("POST", "webhooks/test", { webhook });
+      if (!rejected) await delay(4000);
     }
     assert(rejected);
     console.log("HTTPS reached callback, unsigned rejected");
@@ -280,7 +247,7 @@ export async function signedProbe(
         } finally {
           delete process.env.CHANNEX_STAGING_WEBHOOK_SECRET;
           alternate?.kill();
-          tunnel.kill();
+
           server.close();
           server.closeAllConnections();
         }

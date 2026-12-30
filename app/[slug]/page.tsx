@@ -1,11 +1,28 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { PublicHeader, Footer, PageTitle, Badge } from "../../components/ui";
+import { PublicHeader, Footer, PageTitle } from "../../components/ui";
 import { LeadForm } from "../../components/forms";
-import { pages, faqs } from "../../lib/catalogue";
+import {
+  pages,
+  faqs,
+  integrationGroups,
+  publicModuleDescriptions,
+} from "../../lib/catalogue";
 import { modules } from "../../lib/modules";
 import { publicPlans } from "../../lib/queries";
+
 export const dynamic = "force-dynamic";
+
+const MODULE_GROUPS = [
+  "Overview",
+  "Reservations",
+  "Distribution",
+  "Operations",
+  "Finance",
+  "Growth",
+  "Platform",
+] as const;
+
 export default async function PublicPage({
   params,
 }: {
@@ -27,6 +44,7 @@ export default async function PublicPage({
     ].includes(slug)
   )
     notFound();
+
   if (["about-us", "contact-us", "terms-and-conditions"].includes(slug)) {
     const { redirect } = await import("next/navigation");
     redirect(
@@ -38,16 +56,33 @@ export default async function PublicPage({
         }[slug],
     );
   }
+
   const title =
     data?.title ??
     {
-      faq: "Everything you need to know.",
-      pricing: "A plan for your next chapter.",
-      contact: "Let’s start a conversation.",
-      "request-demo": "See what’s taking shape.",
-      "free-trial": "Start with your property.",
+      faq: "Frequently asked questions.",
+      pricing: "Flexible plans for every property.",
+      contact: "Let’s talk about your property.",
+      "request-demo": "See StayPunch360 in action.",
+      "free-trial": "Start setting up your property.",
     }[slug] ??
     "StayPunch360";
+
+  const intro =
+    data?.intro ??
+    {
+      faq: "Straightforward answers about StayPunch360 capabilities, onboarding, multi-property management, and upcoming partner integrations.",
+      pricing:
+        "Choose a plan tailored to your property size and operational needs—with guided onboarding and no payment details required to register.",
+      contact:
+        "Have questions about onboarding, multi-property operations, or partner integrations? Send us a note and our team will reply.",
+      "request-demo":
+        "Tell us about your hotel, resort, or homestay and we’ll tailor a walkthrough around your daily workflows.",
+      "free-trial":
+        "Create your StayPunch360 account to configure your property profile, rooms, rates, and operations.",
+    }[slug] ??
+    "Modern hospitality software for hotels, resorts, and homestays.";
+
   return (
     <>
       <PublicHeader />
@@ -55,79 +90,145 @@ export default async function PublicPage({
         <PageTitle
           eyebrow={data?.eyebrow ?? "STAYPUNCH360"}
           title={title}
-          description={
-            data?.intro ?? "A transparent foundation for modern hospitality."
-          }
+          description={intro}
         />
-        {data?.planned && (
-          <div className="notice">
-            <Badge tone="soon">External Integration Disabled</Badge> Live
-            third-party connections and external payment/OTA synchronization
-            remain disabled until certified and approved.
+
+        {data?.upcomingIntegrationsNote && (
+          <div className="pub-info-banner">
+            <strong>Upcoming partner integrations:</strong>{" "}
+            {data.upcomingIntegrationsNote}
           </div>
         )}
+
         {data && (
-          <div className="feature-grid">
-            {data.points.map((point, i) => (
-              <article className="feature-card" key={point}>
-                <span className="feature-number">0{i + 1} /</span>
-                <h3>{point}</h3>
+          <div
+            className={
+              data.points.length === 1
+                ? "pub-point-grid single"
+                : "pub-point-grid"
+            }
+          >
+            {data.points.map((point) => (
+              <article className="pub-point-card" key={point.title}>
+                <h3>{point.title}</h3>
+                <p>{point.description}</p>
               </article>
             ))}
           </div>
         )}
+
         {slug === "features" && (
           <section className="section compact">
-            <h2>All 39 hospitality modules</h2>
-            <div className="module-grid">
-              {modules.map((m) => (
-                <article className="module-card" key={m.id}>
-                  <div>
-                    <span className="eyebrow">{m.group}</span>
-                    <Badge
-                      tone={m.externalIntegrationDisabled ? "soon" : "teal"}
-                    >
-                      {m.externalIntegrationDisabled
-                        ? "External Sync Disabled"
-                        : "Available"}
-                    </Badge>
+            <div className="pub-suite-header">
+              <div>
+                <p className="eyebrow">COMPLETE MODULE DIRECTORY</p>
+                <h2>All {modules.length} hospitality modules</h2>
+              </div>
+              <p className="muted small">
+                Organized by department so front desk, revenue, operations,
+                finance, and leadership teams share one unified system.
+              </p>
+            </div>
+            {MODULE_GROUPS.map((group) => {
+              const groupModules = modules.filter((m) => m.group === group);
+              if (groupModules.length === 0) return null;
+              return (
+                <div className="pub-module-group" key={group}>
+                  <h3 className="pub-module-group-title">
+                    {group} <span>({groupModules.length})</span>
+                  </h3>
+                  <div className="pub-module-grid">
+                    {groupModules.map((m) => {
+                      const pub = publicModuleDescriptions[m.id];
+                      return (
+                        <article className="pub-module-card" key={m.id}>
+                          <h4>{m.name}</h4>
+                          <p>
+                            {pub?.summary ??
+                              `Manage ${m.name.toLowerCase()} workflows inside StayPunch360.`}
+                          </p>
+                          {pub?.upcomingIntegration && (
+                            <span className="pub-module-footnote">
+                              Partner connection upcoming
+                            </span>
+                          )}
+                        </article>
+                      );
+                    })}
                   </div>
-                  <h3>{m.name}</h3>
-                  <p>{m.description}</p>
-                </article>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {slug === "integrations" && (
+          <section className="section compact">
+            <div className="pub-integrations-stack">
+              {integrationGroups.map((group) => (
+                <div className="pub-integration-group" key={group.title}>
+                  <div className="pub-integration-head">
+                    <h2>{group.title}</h2>
+                    <p className="muted">{group.subtitle}</p>
+                  </div>
+                  <div className="pub-point-grid">
+                    {group.items.map((item) => (
+                      <article className="pub-point-card" key={item.name}>
+                        <div className="pub-integration-row">
+                          <h3>{item.name}</h3>
+                          <span className="pub-upcoming-tag">
+                            {item.status}
+                          </span>
+                        </div>
+                        <p>{item.detail}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </section>
         )}
-        {slug === "faq" &&
-          faqs.map(([q, a]) => (
-            <details key={q}>
-              <summary>
-                {q}
-                <span>+</span>
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
+
+        {slug === "faq" && (
+          <div className="pub-faq-list">
+            {faqs.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        )}
+
         {slug === "pricing" && (
           <>
             <div className="pricing-grid">
               {(
                 (await publicPlans()) ??
                 ["Starter", "Premium", "Enterprise"].map((name) => ({
-                  id: name,
+                  id: name.toLowerCase(),
                   name,
                   price_minor: null,
                   currency: "INR",
                   trial_days: null,
                   features: [],
                 }))
-              ).map((p) => (
-                <article className="price-card" key={p.id}>
+              ).map((p, idx) => (
+                <article
+                  className={idx === 1 ? "price-card featured" : "price-card"}
+                  key={p.id}
+                >
+                  {idx === 1 && (
+                    <span className="pub-plan-tag">MOST POPULAR</span>
+                  )}
                   <h2>{p.name}</h2>
                   <strong>
                     {p.price_minor === null
-                      ? "Let’s talk"
+                      ? "Custom quote"
                       : new Intl.NumberFormat("en-IN", {
                           style: "currency",
                           currency: p.currency,
@@ -135,43 +236,56 @@ export default async function PublicPage({
                   </strong>
                   <p>
                     {p.price_minor === null
-                      ? "Final price to be announced"
-                      : "Configured plan price · contact us for billing terms"}
+                      ? "Tailored to your room count and property portfolio"
+                      : "Contact our team for annual or multi-property billing terms"}
                   </p>
                   {p.trial_days !== null && (
-                    <p>{p.trial_days} day trial configuration</p>
+                    <p className="small muted">
+                      Includes {p.trial_days}-day onboarding period
+                    </p>
                   )}
-                  <ul>
-                    {p.features.map((f: string) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                  <p className="muted small">
-                    Module access is subject to technical release and
-                    entitlements.
-                  </p>
-                  <Link className="button" href="/request-demo">
+                  {p.features.length > 0 && (
+                    <ul className="pub-plan-list">
+                      {p.features.map((f: string) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link
+                    className={idx === 1 ? "button" : "button outline"}
+                    href="/request-demo"
+                  >
                     Discuss this plan ›
                   </Link>
                 </article>
               ))}
             </div>
-            <p className="notice">
-              No subscription checkout or payment collection is available in
-              this foundation.
-            </p>
+            <div className="pub-info-banner" style={{ marginTop: 28 }}>
+              <strong>Simple onboarding:</strong> Register your property account
+              with no payment details required, or request a walkthrough to
+              confirm the right plan for your team.
+            </div>
           </>
         )}
+
         {["contact", "request-demo", "free-trial"].includes(slug) && (
           <div className="narrow panel">
             {slug === "free-trial" ? (
               <>
-                <h2>Set up your workspace</h2>
-                <p>Create an account to register a property for approval.</p>
-                <Link className="button" href="/register">
-                  Register your property ›
-                </Link>
-                <h3>Have a question first?</h3>
+                <h2>Create your property workspace</h2>
+                <p className="muted">
+                  Register your hotel, resort, or homestay to begin setup—no
+                  payment details required.
+                </p>
+                <div className="hero-actions" style={{ margin: "16px 0 24px" }}>
+                  <Link className="button" href="/register">
+                    Register your property ›
+                  </Link>
+                  <Link className="button outline" href="/login">
+                    Log in
+                  </Link>
+                </div>
+                <h3>Have a question before registering?</h3>
                 <LeadForm kind="trial" />
               </>
             ) : (
@@ -179,12 +293,24 @@ export default async function PublicPage({
             )}
           </div>
         )}
+
         {data && !["privacy-policy", "terms"].includes(slug) && (
           <div className="page-cta">
-            <h2>Make room for what’s next.</h2>
-            <Link href="/request-demo" className="button">
-              Request a demo ›
-            </Link>
+            <div>
+              <h2>Ready to simplify daily hospitality operations?</h2>
+              <p className="muted small" style={{ margin: "6px 0 0" }}>
+                Register your property or schedule a personal walkthrough with
+                our team.
+              </p>
+            </div>
+            <div className="pub-cta-actions">
+              <Link href="/register" className="button">
+                Register your property ›
+              </Link>
+              <Link href="/request-demo" className="button outline">
+                Request a demo
+              </Link>
+            </div>
           </div>
         )}
       </main>

@@ -10,7 +10,23 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
-## Latest checkpoint — 2026-12-30 (Phases 1–7 COMPLETE: S7 Production Verified, 39-Module Regular Frontend Live, 19-Page Blueprint Audited & Implemented via PRs #69–#72, Full Regression & Live Hostinger Checks Green)
+## Latest checkpoint — 2026-12-30 (Commercial Hospitality SaaS Public Website Redesign COMPLETE — Zero Internal Dev Leaks on Public Pages, All 39 Authenticated Modules & Security Controls Preserved)
+
+- Date/time UTC: 2026-12-30T09:17:00Z
+- Outgoing agent: Antigravity
+- Incoming agent/owner: Owner / next assigned agent (Codex or Antigravity)
+- Task and requirement IDs: Redesigned the StayPunch360 public-facing website (`app/page.tsx`, `app/[slug]/page.tsx`, `app/layout.tsx`, `app/login/page.tsx`, `app/register/page.tsx`, `app/globals.css`, `components/ui.tsx`, `components/preview.tsx`, `components/public-icons.tsx`, `lib/catalogue.ts`) as a commercial hospitality SaaS website for hotels, resorts, and homestays. Removed all internal dev badges (`Available`, `External Sync Disabled`, `External Integration Disabled`, `Illustrative mockup`, `Product concept`, `PLATFORM DRAFT`, `staging environment`, `sandbox`, `technical release`) from public pages while keeping all necessary operational & integration lock statuses strictly inside `/app/*` and `/admin/*`. Highlighted all 14 core capabilities and all 39 modules cleanly grouped by department, accurately presented upcoming partner integrations without claiming live connectivity, added clear `Log in`, `Register`, and `Request demo` actions, and added permanent zero-leak + responsive + WCAG 2.1 AA regression tests in `tests/e2e/foundation.spec.ts`.
+- Branch: `feat/public-saas-website-redesign` (PR #74, from `main` `651a362`)
+- Verified Boundaries & Local Test Evidence:
+  - Zero changes to backend services, APIs, database schema, environment variables, `lib/modules.ts`, `lib/module-visibility.ts`, `/app/*`, or `/admin/*`.
+  - `npm run format:check`, `npm run lint` (`0` errors), `npm run typecheck`, `npm test` (`100/100`), `npm run build` — ALL PASS.
+  - Playwright E2E (`foundation.spec.ts` 3/3 + `internal-testing-visibility.spec.ts` + `s7-complete-hotel-lifecycle.spec.ts`): **5/5 PASS**, zero overflow across `1440px`/`768px`/`390px`, zero WCAG 2.1 AA violations, zero internal-term leaks across 10 captured BEFORE/AFTER public page screenshots.
+- Remaining work (**HARD STOP — Owner Action / Separate Approvals Required**):
+  1. Owner sets `STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY` (`openssl rand -hex 32`) in Hostinger hPanel → Node.js Environment Variables.
+  2. External credentials, sandbox certification, and separate explicit owner approval required before enabling live OTA, payment, WhatsApp, metasearch, GDS, external AI, or IoT integrations, moving off `ivory-goat-945051.hostingersite.com`, or setting commercial pricing.
+- Writer released: yes (after PR #74 merges on green CI + GitGuardian and live Hostinger deploy verification completes).
+
+## Previous checkpoint — 2026-12-30 (Phases 1–7 COMPLETE: S7 Production Verified, 39-Module Regular Frontend Live, 19-Page Blueprint Audited & Implemented via PRs #69–#72, Full Regression & Live Hostinger Checks Green)
 
 - Date/time UTC: 2026-12-30T05:27:00Z
 - Outgoing agent: Antigravity

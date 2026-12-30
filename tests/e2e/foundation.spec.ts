@@ -51,26 +51,68 @@ test("public navigation, enquiry persistence, responsive layout and accessibilit
     expect((await request.get(path)).status(), path).toBe(200);
   }
   await page.goto("/");
+  await expect(
+    page.locator("header").getByRole("link", { name: "Log in", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator("header").getByRole("link", { name: "Register", exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Rooms", exact: true }).click();
   await expect(page.getByText("Give every room a place")).toBeVisible();
-  for (const width of [1440, 768, 390]) {
-    await page.setViewportSize({ width, height: 950 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      `overflow at ${width}`,
-    ).toBe(true);
+
+  const forbiddenPublicTerms = [
+    "External Sync Disabled",
+    "External Integration Disabled",
+    "Illustrative mockup",
+    "Product concept",
+    "PLATFORM DRAFT",
+    "staging environment",
+    "technical release",
+    "sandbox",
+  ];
+  for (const pubPath of [
+    "/",
+    "/features",
+    "/integrations",
+    "/pricing",
+    "/channel-manager",
+    "/booking-engine",
+    "/property-management-system",
+    "/privacy-policy",
+    "/terms",
+  ]) {
+    const html = await (await request.get(pubPath)).text();
+    for (const term of forbiddenPublicTerms) {
+      expect(
+        html.toLowerCase().includes(term.toLowerCase()),
+        `Public page ${pubPath} must not expose internal term "${term}"`,
+      ).toBe(false);
+    }
   }
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-    .analyze();
-  expect(
-    results.violations.map((v) => ({
-      id: v.id,
-      nodes: v.nodes.map((n) => n.target),
-    })),
-  ).toEqual([]);
+
+  for (const checkPath of ["/", "/features", "/integrations", "/pricing"]) {
+    await page.goto(checkPath);
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 950 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `overflow on ${checkPath} at ${width}`,
+      ).toBe(true);
+    }
+    await page.setViewportSize({ width: 1440, height: 950 });
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+      `accessibility violations on ${checkPath}`,
+    ).toEqual([]);
+  }
   const leadEmail = `lead-${suffix}@example.test`;
   expect(
     (

@@ -2,9 +2,14 @@
 
 Updated 2026-12-30. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S7 plan](s7-implementation-plan.md), [19-page Gemini Blueprint Gap Register](../audits/2026-12-30-gemini-blueprint/blueprint-technical-gap-register.md), [2026-12-29 S7 post-remediation traceability](../audits/2026-12-29-s7-post-remediation/api-to-ui-traceability-matrix.md), [credential encryption readiness](../security/credential-encryption-readiness.md), [incident breach runbook](../security/incident-breach-runbook.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
-Current focus: **Phases 1–7 COMPLETE — S7 Production DB Migrated & Verified, All 39 Modules Available in Regular Frontend (25 Active Core + 14 Configuration/Sandbox External-Locked), 19-Page Gemini Technical Blueprint Audited & Implemented (`BP-T01`–`BP-T15`, Total `161` Traceable Requirements), Full Regression Passed, and Live Hostinger Post-Deploy Verified — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.
+Current focus: **Commercial Hospitality SaaS Public Website Redesign COMPLETE (`feat/public-saas-website-redesign`, PR #74) — All Internal Dev Badges/Jargon Removed from Public Pages While Preserving All 39 Authenticated Modules, Security Controls, and External Locks — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.
 
-Reconciled live GitHub & production status (PRs #19–#73; Issue #11 closed 2026-12-13):
+Reconciled live GitHub & production status (PRs #19–#74; Issue #11 closed 2026-12-13):
+
+- **Public Commercial Hospitality SaaS Website Redesign (`PR #74`, `feat/public-saas-website-redesign`)**:
+  - Removed all internal development badges, `Available` / `External Sync Disabled` / `External Integration Disabled` / `Illustrative mockup` / `Product concept` / `PLATFORM DRAFT` / `staging environment` / `sandbox` / `technical release` jargon across every public-facing page (`/`, `/features`, `/integrations`, `/pricing`, `/channel-manager`, `/property-management-system`, `/booking-engine`, `/revenue-management`, `/hotel-operations`, `/about`, `/faq`, `/blog`, `/privacy-policy`, `/terms`, `/login`, `/register`).
+  - Redesigned homepage and subpages as a commercial hospitality SaaS website showcasing all 14 core capabilities, all 39 modules cleanly grouped by department, accurate upcoming partner integration rollouts, clear `Log in` / `Register` / `Request demo` actions, monochrome SVG icons, `Manrope` + `DM Sans` typography, and balanced desktop/tablet/mobile layouts (`0` overflow, `0` WCAG 2.1 AA violations).
+  - Strictly preserved zero backend, database, API, RBAC, MFA, environment-variable, or authenticated workspace/admin changes (`lib/modules.ts`, `lib/module-visibility.ts`, `/app/*`, `/admin/*`, `/api/*`, `db/*` untouched). Added permanent public zero-leak regression assertions to `tests/e2e/foundation.spec.ts`.
 
 - **Phase 1 — Stage S7 Production Readiness VERIFIED (`main` `51a589e`)**:
   - `manual-database-migrate.yml` (`52674870890`): **22 applied migrations** (`20261229140000_s7_pricing_policies_rbac_mfa.sql`), **`164/164` RLS tables (`0` unprotected)**, **`25` append-only ledgers**, **`0` live external providers**.

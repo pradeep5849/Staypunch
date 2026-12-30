@@ -34,3 +34,5 @@ Reconciled live GitHub & production status (PRs #19–#73; Issue #11 closed 2026
   2. External credentials, staging certification, and separate approval required before enabling any live OTA (Channex, SU API, AxisRooms, Booking.com, etc.), live payment gateway (Razorpay/UPI AutoPay/e-NACH), WhatsApp BSP, Google Hotel Ads, GDS, external AI, or IoT integration.
   3. Authoritative CA tax sign-off (India 2-slab GST, Specified Premises FY, SAC codes), Indian legal counsel review (DPDP Rules 2025 before 12 May 2027), and FRRO portal field confirmation (`indianfrro.gov.in/formIII/`) prior to commercial launch.
   4. Keep running on temporary Hostinger domain `ivory-goat-945051.hostingersite.com`; do NOT move to permanent production domain, make commercial provider selection, or purchase external services without explicit owner approval.
+
+**2026-12-30 security checkpoint** — Hostinger dependency fixes are tracked in the handover and M-07 evidence. Verify automatic deployment and the next scan after merge.

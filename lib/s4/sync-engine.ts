@@ -204,10 +204,10 @@ export async function buildCanonicalAriInstructions(
   forceStopSell = false,
 ): Promise<AriDayInstruction[]> {
   const days = calendarDaysBetween(horizonStart, horizonEnd) + 1;
-  if (days < 1 || days > 366) {
+  if (days < 1 || days > 730) {
     throw new HttpError(
       400,
-      "ARI horizon must be between 1 and 366 calendar days (full-year horizon)",
+      "ARI horizon must be between 1 and 730 calendar days (supports 500-730 day full OTA horizons)",
     );
   }
 

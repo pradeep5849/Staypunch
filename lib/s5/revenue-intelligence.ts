@@ -71,11 +71,75 @@ const competitorRateSchema = z.object({
     .enum(["manual_verified", "licensed_partner_sandbox"])
     .default("manual_verified"),
   sourceChannel: z.string().trim().min(2).max(48).default("direct"),
+  deviceSurface: z
+    .enum(["desktop", "mobile_web", "app_android", "app_ios"])
+    .default("desktop"),
+  taxBasis: z.enum(["tax_exclusive", "tax_inclusive"]).default("tax_exclusive"),
   stayDate: isoDate,
   currencyCode: z.string().regex(/^[A-Z]{3}$/),
   competitorRateMinor: z.coerce.bigint().min(BigInt(0)),
   ourRateMinor: z.coerce.bigint().min(BigInt(0)).default(BigInt(0)),
 });
+
+export function classifyRateParitySnapshot(input: {
+  sourceChannel: string;
+  deviceSurface: "desktop" | "mobile_web" | "app_android" | "app_ios";
+  taxBasis: "tax_exclusive" | "tax_inclusive";
+  ourRateMinor: bigint;
+  competitorRateMinor: bigint;
+}): {
+  parityGapMinor: bigint;
+  classification:
+    | "in_parity"
+    | "we_undercut_competitor"
+    | "likely_ota_app_or_mobile_promo"
+    | "verify_tax_basis_mismatch"
+    | "actionable_parity_undercut";
+  advisory: string;
+} {
+  const gap = input.ourRateMinor - input.competitorRateMinor;
+  if (gap === BigInt(0)) {
+    return {
+      parityGapMinor: gap,
+      classification: "in_parity",
+      advisory: "Published rate matches observed rate on this surface.",
+    };
+  }
+  if (gap < BigInt(0)) {
+    return {
+      parityGapMinor: gap,
+      classification: "we_undercut_competitor",
+      advisory:
+        "Our published rate is lower than the observed competitor/channel rate.",
+    };
+  }
+  if (
+    input.deviceSurface === "app_android" ||
+    input.deviceSurface === "app_ios" ||
+    input.deviceSurface === "mobile_web"
+  ) {
+    return {
+      parityGapMinor: gap,
+      classification: "likely_ota_app_or_mobile_promo",
+      advisory:
+        "Observed undercut is on a mobile/app surface (e.g. OTA app-only or Genius/MMTBlack discount). Verify desktop web parity before adjusting canonical base rates.",
+    };
+  }
+  if (input.taxBasis === "tax_inclusive") {
+    return {
+      parityGapMinor: gap,
+      classification: "verify_tax_basis_mismatch",
+      advisory:
+        "Observed rate is tax-inclusive. Confirm our published rate is compared on an equivalent tax basis before changing rates.",
+    };
+  }
+  return {
+    parityGapMinor: gap,
+    classification: "actionable_parity_undercut",
+    advisory:
+      "Desktop tax-exclusive rate is higher than observed competitor/channel rate; review channel markups or promotions.",
+  };
+}
 
 const dynamicPricingRuleSchema = z
   .object({
@@ -349,7 +413,21 @@ export async function recordCompetitorRateSnapshot(
   rawInput: unknown,
 ) {
   const d = competitorRateSchema.parse(rawInput);
-  const parityGap = d.ourRateMinor - d.competitorRateMinor;
+  const parity = classifyRateParitySnapshot({
+    sourceChannel: d.sourceChannel,
+    deviceSurface: d.deviceSurface,
+    taxBasis: d.taxBasis,
+    ourRateMinor: d.ourRateMinor,
+    competitorRateMinor: d.competitorRateMinor,
+  });
+  const parityGap = parity.parityGapMinor;
+  const taggedChannel =
+    d.deviceSurface === "desktop" && d.taxBasis === "tax_exclusive"
+      ? d.sourceChannel
+      : `${d.sourceChannel}:${d.deviceSurface}:${d.taxBasis === "tax_inclusive" ? "incl" : "excl"}`.slice(
+          0,
+          48,
+        );
   const row = (
     await db.query(
       `INSERT INTO competitor_rate_snapshots(
@@ -367,7 +445,7 @@ export async function recordCompetitorRateSnapshot(
         d.roomTypeId ?? null,
         d.competitorName,
         d.sourceKind,
-        d.sourceChannel,
+        taggedChannel,
         d.stayDate,
         d.currencyCode,
         d.competitorRateMinor.toString(),
@@ -384,7 +462,13 @@ export async function recordCompetitorRateSnapshot(
     "competitor_rate_snapshots",
     row.id,
   );
-  return row;
+  return {
+    ...row,
+    deviceSurface: d.deviceSurface,
+    taxBasis: d.taxBasis,
+    parityClassification: parity.classification,
+    parityAdvisory: parity.advisory,
+  };
 }
 
 export async function createDynamicPricingRule(

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "../lib/global/currency";
+import { evaluateIndiaGstCliffGuardrail } from "../lib/s1b/gst-guardrails";
 
 async function postJson(endpoint: string, payload: Record<string, unknown>) {
   const res = await fetch(endpoint, {
@@ -166,6 +167,13 @@ export function S5RevenueWorkbench({
   const [eventMult, setEventMult] = useState("12500");
 
   const [compName, setCompName] = useState("");
+  const [compChannel, setCompChannel] = useState("booking-com");
+  const [compDeviceSurface, setCompDeviceSurface] = useState<
+    "desktop" | "mobile_web" | "app_android" | "app_ios"
+  >("desktop");
+  const [compTaxBasis, setCompTaxBasis] = useState<
+    "tax_exclusive" | "tax_inclusive"
+  >("tax_exclusive");
   const [compRate, setCompRate] = useState("14000");
   const [ourRate, setOurRate] = useState("13500");
 
@@ -405,7 +413,9 @@ export function S5RevenueWorkbench({
                     propertyId,
                     competitorName: compName,
                     sourceKind: "manual_verified",
-                    sourceChannel: "direct",
+                    sourceChannel: compChannel,
+                    deviceSurface: compDeviceSurface,
+                    taxBasis: compTaxBasis,
                     stayDate: businessDate,
                     currencyCode,
                     competitorRateMinor: compRate,
@@ -423,6 +433,51 @@ export function S5RevenueWorkbench({
                   placeholder="Hillside Eco Villas"
                   required
                 />
+              </label>
+              <label>
+                Observed Channel
+                <select
+                  value={compChannel}
+                  onChange={(e) => setCompChannel(e.target.value)}
+                >
+                  <option value="direct">Direct website</option>
+                  <option value="booking-com">Booking.com</option>
+                  <option value="makemytrip">MakeMyTrip</option>
+                  <option value="goibibo">Goibibo</option>
+                  <option value="agoda">Agoda</option>
+                  <option value="expedia">Expedia</option>
+                </select>
+              </label>
+              <label>
+                Device Surface (app-only promo guard)
+                <select
+                  value={compDeviceSurface}
+                  onChange={(e) =>
+                    setCompDeviceSurface(
+                      e.target.value as
+                        "desktop" | "mobile_web" | "app_android" | "app_ios",
+                    )
+                  }
+                >
+                  <option value="desktop">Desktop Web</option>
+                  <option value="mobile_web">Mobile Web</option>
+                  <option value="app_android">Android App</option>
+                  <option value="app_ios">iOS App</option>
+                </select>
+              </label>
+              <label>
+                Observed Tax Basis
+                <select
+                  value={compTaxBasis}
+                  onChange={(e) =>
+                    setCompTaxBasis(
+                      e.target.value as "tax_exclusive" | "tax_inclusive",
+                    )
+                  }
+                >
+                  <option value="tax_exclusive">Tax-exclusive</option>
+                  <option value="tax_inclusive">Tax-inclusive</option>
+                </select>
               </label>
               <label>
                 Competitor Rate (minor units)
@@ -450,6 +505,19 @@ export function S5RevenueWorkbench({
 
           <div className="panel">
             <h3>Guardrailed Dynamic Pricing Rule (F-05, F-06)</h3>
+            {(() => {
+              const maxCapNum = Number(ruleMaxCap) || 0;
+              const cliffCheck = evaluateIndiaGstCliffGuardrail({
+                currencyCode,
+                nightlyBaseMinor: BigInt(Math.max(0, Math.round(maxCapNum))),
+                contextLabel: "dynamic pricing max cap",
+              });
+              return cliffCheck.warning ? (
+                <div className="notice" role="alert">
+                  <strong>{cliffCheck.warning}</strong>
+                </div>
+              ) : null;
+            })()}
             <form
               className="form-grid"
               onSubmit={(e: FormEvent) => {

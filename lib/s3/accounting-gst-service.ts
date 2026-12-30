@@ -373,7 +373,7 @@ const invoiceLineInputSchema = z.object({
     .bigint()
     .refine((v) => v >= BigInt(0), "Discount must be >= 0")
     .default(BigInt(0)),
-  taxRateBps: z.coerce.number().int().min(0).max(100000).default(1200),
+  taxRateBps: z.coerce.number().int().min(0).max(100000).default(500),
   compoundTaxRateBps: z.coerce.number().int().min(0).max(50000).default(0),
 });
 

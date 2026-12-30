@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "../lib/global/currency";
+import { ChannelBlueprintGuardrailsCard } from "./channel-blueprint-guardrails";
 
 function makeS4Key(prefix: string): string {
   return `${prefix}-${globalThis.crypto.randomUUID()}`;
@@ -1045,6 +1046,17 @@ export function S4ChannelManagerWorkbench({
               </div>
             </section>
           )}
+
+          <ChannelBlueprintGuardrailsCard
+            currencyCode={currencyCode}
+            channelId={channelId}
+            roomTypeCount={rooms.length}
+            ratePlanCount={ratePlans.length}
+            channelCount={routes.length}
+            taxCount={2}
+            sampleBaseNightlyMinor={700000}
+            markupBps={Number(markupBps) || 0}
+          />
         </>
       )}
     </div>

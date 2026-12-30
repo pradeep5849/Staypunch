@@ -73,6 +73,7 @@ export interface CanonicalInboundReservationEvent {
   currencyCode: string;
   grossAmountMinor: string;
   commissionMinor: string;
+  collectedTaxesMinor?: string;
   netPayoutMinor: string;
   notes?: string;
   occurredAtIso: string;

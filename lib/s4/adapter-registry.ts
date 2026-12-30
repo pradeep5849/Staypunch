@@ -1,15 +1,21 @@
 import { HttpError } from "../security";
 import type { OtaConnectivityAdapter } from "./adapter-interface";
+import { ChannexSandboxAdapter } from "./channex-sandbox-adapter";
 import { MockOtaConnectivityAdapter } from "./mock-adapter";
 import { createAllFailClosedPartnerBoundaries } from "./provider-boundaries";
 
 const defaultMockAdapter = new MockOtaConnectivityAdapter();
+const defaultChannexSandboxAdapter = new ChannexSandboxAdapter();
 
 const adapterMap = new Map<string, OtaConnectivityAdapter>();
 
 function initializeDefaultRegistry() {
   adapterMap.clear();
   adapterMap.set(defaultMockAdapter.providerId, defaultMockAdapter);
+  adapterMap.set(
+    defaultChannexSandboxAdapter.providerId,
+    defaultChannexSandboxAdapter,
+  );
   for (const boundary of createAllFailClosedPartnerBoundaries()) {
     adapterMap.set(boundary.providerId, boundary);
   }
@@ -19,6 +25,10 @@ initializeDefaultRegistry();
 
 export function getDefaultMockOtaAdapter(): MockOtaConnectivityAdapter {
   return defaultMockAdapter;
+}
+
+export function getDefaultChannexSandboxAdapter(): ChannexSandboxAdapter {
+  return defaultChannexSandboxAdapter;
 }
 
 /**
@@ -31,6 +41,7 @@ export function registerConnectivityAdapter(adapter: OtaConnectivityAdapter) {
 
 export function resetConnectivityAdapterRegistry() {
   defaultMockAdapter.reset();
+  defaultChannexSandboxAdapter.reset();
   initializeDefaultRegistry();
 }
 

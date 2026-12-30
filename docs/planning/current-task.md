@@ -2,7 +2,7 @@
 
 ## Channex staging checkpoint · D-013 · BP-T15
 
-Keep PR #76 in draft. [Staging run 52786948987](https://github.com/pradeep5849/Staypunch/actions/runs/52786948987) authenticated with HTTP 200 and verified both synthetic catalogues. Resort calendar initialization failed. Reconcile by GET only before any retry. The disposable database was removed. GitHub Actions is for testing only. Eventual production operations belong on Hostinger and remain disabled. See [testing register](testing-register.md).
+Keep PR #76 in draft. [Staging lifecycle](https://github.com/pradeep5849/Staypunch/actions/runs/52791373835) verified arrival minimum 2, breakfast stop-sell, synthetic booking creation, modification, cancellation, duplicate rejection, commit before acknowledgement and three revision acknowledgements. [Partial acceptance](https://github.com/pradeep5849/Staypunch/actions/runs/52791705050) verified an HTTP 200 response with a rejected row. Reuse the [pinned UUIDs](../../scripts/channex-fixtures.json). Do not provision again or replay the cancelled booking. No formal approval. Next document UI-triggered certification cases, signed webhook delivery and provider review. Actions is for testing only. Production belongs on Hostinger and remains disabled. See [testing evidence](testing-register.md).
 
 Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
 

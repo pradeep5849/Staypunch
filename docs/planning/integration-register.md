@@ -8,7 +8,11 @@ The simulator remains the default Channex test implementation. The staging adapt
 
 ### Branch-only verification
 
-The owner authorized the existing repository Actions secret for the feature branch. No production credentials or deployment. [Run 52786948987](https://github.com/pradeep5849/Staypunch/actions/runs/52786948987) created both approved staging properties and verified their catalogues. The disposable PostgreSQL database was removed. Do not recreate the properties. The workflow marker `Verify Channex synthetic properties` now performs GET-only reconciliation after authentication, scoped to the two unique test profiles and the original initialization day. Empty feeds cannot prove revision handling. Production Channex operations remain disabled and belong on Hostinger only after approval.
+[Read-only reconciliation](https://github.com/pradeep5849/Staypunch/actions/runs/52790709817) matched the exact titles, currencies, timezone and parent relationships. [Fixture IDs](../../scripts/channex-fixtures.json) were committed in 75c9fd7 before writing. Resort rooms[0] is Cottages. Hotel rooms[0] is Twin Room and rooms[1] is Double Room. Each entry includes the base and breakfast plan UUIDs. No replacement properties were created.
+
+The owner authorized the repository Actions secret on the feature branch. The staging lifecycle uses a disposable PostgreSQL 17 tenant and a server-side vault reference. The staging-only Booking CRS application was installed on the synthetic resort after checking its unpriced listing. The synthetic booking was cancelled. Do not recreate or re-acknowledge it. A completed run deliberately blocks re-creation when booking history exists. CI is for testing only. Any eventual production connectivity runs on Hostinger after separate approval.
+
+A clean receipt can omit warnings. Require a nonempty list of task UUIDs, reject errors or warnings even alongside accepted tasks and confirm resulting values by GET. Distinguish arrival minimum from through-stay minimum. See [testing register](testing-register.md).
 
 ### Subsequent PMS verification
 

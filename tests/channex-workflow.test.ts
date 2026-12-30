@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 
-test("staging workflow gates writes behind an isolated GET and uses step-scoped credentials", () => {
+test("staging workflow separates the initial GET, pinned lifecycle and reconciliation jobs", () => {
   const workflow = readFileSync(
     ".github/workflows/manual-channex-staging.yml",
     "utf8",
@@ -21,6 +21,9 @@ test("staging workflow gates writes behind an isolated GET and uses step-scoped 
   const [auth, write] = workflow.split("\n  synthetic:");
   assert.doesNotMatch(auth, /npm |postgres|DATABASE_URL/i);
   assert.match(write, /needs: authenticate/);
+  assert.match(write, /needs.authenticate.result == .success./);
+  assert.match(write, /Verify Channex booking lifecycle/);
+  assert.match(write, /channex-lifecycle.ts --seed/);
   assert.match(write, /if: always\(\)/);
   assert.match(write, /Verify Channex synthetic properties/);
 });

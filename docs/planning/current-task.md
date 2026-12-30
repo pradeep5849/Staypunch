@@ -1,5 +1,13 @@
 # Current task — agent entry point
 
+## Channex staging checkpoint · D-013 · BP-T15
+
+Codex branch `feat/channex-real-staging` from 4db3194. Draft only. [Integration register](integration-register.md) and [testing register](testing-register.md) track setup and evidence. Offline tests passed. Next obtain the staging secret securely, verify authentication, provision only the INR test resort, confirm mappings and exercise the PMS workflows. Resolve the USD certification fixture discrepancy, callback delivery and UI-triggered updates before submitting evidence. No production release, migration, paid subscription or live OTA activation. Check PR validation and obtain owner approval before merge.
+
+Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
+
+### Earlier planning record
+
 Updated 2026-12-30. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S7 plan](s7-implementation-plan.md), [19-page Gemini Blueprint Gap Register](../audits/2026-12-30-gemini-blueprint/blueprint-technical-gap-register.md), [2026-12-29 S7 post-remediation traceability](../audits/2026-12-29-s7-post-remediation/api-to-ui-traceability-matrix.md), [credential encryption readiness](../security/credential-encryption-readiness.md), [incident breach runbook](../security/incident-breach-runbook.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
 Current focus: **Commercial Hospitality SaaS Public Website Redesign COMPLETE (`feat/public-saas-website-redesign`, PR #75) — All Internal Dev Badges/Jargon Removed from Public Pages While Preserving All 39 Authenticated Modules, Security Controls, and External Locks — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.

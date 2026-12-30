@@ -28,6 +28,7 @@ export interface AriDayInstruction {
 }
 
 export interface AriPushBatch {
+  scope?: "availability" | "restrictions" | "full";
   idempotencyKey: string;
   horizonStart: string;
   horizonEnd: string;
@@ -114,6 +115,7 @@ export interface CredentialValidationResult {
  * StayPunch360 core PMS, inventory, rates, and reservations talk ONLY to this contract.
  */
 export interface OtaConnectivityAdapter {
+  readonly revisionAcknowledgements?: boolean;
   readonly providerId: string;
   readonly displayName: string;
   readonly providerKind:
@@ -161,6 +163,7 @@ export interface OtaConnectivityAdapter {
     ctx: AdapterRouteContext,
     externalReservationId: string,
     canonicalConfirmationCode: string,
+    revisionId?: string,
   ): Promise<AdapterDispatchResult>;
 
   fetchExtranetSnapshot(

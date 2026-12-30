@@ -1,3 +1,11 @@
+import type { PoolClient } from "pg";
+import type { AdapterRouteContext } from "./adapter-interface";
+import { decryptProviderCredential } from "./credential-vault";
+import {
+  bindingSchema,
+  ChannexStagingAdapter,
+  StagingClient,
+} from "./channex-staging";
 import { HttpError } from "../security";
 import type { OtaConnectivityAdapter } from "./adapter-interface";
 import { ChannexSandboxAdapter } from "./channex-sandbox-adapter";
@@ -80,4 +88,59 @@ export function listRegisteredAdapterCapabilities() {
     supportedChannels: [...a.supportedChannels],
     capabilities: a.discoverCapabilities(),
   }));
+}
+
+// Never cache tenant credentials or register the real transport as a default.
+export async function resolveRouteAdapter(
+  db: PoolClient,
+  ctx: AdapterRouteContext,
+): Promise<OtaConnectivityAdapter> {
+  if (ctx.connectivityProviderId !== "channex-staging")
+    return resolveConnectivityAdapter(
+      ctx.connectivityProviderId,
+      ctx.channelId,
+      ctx.environmentMode,
+    );
+  const disabled = () => new HttpError(403, "Staging route unavailable");
+  if (
+    process.env.CHANNEX_STAGING_ENABLED !== "true" ||
+    ctx.environmentMode !== "sandbox"
+  )
+    throw disabled();
+  const binding = bindingSchema.parse(
+    JSON.parse(process.env.CHANNEX_STAGING_BINDING || "null"),
+  );
+  if (
+    binding.propertyId !== ctx.propertyId ||
+    binding.routeId !== ctx.routeId ||
+    binding.externalPropertyId !== ctx.externalPropertyId
+  )
+    throw disabled();
+  const { rows } = await db.query(
+    `SELECT c.* FROM provider_credentials c JOIN property_channel_routes r ON r.id=c.route_id AND r.property_id=c.property_id
+ JOIN properties p ON p.id=r.property_id AND p.name='StayPunch360 Test Resort'
+ WHERE c.property_id=$1 AND c.route_id=$2 AND c.connectivity_provider_id=$3 AND c.credential_label='staging'
+ AND c.status='active' AND (c.expires_at IS NULL OR c.expires_at>now()) AND r.route_status='active_sandbox'
+ AND r.environment_mode='sandbox' AND r.connectivity_provider_id=c.connectivity_provider_id`,
+    [ctx.propertyId, ctx.routeId, ctx.connectivityProviderId],
+  );
+  const cred = rows[0];
+  if (rows.length !== 1) throw disabled();
+  return new ChannexStagingAdapter(
+    new StagingClient(() => {
+      if (
+        cred.storage_mode === "vault_ref" &&
+        cred.vault_reference === "CHANNEX_STAGING_API_KEY"
+      )
+        return process.env.CHANNEX_STAGING_API_KEY || "";
+      if (cred.storage_mode === "encrypted_envelope")
+        return decryptProviderCredential({
+          encryptedPayload: cred.encrypted_payload,
+          encryptionIv: cred.encryption_iv,
+          encryptionTag: cred.encryption_tag,
+        }).apiKey;
+      throw disabled();
+    }),
+    binding,
+  );
 }

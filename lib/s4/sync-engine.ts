@@ -22,7 +22,10 @@ import type {
   CanonicalInboundReservationEvent,
   ContentSyncPayload,
 } from "./adapter-interface";
-import { resolveConnectivityAdapter } from "./adapter-registry";
+import {
+  resolveConnectivityAdapter,
+  resolveRouteAdapter,
+} from "./adapter-registry";
 import {
   applyChannelCommercialRule,
   getRouteMappingWarnings,
@@ -402,11 +405,7 @@ export async function enqueueAriHorizonSync(
       `Route status '${row.route_status}' cannot publish ARI; activate sandbox testing first`,
     );
   }
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
   const caps = adapter.discoverCapabilities();
   const days = calendarDaysBetween(d.horizonStart, d.horizonEnd) + 1;
   if (days > caps.maxHorizonDays) {
@@ -426,6 +425,12 @@ export async function enqueueAriHorizonSync(
   );
   const warnings = await getRouteMappingWarnings(db, d.propertyId, d.routeId);
   const payload: AriPushBatch = {
+    scope:
+      d.operationType === "ari_full_sync"
+        ? "full"
+        : d.operationType === "ari_availability"
+          ? "availability"
+          : "restrictions",
     idempotencyKey: d.idempotencyKey,
     horizonStart: d.horizonStart,
     horizonEnd: d.horizonEnd,
@@ -495,12 +500,8 @@ export async function enqueueContentSync(
   rawInput: unknown,
 ) {
   const d = contentSyncSchema.parse(rawInput);
-  const { row } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
+  const adapter = await resolveRouteAdapter(db, ctx);
   const caps = adapter.discoverCapabilities();
   if (!row.supports_content_sync || !caps.supportsContentSync) {
     throw new HttpError(
@@ -602,16 +603,8 @@ export async function processChannelSyncOutbox(
   }[] = [];
 
   for (const item of dueRows) {
-    const { row, ctx } = await loadRouteContext(
-      db,
-      d.propertyId,
-      item.route_id,
-    );
-    const adapter = resolveConnectivityAdapter(
-      row.connectivity_provider_id,
-      row.channel_id,
-      row.environment_mode,
-    );
+    const { ctx } = await loadRouteContext(db, d.propertyId, item.route_id);
+    const adapter = await resolveRouteAdapter(db, ctx);
 
     const nextAttempt = item.attempt_count + 1;
     let res;
@@ -625,6 +618,7 @@ export async function processChannelSyncOutbox(
         ctx,
         String(item.payload.externalReservationId ?? ""),
         String(item.payload.canonicalConfirmationCode ?? ""),
+        item.payload.revisionId ? String(item.payload.revisionId) : undefined,
       );
     } else {
       res = await adapter.pushAriUpdate(
@@ -897,11 +891,7 @@ export async function ingestInboundChannelEvent(
 ) {
   const d = inboundEventSchema.parse(rawInput);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
 
   let signatureVerified = false;
   if (d.deliveryMode === "webhook") {
@@ -928,6 +918,33 @@ export async function ingestInboundChannelEvent(
     typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
   const evt = adapter.parseInboundWebhook(ctx, parsedPayload);
 
+  const queueAck = async (confirmation: string) => {
+    // Enqueue reservation ACK in channel_sync_outbox.
+    const ackPayload = {
+      ...(adapter.revisionAcknowledgements
+        ? { revisionId: evt.externalEventId }
+        : {}),
+      externalReservationId: evt.externalReservationId,
+      canonicalConfirmationCode: confirmation,
+    };
+    await db.query(
+      `INSERT INTO channel_sync_outbox(
+           property_id, route_id, channel_id, connectivity_provider_id,
+           operation_type, idempotency_key, payload, payload_sha256, status
+         )
+         VALUES($1,$2,$3,$4,'reservation_ack',$5,$6,$7,'pending')
+         ON CONFLICT(property_id, idempotency_key) DO NOTHING`,
+      [
+        d.propertyId,
+        d.routeId,
+        row.channel_id,
+        row.connectivity_provider_id,
+        `ack:${row.channel_id}:${evt.externalReservationId}:${evt.externalRevisionSeq}`,
+        JSON.stringify(ackPayload),
+        sha256Json(ackPayload),
+      ],
+    );
+  };
   // 1. Exact event deduplication via channel_inbound_webhooks(property_id, channel_id, external_event_id).
   const dupEvent = (
     await db.query(
@@ -1157,29 +1174,7 @@ export async function ingestInboundChannelEvent(
         ],
       );
 
-      // Enqueue reservation ACK in channel_sync_outbox.
-      const ackPayload = {
-        externalReservationId: evt.externalReservationId,
-        canonicalConfirmationCode: created.reservation.confirmation_code,
-      };
-      await db.query(
-        `INSERT INTO channel_sync_outbox(
-           property_id, route_id, channel_id, connectivity_provider_id,
-           operation_type, idempotency_key, payload, payload_sha256, status
-         )
-         VALUES($1,$2,$3,$4,'reservation_ack',$5,$6,$7,'pending')
-         ON CONFLICT(property_id, idempotency_key) DO NOTHING`,
-        [
-          d.propertyId,
-          d.routeId,
-          row.channel_id,
-          row.connectivity_provider_id,
-          `ack:${row.channel_id}:${evt.externalReservationId}:${evt.externalRevisionSeq}`,
-          JSON.stringify(ackPayload),
-          sha256Json(ackPayload),
-        ],
-      );
-
+      await queueAck(created.reservation.confirmation_code);
       await recordInboundWebhookLog(db, {
         propertyId: d.propertyId,
         routeId: d.routeId,
@@ -1314,6 +1309,8 @@ export async function ingestInboundChannelEvent(
       ],
     );
 
+    if (adapter.revisionAcknowledgements)
+      await queueAck(existingRef.reservation_id);
     await recordInboundWebhookLog(db, {
       propertyId: d.propertyId,
       routeId: d.routeId,
@@ -1359,6 +1356,8 @@ export async function ingestInboundChannelEvent(
       sha256Json(evt),
     ],
   );
+  if (adapter.revisionAcknowledgements)
+    await queueAck(existingRef.reservation_id);
   await recordInboundWebhookLog(db, {
     propertyId: d.propertyId,
     routeId: d.routeId,
@@ -1388,11 +1387,7 @@ export async function pollRouteReservations(
   routeId: string,
 ) {
   const { row, ctx } = await loadRouteContext(db, propertyId, routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
   const polled = await adapter.pollReservations(ctx, row.polling_cursor);
   const outcomes = [];
   for (const evt of polled.events) {
@@ -1655,11 +1650,7 @@ export async function reconcileRouteWithExtranet(
 ) {
   const d = reconcileSchema.parse(rawInput);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
 
   const canonical = await buildCanonicalAriInstructions(
     db,

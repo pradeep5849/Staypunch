@@ -1,0 +1,23 @@
+# Integration register
+
+## Channex staging · D-013 · BP-T15 · incomplete
+
+[Integration guide](https://docs.channex.io/guides/pms-integration-guide) · [Certification](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) · [Test record](testing-register.md)
+
+The simulator remains the default Channex test implementation. The staging adapter is separate. The PMS owns inventory, pricing and reservations. The S1B ledger feeds inventory_calendar. The S4 mapping services associate external room and rate UUIDs with PMS categories and plans. The existing outbox handles retries and dead letters. Revision IDs identify events and acknowledgements, booking IDs identify reservations. Ingestion queues acknowledgements inside the save transaction. Dispatch must run after commit in a separate transaction. Do not replay a partially accepted batch until checking remote state.
+
+### Isolated setup
+
+1. Inject CHANNEX_STAGING_API_KEY into the staging process through secret storage. Never use a public variable, request body, tracked file or shell argument. Run `npx tsx scripts/channex-staging.ts check` for the staging properties endpoint. Use one operator in one workspace.
+2. Run `npx tsx scripts/channex-staging.ts provision` once. It refuses incomplete lists and matching titles. Inspect Channex manually after an ambiguous failure. The local lock does not coordinate independent machines. Save returned UUIDs privately. No OTA activation or subscriptions.
+3. In an isolated test tenant create the matching PMS property, four physical units under Cottages and the corresponding local plans. Use the existing provider administration service for channex-staging with sandbox enabled, a booking-com test route in active_sandbox mode and the room/rate mapping services. Keep the production lock. Never attach a real listing.
+4. Use storeProviderCredential on that route with label staging and vault_ref pointing to CHANNEX_STAGING_API_KEY, or an encrypted envelope containing apiKey. Set server CHANNEX_STAGING_BINDING to the returned JSON plus the local propertyId and routeId. The plans map holds supplements for three and four adults in paise. Set CHANNEX_STAGING_ENABLED=true only on the isolated staging server. Remove the switch to disable dispatch.
+5. Use channel-ari-sync and channel-outbox-process through the PMS, then compare the extranet readback. Use channel-poll for the oldest unacknowledged revisions, commit, then process the outbox. Repeat until empty. Inspect pending reconciliation before continuing.
+
+### Field review
+
+- [Property](https://docs.channex.io/api-v.1-documentation/hotels-collection/create-property-api) requires title and currency. Set StayPunch360 Test Resort, INR, optional timezone Asia/Kolkata and property_type resort. Certification expects both optional fields.
+- [Room](https://docs.channex.io/api-v.1-documentation/room-types-collection/create-room-type-api) requires property_id, title, count_of_rooms, occ_adults, occ_children and occ_infants. Use 4 units, 4 adults and zero children and infants, default occupancy 2.
+- [Plan](https://docs.channex.io/api-v.1-documentation/rate-plans-collection/create-rate-plan-api) requires property_id, room_type_id, title and options. Each option requires occupancy and is_primary. Use manual per_person with 2 primary, 3 and 4. Synthetic base INR 4000, breakfast adds INR 600, additional adults INR 500 each. Seed local plans consistently. Half and full board are optional provisioning inputs. Photos omitted.
+- [ARI](https://docs.channex.io/api-v.1-documentation/ari) uses integer minor units for occupancy updates. Readback currently compares primary rate, availability and stop sell only.
+- [Revisions](https://docs.channex.io/api-v.1-documentation/bookings-collection) support one adult-only cottage per synthetic booking with full contact fields and zero commission. Confirm timestamp ordering and payload shape before expansion. [HMAC](https://docs.channex.io/api-v.1-documentation/webhook-collection/hmac-signing) verification is implemented offline. Public callback delivery and automatic wake-up remain pending. Use polling. The limiter is process-local. Verify distributed limits before scaling.

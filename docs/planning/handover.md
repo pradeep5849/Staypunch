@@ -1,5 +1,13 @@
 # Codex / Antigravity handover
 
+## Channex staging checkpoint · D-013 · BP-T15
+
+Codex branch `feat/channex-real-staging` from 4db3194. Draft only. [Integration register](integration-register.md) and [testing register](testing-register.md) track setup and evidence. Offline tests passed. Next obtain the staging secret securely, verify authentication, provision only the INR test resort, confirm mappings and exercise the PMS workflows. Resolve the USD certification fixture discrepancy, callback delivery and UI-triggered updates before submitting evidence. No production release, migration, paid subscription or live OTA activation. Check PR validation and obtain owner approval before merge.
+
+Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
+
+### Earlier planning record
+
 GitHub is the shared source of truth; chat history is not required. Read root AGENTS.md and current-task.md first.
 
 ## Protocol

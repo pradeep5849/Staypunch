@@ -1,0 +1,247 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID, createHmac } from "node:crypto";
+import {
+  ChannexStagingAdapter,
+  StagingClient,
+  resort,
+} from "../lib/s4/channex-staging";
+const ctx = {
+  propertyId: randomUUID(),
+  routeId: randomUUID(),
+  externalPropertyId: randomUUID(),
+  environmentMode: "sandbox",
+  channelId: "booking-com",
+  connectivityProviderId: "channex-staging",
+  currencyCode: "INR",
+  timezone: "Asia/Kolkata",
+} as const;
+const room = randomUUID(),
+  rate = randomUUID(),
+  key = randomUUID();
+const client = new StagingClient(() => key);
+const adapter = new ChannexStagingAdapter(client, {
+  ...ctx,
+  room,
+  plans: { [rate]: [50000, 100000] },
+});
+const stayDate = "2030-02-01";
+const instruction = {
+  externalRoomId: room,
+  externalRateId: rate,
+  stayDate,
+  availableUnits: 4,
+  rateMinor: "400000",
+  currencyCode: "INR",
+  minLos: 2,
+  stopSell: true,
+};
+const batch = {
+  horizonStart: stayDate,
+  horizonEnd: stayDate,
+  idempotencyKey: "fixture",
+  instructions: [instruction],
+};
+const property = { data: { id: ctx.externalPropertyId, attributes: resort } };
+test("offline staging contract: scoped requests, occupancy rates, ARI task receipts and warnings", async (t) => {
+  const requests: { path: string; body: unknown }[] = [];
+  let warning = false;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(init.redirect, "error");
+    assert.equal(new Headers(init.headers).get("user-api-key"), key);
+    assert.ok(url.startsWith("https://staging.channex.io/api/v1/"));
+    requests.push({
+      path: url,
+      body: init.body && JSON.parse(String(init.body)),
+    });
+    return Response.json(
+      init.body
+        ? {
+            data: [{ id: randomUUID(), type: "task" }],
+            meta: { warnings: warning ? ["partial"] : [] },
+          }
+        : property,
+    );
+  });
+  assert.equal(
+    (await adapter.pushAriUpdate({ ...ctx, propertyId: randomUUID() }, batch))
+      .accepted,
+    false,
+  );
+  assert.equal(
+    (
+      await adapter.pushAriUpdate(ctx, {
+        ...batch,
+        instructions: [{ ...instruction, externalRateId: randomUUID() }],
+      })
+    ).accepted,
+    false,
+  );
+  assert.equal(requests.length, 0);
+  const result = await adapter.pushAriUpdate(ctx, batch);
+  assert.equal(result.accepted, true);
+  assert.equal(result.providerMessageId?.split(",").length, 2);
+  assert.equal(requests.length, 3);
+  assert.deepEqual((requests[2].body as { values: unknown[] }).values[0], {
+    property_id: ctx.externalPropertyId,
+    rate_plan_id: rate,
+    date_from: stayDate,
+    date_to: stayDate,
+    min_stay_arrival: 2,
+    stop_sell: true,
+    rates: [2, 3, 4].map((occupancy) => ({
+      occupancy,
+      rate: 400000 + (occupancy - 2) * 50000,
+    })),
+  });
+  warning = true;
+  assert.equal((await adapter.pushAriUpdate(ctx, batch)).accepted, false);
+});
+test("offline staging contract: rejected requests do not leak response material", async (t) => {
+  for (const status of [401, 429, 503]) {
+    const mock = t.mock.method(
+      globalThis,
+      "fetch",
+      async () => new Response(key, { status }),
+    );
+    const result = await adapter.pushAriUpdate(ctx, batch);
+    assert.equal(result.httpStatus, status);
+    assert.equal(result.retryable, status !== 401);
+    assert.ok(!JSON.stringify(result).includes(key));
+    mock.mock.restore();
+  }
+});
+test("offline staging contract: HMAC rotation, raw body and expiry", () => {
+  const ts = Math.floor(Date.now() / 1000),
+    body = '{"a":1}';
+  const sig = createHmac("sha256", key)
+    .update(ts + "." + body)
+    .digest("hex");
+  assert.ok(
+    adapter.verifyWebhookSignature(
+      body,
+      ts + ":" + "0".repeat(64) + "," + sig,
+      key,
+    ),
+  );
+  assert.ok(!adapter.verifyWebhookSignature(body + " ", ts + ":" + sig, key));
+  const old = ts - 400;
+  assert.ok(
+    !adapter.verifyWebhookSignature(
+      body,
+      old +
+        ":" +
+        createHmac("sha256", key)
+          .update(old + "." + body)
+          .digest("hex"),
+      key,
+    ),
+  );
+});
+test("offline staging contract: feed strips extra data and does not acknowledge on read", async (t) => {
+  const booking = randomUUID(),
+    id = randomUUID();
+  const item = {
+    type: "booking_revision",
+    id,
+    attributes: {
+      booking_id: booking,
+      property_id: ctx.externalPropertyId,
+      status: "new",
+      amount: "123.45",
+      currency: "INR",
+      inserted_at: "2030-01-01T12:00:00.123456",
+      customer: {
+        name: "Test",
+        surname: "Guest",
+        mail: "sample@example.invalid",
+        phone: "0000000000",
+      },
+      guarantee: { secret: key },
+      rooms: [
+        {
+          room_type_id: room,
+          rate_plan_id: rate,
+          checkin_date: stayDate,
+          checkout_date: "2030-02-02",
+          occupancy: { adults: 2, children: 0, infants: 0 },
+        },
+      ],
+    },
+  };
+  let acks = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url.includes("/properties/")) return Response.json(property);
+    if (url.endsWith("/ack")) {
+      assert.ok(url.endsWith(id + "/ack"));
+      acks++;
+      return Response.json({ meta: { message: "Success" } });
+    }
+    return Response.json({ data: url.includes("/feed") ? [item] : item });
+  });
+  const { events } = await adapter.pollReservations(ctx);
+  assert.equal(acks, 0);
+  assert.equal(events[0].grossAmountMinor, "12345");
+  assert.ok(!JSON.stringify(events).includes(key));
+  assert.throws(() => adapter.parseInboundWebhook(ctx, { ...events[0] }));
+  assert.equal(adapter.parseInboundWebhook(ctx, events[0]).externalEventId, id);
+  assert.equal(
+    (await adapter.acknowledgeReservation(ctx, booking, "")).accepted,
+    false,
+  );
+  assert.equal(
+    (await adapter.acknowledgeReservation(ctx, booking, "", id)).accepted,
+    true,
+  );
+  assert.equal(acks, 1);
+});
+
+test("offline staging contract: dedicated property, four cottages and duplicate guard", async (t) => {
+  const writes: unknown[] = [];
+  let existing = false;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (url.includes("properties?"))
+      return Response.json({
+        meta: { total: existing ? 1 : 0 },
+        data: existing ? [property.data] : [],
+      });
+    if (!init.body) return Response.json(property);
+    writes.push(JSON.parse(String(init.body)));
+    return Response.json(
+      url.endsWith("/properties")
+        ? property
+        : { data: { id: randomUUID(), attributes: {} } },
+    );
+  });
+  const binding = await client.provision();
+  assert.equal(Object.keys(binding.plans).length, 2);
+  assert.deepEqual(writes[0], { property: resort });
+  assert.equal(
+    (writes[1] as { room_type: { count_of_rooms: number } }).room_type
+      .count_of_rooms,
+    4,
+  );
+  existing = true;
+  await assert.rejects(client.provision());
+  assert.equal(writes.length, 4);
+});
+test("offline staging contract: primary price and availability readback", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url: string) =>
+    Response.json({
+      data: url.includes("availability?")
+        ? { [room]: { [stayDate]: 3 } }
+        : { [rate]: { [stayDate]: { rate: "3456.78", stop_sell: true } } },
+    }),
+  );
+  const snapshot = await adapter.fetchExtranetSnapshot(ctx, stayDate, stayDate);
+  assert.deepEqual(snapshot.records, [
+    {
+      externalRoomId: room,
+      externalRateId: rate,
+      stayDate,
+      availableUnits: 3,
+      rateMinor: "345678",
+      stopSell: true,
+    },
+  ]);
+});

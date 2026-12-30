@@ -67,7 +67,7 @@ jobs:
       github.repository == 'pradeep5849/Staypunch' &&
       github.ref == 'refs/heads/feat/channex-real-staging' &&
       (github.event.head_commit.message == 'Reconcile Channex fixture IDs' ||
-       github.event.head_commit.message == 'Check Channex restriction receipts')
+       github.event.head_commit.message == 'Check Channex mixed rows')
     environment: channex-staging
     runs-on: ubuntu-latest
     timeout-minutes: 3

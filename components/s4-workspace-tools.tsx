@@ -1202,6 +1202,30 @@ export function S4AdminConnectivityGovernance({
     <div className="stack-lg" style={{ marginTop: 24 }}>
       <section className="panel">
         <h2>Provider-independent OTA connectivity registry (D-013)</h2>
+        <button
+          type="button"
+          className="button outline"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setMsg(null);
+            setErr(null);
+            try {
+              const result = await postJson("/api/admin/channex-staging", {
+                action: "check",
+              });
+              if (result.authenticated === true)
+                setMsg("Channex staging authentication succeeded.");
+              else setErr("Staging authentication could not be verified.");
+            } catch {
+              setErr("Channex staging authentication could not be verified.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Test Channex staging connection
+        </button>
         <p className="small muted">
           Super Admin governance for third-party aggregators (SU API,
           AxisRooms), direct OTA adapters (Booking.com, Agoda, Expedia, Airbnb,

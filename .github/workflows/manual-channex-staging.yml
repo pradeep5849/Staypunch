@@ -1,0 +1,33 @@
+name: Verify deployed Channex staging
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Staging operation
+        required: true
+        type: choice
+        default: check
+        options: [check, resort, hotel, inspect-resort, inspect-hotel, initialize-resort, read-resort]
+permissions:
+  contents: read
+concurrency:
+  group: staypunch360-channex-staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    environment: staypunch360-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --include=dev
+      - name: Verify staging via deployed administrator API
+        env:
+          ADMIN_CHECK_EMAIL: sales.amjconsterior@gmail.com
+          ADMIN_CHECK_PASSWORD: ${{ secrets.STAYPUNCH_BOOTSTRAP_ADMIN_PASSWORD }}
+          STAGING_OPERATION: ${{ inputs.operation }}
+        run: npx tsx scripts/verify-deployed-channex.ts

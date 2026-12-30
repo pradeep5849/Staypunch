@@ -40,7 +40,7 @@ export const bindingSchema = z.object({
   ),
 });
 type Binding = z.infer<typeof bindingSchema>;
-class Failure extends Error {
+export class Failure extends Error {
   constructor(readonly status: number) {
     super("Channex staging request failed");
   }

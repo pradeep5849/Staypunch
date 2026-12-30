@@ -12,7 +12,7 @@
 
 ### Certification run sheet
 
-The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The single authorized INR resort differs. Resolve this before certification. Do not create a second property by default.
+The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The owner approved StayPunch360 Certification Hotel in USD alongside StayPunch360 Test Resort in INR. Record the difference from the suggested naming convention. The protected deployed check must precede provisioning. The resort one-day calendar check is separate from certification.
 
 Trigger from the PMS UI. For each operation record the UTC time, scenario, sanitized method/path, changed dates and values, status, task IDs, warning count and readback. Exclude keys, headers, guest details and raw payloads. Preserve failures and distinguish partial acceptance. All sections below remain open.
 

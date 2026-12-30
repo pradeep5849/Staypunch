@@ -24,6 +24,11 @@ test("admin sign-in, complete navigation, expiry, revocation and role enforcemen
     data: unknown,
   ) => context.post(path, { data, headers: { origin: base } });
   const anonymous = await playwright.request.newContext({ baseURL: base });
+  expect(
+    (
+      await post(anonymous, "/api/admin/channex-staging", { action: "check" })
+    ).status(),
+  ).toBe(401);
   expect((await post(anonymous, "/api/admin/properties", {})).status()).toBe(
     401,
   );
@@ -102,6 +107,11 @@ test("admin sign-in, complete navigation, expiry, revocation and role enforcemen
     await (await post(context, "/api/auth/login", { email, password })).json(),
   ).toMatchObject({ redirect: "/app" });
   expect((await post(context, "/api/admin/properties", {})).status()).toBe(403);
+  expect(
+    (
+      await post(context, "/api/admin/channex-staging", { action: "check" })
+    ).status(),
+  ).toBe(403);
   await db.query("UPDATE users SET status='suspended' WHERE id=$1", [user.id]);
   expect(
     (await post(context, "/api/auth/login", { email, password })).status(),

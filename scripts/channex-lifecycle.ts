@@ -436,6 +436,7 @@ async function lifecycle() {
   if (process.argv.includes("--webhook")) {
     env.CHANNEX_STAGING_ACTOR_ID = actor.id;
     assert.equal((await feed()).length, 0);
+    stage = "signed webhook";
     const { signedProbe } = await import("./signed-probe");
     return signedProbe(
       property,

@@ -128,7 +128,7 @@ export async function signedProbe(
     key = "",
     booking = "";
   // Temporary anonymous forwarding only. No SSH agent, key, account or app access.
-  const alternate = spawn(
+  const tunnel = spawn(
     "ssh",
     [
       "-F",
@@ -147,12 +147,11 @@ export async function signedProbe(
       "ExitOnForwardFailure=yes",
       "-o",
       "ConnectTimeout=12",
+      "-p",
+      "443",
       "-R",
-      "80:127.0.0.1:" + addr.port,
-      "nokey@localhost.run",
-      "--",
-      "--output",
-      "json",
+      "0:127.0.0.1:" + addr.port,
+      "free.pinggy.io",
     ],
     {
       env: { HOME: "/tmp", PATH: "/usr/bin:/bin", NODE_ENV: "test" },
@@ -161,28 +160,12 @@ export async function signedProbe(
   );
   let address = "";
   let buffer = "";
-  for (const stream of [alternate.stdout, alternate.stderr])
+  for (const stream of [tunnel.stdout, tunnel.stderr])
     stream.on("data", (chunk) => {
       buffer = (buffer + String(chunk)).slice(-8192);
-      for (const m of buffer.matchAll(
-        /\b([a-z0-9-]{9,64})\.([a-z]{2,16}\.[a-z]{2,9})\b/gi,
-      )) {
-        if (
-          [
-            "lhr.life",
-            "localhost.run",
-            "lhr.rocks",
-            "lhr.link",
-            "lhr.so",
-            "lhr.domains",
-            "lhr.page",
-            "lhr.ink",
-          ].includes(m[2])
-        )
-          address = "https://" + m[0];
-        else if (m[2].startsWith("lhr."))
-          console.log("Tunnel diagnostic domain", m[2]);
-      }
+      address ||=
+        buffer.match(/https:\/\/[a-z0-9-]+\.run\.pinggy-free\.link\b/)?.[0] ??
+        "";
       for (const label of [
         "Permission denied",
         "remote port forwarding failed",
@@ -199,10 +182,10 @@ export async function signedProbe(
         if (String(chunk).toLowerCase().includes(label.toLowerCase()))
           console.log("Tunnel diagnostic", label);
     });
-  alternate.on("exit", (code) => console.log("Tunnel exit", code));
+  tunnel.on("exit", (code) => console.log("Tunnel exit", code));
   try {
     for (let j = 0; j < 20 && !address; j++) await delay(1000);
-    console.log("Tunnel assigned alternate", !!address);
+    console.log("Tunnel assigned", !!address);
     assert(address);
     const webhook = {
       property_id: property,
@@ -285,7 +268,7 @@ export async function signedProbe(
           if (key) await manage("DELETE", "signing_keys/" + key);
         } finally {
           delete process.env.CHANNEX_STAGING_WEBHOOK_SECRET;
-          alternate?.kill();
+          tunnel?.kill();
 
           server.close();
           server.closeAllConnections();

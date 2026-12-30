@@ -3,6 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "../lib/global/currency";
+import {
+  DpdpComplianceGuestPanel,
+  FormIIIReadinessPanel,
+  IndiaGstAndHighValuePaymentAdvisory,
+} from "./blueprint-compliance-panels";
 
 type Msg = { text: string; err: boolean } | null;
 
@@ -1423,6 +1428,12 @@ export function S7FrontDeskTools({
           </>
         )}
       </section>
+
+      <FormIIIReadinessPanel
+        propertyId={propertyId}
+        guests={guests}
+        writable={writable}
+      />
     </div>
   );
 }
@@ -2781,6 +2792,13 @@ export function S7AccountingGstTools({
           </section>
         </div>
       )}
+
+      <IndiaGstAndHighValuePaymentAdvisory
+        currencyCode={currencyCode}
+        specifiedPremisesFy={false}
+        annualTurnoverMinor={BigInt(0)}
+        sampleDepositMinor={BigInt(12_000_000)}
+      />
     </div>
   );
 }
@@ -3117,6 +3135,8 @@ export function S7GuestsTools({
           </>
         )}
       </section>
+
+      <DpdpComplianceGuestPanel />
     </div>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "resort": {
+    "property": "d50af917-f918-4f75-aa00-d76deced2764",
+    "rooms": [
+      {
+        "room": "31f19f5b-e78d-49aa-bcf7-a38104e812f5",
+        "base": "1563d43e-a01c-492f-8b6a-c37ff4fd8155",
+        "breakfast": "339a55e4-a8d0-49bf-9db2-c6b1d2e5cb57"
+      }
+    ]
+  },
+  "hotel": {
+    "property": "419fbecc-2539-480f-886a-bbec1088dd6e",
+    "rooms": [
+      {
+        "room": "8d5fae1d-e15a-483f-9ac5-62ae71ffdf14",
+        "base": "940ec030-cdc4-450c-a006-b958dc703ffc",
+        "breakfast": "91dbfeff-0c55-4b06-b0fb-683fde3c44f2"
+      },
+      {
+        "room": "537f0ae4-68e5-4d03-9d46-ca559c11ae34",
+        "base": "1bc139bc-a12f-4d3c-bb1a-ac65b0eadbc6",
+        "breakfast": "d2a9992e-89cc-4774-8bde-a354f24c5ff5"
+      }
+    ]
+  }
+}

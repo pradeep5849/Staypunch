@@ -61,7 +61,8 @@ jobs:
     if: >-
       github.repository == 'pradeep5849/Staypunch' &&
       github.ref == 'refs/heads/feat/channex-real-staging' &&
-      github.event.head_commit.message == 'Reconcile Channex fixture IDs'
+      (github.event.head_commit.message == 'Reconcile Channex fixture IDs' ||
+       github.event.head_commit.message == 'Check Channex restriction receipts')
     environment: channex-staging
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -69,6 +70,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node scripts/reconcile-channex.mjs
+      - run: node scripts/${{ github.event.head_commit.message == 'Reconcile Channex fixture IDs' && 'reconcile-channex' || 'channex-diagnostic' }}.mjs
         env:
           CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}

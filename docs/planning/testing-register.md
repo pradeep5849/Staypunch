@@ -16,6 +16,10 @@
 
 No separate StayPunch360 preview was identified in Hostinger or GitHub environments. The Cloud smoke process inherited only PATH and HOME. It started no web server and had no database connection. The existing check exited 1 before HTTP because the staging key was unavailable there. Do not read the production secret into chat or run the production workflow. Await an isolated runtime with secure access to the existing key and a verified disposable data store before synchronization.
 
+### Branch workflow checkpoint
+
+The GitHub integration returned HTTP 403 when attempting to configure the environment. Repository administrator action is required. The two offline workflow tests cover job isolation and the GET response and logging contract. No authenticated Channex readback or revision has been recorded yet. See [branch-only setup](integration-register.md).
+
 ### Certification run sheet
 
 The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The owner approved StayPunch360 Certification Hotel in USD alongside StayPunch360 Test Resort in INR. Record the difference from the suggested naming convention. The isolated read-only check must succeed before provisioning. The resort one-day calendar check is separate from certification.

@@ -1,33 +1,59 @@
-name: Verify deployed Channex staging
+name: Isolated Channex staging
+# Dispatch requires a workflow on the default branch. Use an explicit push
+# marker instead, so a draft-only workflow can run without merging.
 on:
-  workflow_dispatch:
-    inputs:
-      operation:
-        description: Staging operation
-        required: true
-        type: choice
-        default: check
-        options: [check, resort, hotel, inspect-resort, inspect-hotel, initialize-resort, read-resort]
+  push:
+    branches: [feat/channex-real-staging]
 permissions:
   contents: read
 concurrency:
   group: staypunch360-channex-staging
   cancel-in-progress: false
 jobs:
-  staging:
-    if: ${{ github.ref == 'refs/heads/main' }}
-    environment: staypunch360-production
+  authenticate:
+    if: >-
+      github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      (github.event.head_commit.message == 'Verify Channex authentication' ||
+       github.event.head_commit.message == 'Verify Channex synthetic properties')
+    environment: channex-staging
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/check-channex-auth.mjs
+          sparse-checkout-cone-mode: false
+      - name: Read one properties page without database or dependencies
+        env:
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
+        run: node scripts/check-channex-auth.mjs
+  synthetic:
+    needs: authenticate
+    if: >-
+      success() && github.ref == 'refs/heads/feat/channex-real-staging' &&
+      github.event.head_commit.message == 'Verify Channex synthetic properties'
+    environment: channex-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
-      - run: npm ci --include=dev
-      - name: Verify staging via deployed administrator API
+      - run: npm ci --ignore-scripts
+      - run: node --import tsx scripts/setup-validation-database.ts
+      - run: npm run migrate && npm run db:grants && npm run db:check
+      - name: Verify staging catalogue, inventory and revision feed
         env:
-          ADMIN_CHECK_EMAIL: sales.amjconsterior@gmail.com
-          ADMIN_CHECK_PASSWORD: ${{ secrets.STAYPUNCH_BOOTSTRAP_ADMIN_PASSWORD }}
-          STAGING_OPERATION: ${{ inputs.operation }}
-        run: npx tsx scripts/verify-deployed-channex.ts
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
+        run: env -u MIGRATION_DATABASE_URL -u TEST_DATABASE_OWNER_URL node --import tsx scripts/verify-channex-synthetic.ts
+      - name: Remove disposable PostgreSQL
+        if: always()
+        run: |
+          if [[ "$PG_TOOLS_CONTAINER" =~ ^staypunch-validation-[0-9a-f]{12}$ ]]; then
+            docker --host=unix:///var/run/docker.sock rm --force "$PG_TOOLS_CONTAINER"
+          fi

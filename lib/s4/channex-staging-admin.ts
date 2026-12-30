@@ -200,14 +200,25 @@ export async function stagingAdmin(
               rate.attributes.meal_type === plans[i].meal,
           );
           const options = z
-            .array(z.object({ occupancy: z.number(), is_primary: z.boolean() }))
+            .array(
+              z.object({
+                occupancy: z.number(),
+                is_primary: z.boolean(),
+                rate: z.string().regex(/^\d+(?:\.\d{1,2})?$/),
+              }),
+            )
             .parse(rate.attributes.options);
           requireMatch(
             options
               .map((o) => o.occupancy)
               .sort()
               .join(",") === (target === "resort" ? "2,3,4" : "2") &&
-              options.every((o) => o.is_primary === (o.occupancy === 2)),
+              options.every(
+                (o) =>
+                  o.is_primary === (o.occupancy === 2) &&
+                  Number(o.rate) * 100 ===
+                    plans[i].rate + (o.occupancy - 2) * 50000,
+              ),
           );
         }
       }

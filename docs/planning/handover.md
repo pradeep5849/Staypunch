@@ -2,7 +2,7 @@
 
 ## Channex staging checkpoint · D-013 · BP-T15
 
-Keep PR #76 in draft under D-013. The owner superseded the earlier merge and deployment instruction. Verify isolation of the preview and database first, then authenticate from an isolated runtime and verify synthetic synchronization before proposing merge. No production deployment for testing. Only StayPunch360 Test Resort (INR) and StayPunch360 Certification Hotel (USD) are approved. No live listings, paid services, environment edits or production migrations. See [integration register](integration-register.md) and [testing register](testing-register.md).
+Keep PR #76 in draft under D-013. The owner superseded the earlier merge and deployment instruction. Use only the branch-restricted channex-staging GitHub environment. Confirm the branch policy and add the environment secret after review. Run the database-free GET before the disposable PostgreSQL job. No hosting is required. No production deployment for testing. Only StayPunch360 Test Resort (INR) and StayPunch360 Certification Hotel (USD) are approved. No live listings, paid services, environment edits or production migrations. See [integration register](integration-register.md) and [testing register](testing-register.md).
 
 Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
 

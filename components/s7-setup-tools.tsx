@@ -114,6 +114,15 @@ export function S7PropertyManagementTools({
       pol.houseRules ?? "Government-issued photo ID required at check-in.",
     ),
   );
+  const [specifiedPremisesFy, setSpecifiedPremisesFy] = useState(
+    Boolean(pol.specifiedPremisesFy ?? false),
+  );
+  const [annualTurnoverMinor, setAnnualTurnoverMinor] = useState(
+    String(pol.aggregateAnnualTurnoverMinor ?? 0),
+  );
+  const [dpdpGrievanceEmail, setDpdpGrievanceEmail] = useState(
+    String(pol.dpdpGrievanceContactEmail ?? ""),
+  );
   const [polMsg, setPolMsg] = useState<Msg>(null);
 
   // Brand & Floor state
@@ -200,6 +209,12 @@ export function S7PropertyManagementTools({
         petPolicy,
         smokingPolicy,
         houseRules: houseRules.trim(),
+        specifiedPremisesFy,
+        aggregateAnnualTurnoverMinor: Math.max(
+          0,
+          Math.round(Number(annualTurnoverMinor) || 0),
+        ),
+        dpdpGrievanceContactEmail: dpdpGrievanceEmail.trim(),
       },
     });
     setPolMsg({
@@ -502,6 +517,41 @@ export function S7PropertyManagementTools({
                 onChange={(e) => setHouseRules(e.target.value)}
               />
             </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                disabled={!writable}
+                checked={specifiedPremisesFy}
+                onChange={(e) => setSpecifiedPremisesFy(e.target.checked)}
+              />
+              <span>
+                India GST Specified Premises FY (hotel had any unit &gt;₹7,500
+                in prior FY or opted in — applies 18% restaurant GST with ITC)
+              </span>
+            </label>
+            <div className="two">
+              <label>
+                Aggregate annual turnover (minor units, e.g. 5000000000 = ₹5 Cr
+                e-invoicing threshold)
+                <input
+                  type="number"
+                  min={0}
+                  disabled={!writable}
+                  value={annualTurnoverMinor}
+                  onChange={(e) => setAnnualTurnoverMinor(e.target.value)}
+                />
+              </label>
+              <label>
+                DPDP Grievance Officer contact email
+                <input
+                  type="email"
+                  disabled={!writable}
+                  value={dpdpGrievanceEmail}
+                  onChange={(e) => setDpdpGrievanceEmail(e.target.value)}
+                  placeholder="privacy@yourhotel.com"
+                />
+              </label>
+            </div>
             {writable && (
               <button type="submit" disabled={busy}>
                 Save property policies

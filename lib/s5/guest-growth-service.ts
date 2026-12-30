@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audit } from "../db";
+import { evaluateDpdpMinorProtection } from "../s2/dpdp-compliance";
 import { getEffectiveGuestConsents } from "../s2/guest-crm";
 import { HttpError, type Actor } from "../security";
 
@@ -358,6 +359,25 @@ export async function dispatchConsentGatedGuestMessage(
 
   // Strictly enforce consent & opt-out for WhatsApp, Email, and SMS marketing channels!
   if (d.consentChannel !== "service") {
+    const guestDobRow = (
+      await db.query<{ dob: string | null }>(
+        `SELECT to_char(g.date_of_birth, 'YYYY-MM-DD') AS dob
+         FROM guests g
+         JOIN properties p ON p.organization_id = g.organization_id
+         WHERE g.id=$1 AND p.id=$2`,
+        [d.guestId, d.propertyId],
+      )
+    ).rows[0];
+    const minorGuard = evaluateDpdpMinorProtection({
+      dateOfBirthIso: guestDobRow?.dob ?? null,
+    });
+    if (minorGuard.isMinorUnder18 && minorGuard.marketingAndTrackingBlocked) {
+      throw new HttpError(
+        403,
+        `DPDP Rules 2025 under-18 protection: promotional/marketing message (${d.consentChannel}) is blocked for minor guests`,
+      );
+    }
+
     const consents = await getEffectiveGuestConsents(
       db,
       d.propertyId,

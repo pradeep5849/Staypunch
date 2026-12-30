@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "../lib/global/currency";
+import { IndiaGstAndHighValuePaymentAdvisory } from "./blueprint-compliance-panels";
 
 async function postJson(endpoint: string, payload: Record<string, unknown>) {
   const res = await fetch(endpoint, {
@@ -1530,6 +1531,13 @@ export function S6BanquetsEventsWorkbench({
               </table>
             </div>
           </section>
+
+          <IndiaGstAndHighValuePaymentAdvisory
+            currencyCode={currencyCode}
+            specifiedPremisesFy={false}
+            annualTurnoverMinor={BigInt(0)}
+            sampleDepositMinor={BigInt(15_000_000)}
+          />
         </>
       )}
     </div>

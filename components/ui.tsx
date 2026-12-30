@@ -21,30 +21,42 @@ export function Badge({
   return <span className={`badge ${tone}`}>{children}</span>;
 }
 
+export function PublicFonts() {
+  return (
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Manrope:wght@500;600;700;800&display=swap"
+    />
+  );
+}
+
 export function PublicHeader() {
   return (
-    <header className="public-header">
-      <Brand />
-      <nav aria-label="Main navigation">
-        <Link href="/features">Platform</Link>
-        <Link href="/property-management-system">PMS</Link>
-        <Link href="/booking-engine">Booking Engine</Link>
-        <Link href="/integrations">Integrations</Link>
-        <Link href="/pricing">Pricing</Link>
-        <Link href="/about">Company</Link>
-      </nav>
-      <div className="header-actions">
-        <Link href="/login" className="header-login">
-          Log in
-        </Link>
-        <Link className="button outline small-button" href="/register">
-          Register
-        </Link>
-        <Link className="button small-button" href="/request-demo">
-          Request demo
-        </Link>
-      </div>
-    </header>
+    <>
+      <PublicFonts />
+      <header className="public-header">
+        <Brand />
+        <nav aria-label="Main navigation">
+          <Link href="/features">Platform</Link>
+          <Link href="/property-management-system">PMS</Link>
+          <Link href="/booking-engine">Booking Engine</Link>
+          <Link href="/integrations">Integrations</Link>
+          <Link href="/pricing">Pricing</Link>
+          <Link href="/about">Company</Link>
+        </nav>
+        <div className="header-actions">
+          <Link href="/login" className="header-login">
+            Log in
+          </Link>
+          <Link className="button outline small-button" href="/register">
+            Register
+          </Link>
+          <Link className="button small-button" href="/request-demo">
+            Request demo
+          </Link>
+        </div>
+      </header>
+    </>
   );
 }
 

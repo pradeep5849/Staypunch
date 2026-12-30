@@ -203,9 +203,25 @@ const revision = z.object({
     }),
   }),
 });
-const task = z.object({
-  data: z.array(z.object({ type: z.literal("task"), id: uuid })).min(1),
-  meta: z.object({ warnings: z.array(z.unknown()).max(0) }),
+// Staging omits warnings on clean receipts. Never accept ambiguous or
+// partially rejected batches, even if a sibling task was queued.
+const noErrors = z.object({
+  errors: z.array(z.unknown()).max(0).optional(),
+  warnings: z.array(z.unknown()).max(0).optional(),
+  error: z.never().optional(),
+  warning: z.never().optional(),
+});
+export const stagingReceipt = noErrors.extend({
+  data: z
+    .array(
+      noErrors.extend({
+        type: z.literal("task"),
+        id: uuid,
+        attributes: noErrors.optional(),
+      }),
+    )
+    .min(1),
+  meta: noErrors.optional(),
 });
 const trusted = new WeakSet<object>();
 export class ChannexStagingAdapter implements OtaConnectivityAdapter {
@@ -363,7 +379,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
           (batch.scope === "restrictions" && path !== "restrictions")
         )
           continue;
-        const result = task.parse(
+        const result = stagingReceipt.parse(
           await this.client.request(path, { values }, property_id),
         );
         ids.push(...result.data.map((t) => t.id));

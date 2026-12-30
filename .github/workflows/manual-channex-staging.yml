@@ -32,8 +32,10 @@ jobs:
   synthetic:
     needs: authenticate
     if: >-
-      success() && github.ref == 'refs/heads/feat/channex-real-staging' &&
-      github.event.head_commit.message == 'Verify Channex synthetic properties'
+      always() && !cancelled() && github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      ((needs.authenticate.result == 'success' && github.event.head_commit.message == 'Verify Channex synthetic properties') ||
+       github.event.head_commit.message == 'Verify Channex booking lifecycle')
     environment: channex-staging
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,10 +49,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --import tsx scripts/setup-validation-database.ts
       - run: npm run migrate && npm run db:grants && npm run db:check
-      - name: Verify staging catalogue, inventory and revision feed
+      - name: Seed isolated PMS
+        if: github.event.head_commit.message == 'Verify Channex booking lifecycle'
+        run: node --import tsx scripts/channex-lifecycle.ts --seed
+      - name: Verify synthetic staging data
         env:
           CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
-        run: env -u MIGRATION_DATABASE_URL -u TEST_DATABASE_OWNER_URL node --import tsx scripts/verify-channex-synthetic.ts
+        run: env -u MIGRATION_DATABASE_URL -u TEST_DATABASE_OWNER_URL node --import tsx scripts/${{ github.event.head_commit.message == 'Verify Channex booking lifecycle' && 'channex-lifecycle' || 'verify-channex-synthetic' }}.ts
       - name: Remove disposable PostgreSQL
         if: always()
         run: |

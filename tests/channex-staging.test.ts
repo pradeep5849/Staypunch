@@ -4,6 +4,7 @@ import { randomUUID, createHmac } from "node:crypto";
 import {
   ChannexStagingAdapter,
   StagingClient,
+  stagingReceipt,
   resort,
 } from "../lib/s4/channex-staging";
 const ctx = {
@@ -294,4 +295,32 @@ test("offline staging callback rejects unsigned and wrong-property signals befor
     ).status,
     400,
   );
+});
+
+test("Channex task receipts allow omitted warnings and reject partial success", () => {
+  const task = { type: "task", id: randomUUID() };
+  for (const meta of [
+    undefined,
+    {},
+    { message: "Success" },
+    { warnings: [] },
+  ]) {
+    assert.equal(
+      stagingReceipt.parse({ data: [task], meta }).data[0].id,
+      task.id,
+    );
+  }
+  for (const receipt of [
+    { data: [] },
+    {
+      data: [task],
+      meta: { warnings: [{ warning: { stop_sell: ["is invalid"] } }] },
+    },
+    { data: [task], errors: { code: "invalid" } },
+    { data: [task, { ...task, attributes: { errors: ["rejected"] } }] },
+    { data: [task], meta: { errors: ["rejected"] } },
+    { data: [task], meta: { warnings: null } },
+  ]) {
+    assert.equal(stagingReceipt.safeParse(receipt).success, false);
+  }
 });

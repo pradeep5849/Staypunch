@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { audit, transaction } from "../db";
 import { rateLimit } from "../security";
-import { StagingClient, Failure, resort } from "./channex-staging";
+import {
+  stagingReceipt,
+  StagingClient,
+  Failure,
+  resort,
+} from "./channex-staging";
 
 const id = z.string().uuid();
 const reference = z.object({ data: z.object({ id }) });
@@ -256,12 +261,9 @@ export async function stagingAdmin(
             ],
             ["restrictions", values],
           ] as const) {
-            const result = z
-              .object({
-                data: z.array(z.object({ type: z.literal("task"), id })).min(1),
-                meta: z.object({ warnings: z.array(z.unknown()).max(0) }),
-              })
-              .parse(await api.request(path, { values: rows }, property_id));
+            const result = stagingReceipt.parse(
+              await api.request(path, { values: rows }, property_id),
+            );
             for (const task of result.data) {
               taskIds.push(task.id);
               await audit(

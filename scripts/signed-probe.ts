@@ -150,6 +150,9 @@ export async function signedProbe(
       "-R",
       "80:127.0.0.1:" + addr.port,
       "nokey@localhost.run",
+      "--",
+      "--output",
+      "json",
     ],
     {
       env: { HOME: "/tmp", PATH: "/usr/bin:/bin", NODE_ENV: "test" },
@@ -157,10 +160,46 @@ export async function signedProbe(
     },
   );
   let address = "";
-  alternate.stdout?.on("data", (chunk) => {
-    address ||=
-      String(chunk).match(/https:\/\/[a-z0-9-]+\.lhr\.life\b/)?.[0] ?? "";
-  });
+  let buffer = "";
+  for (const stream of [alternate.stdout, alternate.stderr])
+    stream.on("data", (chunk) => {
+      buffer = (buffer + String(chunk)).slice(-8192);
+      for (const m of buffer.matchAll(
+        /\b([a-z0-9-]{9,64})\.([a-z]{2,16}\.[a-z]{2,9})\b/gi,
+      )) {
+        if (
+          [
+            "lhr.life",
+            "localhost.run",
+            "lhr.rocks",
+            "lhr.link",
+            "lhr.so",
+            "lhr.domains",
+            "lhr.page",
+            "lhr.ink",
+          ].includes(m[2])
+        )
+          address = "https://" + m[0];
+        else if (m[2].startsWith("lhr."))
+          console.log("Tunnel diagnostic domain", m[2]);
+      }
+      for (const label of [
+        "Permission denied",
+        "remote port forwarding failed",
+        "tunnel",
+        "forwarding",
+        "free",
+        "plan",
+        "error",
+        "timeout",
+        "refused",
+        "limit",
+        "blocked",
+      ])
+        if (String(chunk).toLowerCase().includes(label.toLowerCase()))
+          console.log("Tunnel diagnostic", label);
+    });
+  alternate.on("exit", (code) => console.log("Tunnel exit", code));
   try {
     for (let j = 0; j < 20 && !address; j++) await delay(1000);
     console.log("Tunnel assigned alternate", !!address);

@@ -27,7 +27,32 @@ async function manage(method: string, resource: string, body?: unknown) {
     resource.split("/")[0],
     response.status,
   );
-  assert(response.ok);
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    const details = JSON.stringify(error?.errors ?? {});
+    for (const label of [
+      "callback_url",
+      "billing_account_id",
+      "property_id",
+      "event_mask",
+      "is_signed",
+      "is_active",
+      "signing_key_id",
+      "invalid",
+      "resolve",
+      "reachable",
+      "required",
+      "forbidden",
+      "not found",
+      "not allowed",
+      "blank",
+      "headers",
+      "request_params",
+    ])
+      if (details.toLowerCase().includes(label))
+        console.log("Webhook management error", label);
+    throw Error();
+  }
   if (method !== "DELETE") return (await response.json()).data;
 }
 export async function signedProbe(
@@ -106,6 +131,7 @@ export async function signedProbe(
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
+  let alternate: ReturnType<typeof spawn> | undefined;
   let host = "",
     hook = "",
     key = "",
@@ -144,9 +170,57 @@ export async function signedProbe(
       is_global: false,
       is_active: false,
       send_data: true,
+      headers: {},
+      request_params: {},
+      is_signed: false,
     };
     for (let i = 0; i < 3 && !rejected; i++) {
-      await manage("POST", "webhooks/test", { webhook });
+      try {
+        await manage("POST", "webhooks/test", { webhook });
+      } catch {
+        if (i > 0) throw Error();
+      }
+      if (!rejected && i === 0) {
+        // Temporary anonymous forwarding only. No SSH agent, key, account or app access.
+        alternate = spawn(
+          "ssh",
+          [
+            "-F",
+            "/dev/null",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "IdentityFile=none",
+            "-o",
+            "IdentityAgent=none",
+            "-o",
+            "StrictHostKeyChecking=accept-new",
+            "-o",
+            "UserKnownHostsFile=/tmp/probe-known-hosts",
+            "-o",
+            "ExitOnForwardFailure=yes",
+            "-o",
+            "ConnectTimeout=12",
+            "-R",
+            "80:127.0.0.1:" + addr.port,
+            "nokey@localhost.run",
+          ],
+          {
+            env: { HOME: "/tmp", PATH: "/usr/bin:/bin", NODE_ENV: "test" },
+            stdio: ["ignore", "pipe", "pipe"],
+          },
+        );
+        let address = "";
+        alternate.stdout?.on("data", (chunk) => {
+          address ||=
+            String(chunk).match(
+              /https:\/\/[a-z0-9-]+\.(?:lhr\.life|localhost\.run)\b/,
+            )?.[0] ?? "";
+        });
+        for (let j = 0; j < 20 && !address; j++) await delay(1000);
+        console.log("Tunnel assigned alternate", !!address);
+        if (address) webhook.callback_url = address + path;
+      }
       if (!rejected) await delay(5000);
     }
     assert(rejected);
@@ -205,6 +279,7 @@ export async function signedProbe(
           if (key) await manage("DELETE", "signing_keys/" + key);
         } finally {
           delete process.env.CHANNEX_STAGING_WEBHOOK_SECRET;
+          alternate?.kill();
           tunnel.kill();
           server.close();
           server.closeAllConnections();

@@ -197,17 +197,14 @@ export function S5RevenueWorkbench({
     <div className="stack">
       <div className="panel">
         <div className="panel-head">
-          <h2>
-            Revenue Intelligence, Forecasting &amp; Dynamic Pricing Preview
-          </h2>
-          <span className="badge">Coming Soon · Internal Preview</span>
+          <h2>Revenue Intelligence, Forecasting &amp; Dynamic Pricing</h2>
+          <span className="badge teal">Active</span>
         </div>
         <p className="muted">
-          Stage S5 (`F-01`–`F-10`): Reconciled Occupancy, ADR, RevPAR, TRevPAR,
-          and GOPPAR in exact integer minor units ({currencyCode}), pace/pickup
-          trends, licensed/manual competitor rate parity (zero scraping),
-          guardrailed dynamic pricing rules with hard min/max caps, explainable
-          recommendations, and immutable forecast backtests.
+          Reconciled Occupancy, ADR, RevPAR, TRevPAR, and GOPPAR in exact
+          integer minor units ({currencyCode}), pace/pickup trends, competitor
+          rate parity snapshots, guardrailed dynamic pricing rules with hard
+          min/max caps, explainable recommendations, and forecast backtests.
         </p>
         {!schemaReady && (
           <div className="notice" role="status">
@@ -899,17 +896,14 @@ export function S5MessagingLoyaltyWorkbench({
     <div className="stack">
       <div className="panel">
         <div className="panel-head">
-          <h2>
-            Guest Messaging, Loyalty, Grounded AI Concierge &amp; KYC Preview
-          </h2>
-          <span className="badge">Coming Soon · Internal Preview</span>
+          <h2>Guest Messaging, Loyalty, Grounded FAQ Concierge &amp; KYC</h2>
+          <span className="badge soon">External Messaging Disabled</span>
         </div>
         <p className="muted">
-          Stage S5 (`J-01`–`J-10`): Consent-gated WhatsApp/Email/SMS messaging
-          (strictly blocked without active opt-in), unified inbox, reviews,
-          loyalty ledger, property-grounded AI FAQ concierge with mandatory
-          human handoff, and masked digital check-in KYC. All external BSP, AI,
-          and hardware boundaries remain fail-closed (`Live Disabled`).
+          Consent-gated WhatsApp/Email/SMS templates (blocked without active
+          opt-in), unified inbox, reviews, loyalty ledger, property-grounded FAQ
+          concierge with human handoff, and masked digital KYC. Live WhatsApp
+          BSP and external AI provider dispatch remain disabled until certified.
         </p>
         {!schemaReady && (
           <div className="notice" role="status">
@@ -1487,17 +1481,16 @@ export function S5GrowthDistributionWorkbench({
         <div className="panel-head">
           <h2>
             Distribution, Metasearch/GDS, Campaigns, Website SEO &amp; Group
-            Sales Preview
+            Sales
           </h2>
-          <span className="badge">Coming Soon · Internal Preview</span>
+          <span className="badge soon">External Feeds Disabled</span>
         </div>
         <p className="muted">
-          Stage S5 (`K-01`–`K-09`): Contracted corporate/agent net rates,
-          fail-closed Google Hotel Ads &amp; GDS feed profiles (`Live
-          Disabled`), landing-page price parity monitoring, Google Ads ROAS
-          &amp; conversion funnels, consent-gated abandoned-cart recovery,
-          Schema.org JSON-LD website builder, OTA content localization health
-          score, and multi-currency group/event sales pipeline.
+          Contracted corporate and agent net rates, Google Hotel Ads &amp; GDS
+          feed profiles, landing-page price parity monitoring, ROAS &amp;
+          conversion funnels, consent-gated abandoned-cart recovery, Schema.org
+          JSON-LD SEO builder, OTA content localization health, and group/event
+          sales pipeline. Live external feeds remain disabled until certified.
         </p>
         {!schemaReady && (
           <div className="notice" role="status">

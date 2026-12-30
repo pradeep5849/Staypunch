@@ -169,12 +169,11 @@ export function S6PosKitchenWorkbench({
       <div className="notice">
         <strong>
           F&amp;B POS, Kitchen Order Tickets (KOT), QR Dining &amp; Retail Stock
-          Preview (Stage S6)
         </strong>
         <p>
           Currency-native POS menus, station KOT routing, scoped QR room-service
-          orders, folio charge posting, and immutable stock/audit ledgers.
-          Commercial release remains Coming Soon (0/39 released).
+          orders, folio charge posting with audited reversals, and immutable
+          stock ledgers.
         </p>
       </div>
       {!schemaReady && (
@@ -764,14 +763,12 @@ export function S6ActivitiesOwnerWorkbench({
     <div className="stack">
       <div className="notice">
         <strong>
-          Spa, Resort Activities, Concierge &amp; Owner/Timeshare Portal Preview
-          (Stage S6)
+          Spa, Resort Activities, Concierge &amp; Owner Statements
         </strong>
         <p>
-          Atomic resource capacity &amp; time-overlap protection, mandatory
-          waiver verification, concierge transfers/parking, and immutable
-          owner/timeshare statements. Commercial release remains Coming Soon
-          (0/39 released).
+          Resource capacity and time-overlap protection, mandatory safety waiver
+          verification, concierge transfers/parking, and immutable owner
+          statements.
         </p>
       </div>
       {!schemaReady && (
@@ -1244,14 +1241,11 @@ export function S6BanquetsEventsWorkbench({
   return (
     <div className="stack">
       <div className="notice">
-        <strong>
-          Banquets, Weddings, Conferences &amp; BEO Management Preview (Stage
-          S6)
-        </strong>
+        <strong>Banquets, Weddings, Conferences &amp; BEO Management</strong>
         <p>
           Venue double-booking prevention, wedding &amp; corporate event CRM,
           exact minor-unit profitability tracking, and Banquet Event Orders
-          (BEOs). Commercial release remains Coming Soon (0/39 released).
+          (BEOs).
         </p>
       </div>
       {!schemaReady && (
@@ -1693,16 +1687,16 @@ export function S6EnterpriseSecurityApiWorkbench({
     <div className="stack">
       <div className="notice">
         <strong>
-          Enterprise SSO, RFC 6238 TOTP MFA, Custom RBAC, Public API &amp;
-          Ecosystem Boundaries Preview (Stage S6)
+          Enterprise Security, TOTP MFA, Custom RBAC, Public API &amp; External
+          Connectors
         </strong>
         <p>
-          Self-only RLS TOTP MFA &amp; single-use recovery codes, SHA-256 Public
-          API keys, AES-256-GCM webhook signing secrets, immutable fraud risk
-          ledger, and fail-closed external boundaries (SSO, webhooks,
-          fiscalization, IoT/smart-locks, marketplace all locked with{" "}
-          <code>live_production_enabled = false</code>). Commercial release
-          remains Coming Soon (0/39 released).
+          Self-only TOTP MFA &amp; single-use recovery codes, custom RBAC role
+          matrices, SHA-256 Public API keys, encrypted webhook signing secrets,
+          and immutable fraud risk ledger are active. External third-party
+          connectors (Enterprise SSO IdP, live webhook dispatch, regional
+          fiscalization, IoT/smart locks, and marketplace apps) remain disabled
+          until certified and approved.
         </p>
       </div>
       {!schemaReady && (

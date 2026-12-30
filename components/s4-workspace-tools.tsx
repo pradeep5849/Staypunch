@@ -401,15 +401,14 @@ export function S4ChannelManagerWorkbench({
     <div className="stack-lg">
       <div className="notice">
         <strong>
-          Channel Manager &amp; OTA Connectivity Preview · Coming Soon · Live
-          OTA Production Disabled
+          Channel Manager &amp; OTA Connectivity · Configuration &amp; Sandbox
+          Mode · Live OTA Sync Disabled
         </strong>
         <p>
-          StayPunch360 remains the canonical authority for inventory, rates, and
-          reservations (D-013). Only one active provider route per OTA channel
-          is permitted per property. External providers (SU API, AxisRooms,
-          direct OTAs, TravelPunch360 future slot) stay fail-closed until
-          official documentation, sandbox certification, and explicit owner
+          StayPunch360 maintains canonical inventory, rates, and reservations
+          with one active provider route per OTA channel. Configuration, room
+          and rate mapping, and sandbox simulation are active; live external OTA
+          synchronization remains disabled until provider certification and
           approval.
         </p>
       </div>

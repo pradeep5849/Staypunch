@@ -40,9 +40,9 @@ export async function POST(
     if (!allowed)
       throw new HttpError(
         403,
-        "Coming Soon — this module has not been released for this property",
+        "This module is disabled or not permitted for this property",
       );
-    throw new HttpError(501, "No transaction handler is installed");
+    throw new HttpError(501, "Use the dedicated workspace API for this module");
   } catch (e) {
     return responseError(e);
   }

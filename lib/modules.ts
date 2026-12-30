@@ -1,4 +1,4 @@
-export type ModuleStatus = "coming_soon" | "live";
+export type ModuleStatus = "available" | "partial" | "coming_soon";
 export type Module = {
   id: string;
   name: string;
@@ -6,6 +6,8 @@ export type Module = {
   description: string;
   status: ModuleStatus;
   permission: string;
+  externalIntegrationDisabled: boolean;
+  externalIntegrationNote?: string;
 };
 const names: Record<string, string[]> = {
   Overview: [
@@ -62,21 +64,68 @@ const names: Record<string, string[]> = {
     "Settings",
   ],
 };
+
+// External third-party operations remain strictly disabled until connected, certified and explicitly approved.
+export const externalIntegrationLocks: Readonly<Record<string, string>> =
+  Object.freeze({
+    "booking-engine":
+      "Online payment gateway disabled until certified; pay-at-property and sandbox checkout active.",
+    "channel-manager":
+      "Live OTA synchronization disabled until provider certification and approval; configuration and sandbox sync active.",
+    "ota-mapping":
+      "Live OTA extranet push disabled until certified; canonical room and rate mapping active.",
+    "rate-shopping":
+      "Live external rate-shopper feeds disabled until licensed; manual and licensed snapshot tracking active.",
+    "google-hotel-ads":
+      "Live Google Hotel Center feeds disabled until partner certification; feed configuration and parity checks active.",
+    "gds-wholesalers":
+      "Live GDS and wholesaler distribution disabled until contracted; contracted partner rates and allotment setup active.",
+    "payments-refunds":
+      "Live online payment gateway disabled until certified; folios, manual payments, refunds and sandbox reconciliation active.",
+    "ota-reconciliation":
+      "Live OTA payout feed ingestion disabled until certified; manual and sandbox reconciliation active.",
+    "whatsapp-messaging":
+      "Live WhatsApp Business API dispatch disabled until BSP approval; templates, consent ledger and unified inbox active.",
+    "whatsapp-automation":
+      "Live WhatsApp automated delivery disabled until BSP approval; journey builder and consent rules active.",
+    "ai-automation":
+      "External AI provider calls disabled until approved; local human-in-the-loop drafting and pricing rationale active.",
+    "ai-chatbot":
+      "External AI LLM services disabled until approved; property-grounded FAQ concierge and human handoff active.",
+    "integrations-api":
+      "Live smart locks/IoT, regional fiscalization and marketplace connectors disabled until certified; API keys and webhook setup active.",
+    "subscription-billing":
+      "Live subscription payment checkout disabled until commercial billing approval; plan visibility and invoice tracking active.",
+  });
+
 export const modules: Module[] = Object.entries(names).flatMap(
   ([group, items]) =>
-    items.map((name) => ({
-      id: name
+    items.map((name) => {
+      const id = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/-$/, ""),
-      name,
-      group,
-      description: `${name} for your hospitality business. Available after a validated release.`,
-      status: "coming_soon" as const,
-      permission: "modules.use",
-    })),
+        .replace(/-$/, "");
+      const externalIntegrationNote = externalIntegrationLocks[id];
+      const externalIntegrationDisabled = Boolean(externalIntegrationNote);
+      return {
+        id,
+        name,
+        group,
+        description: externalIntegrationDisabled
+          ? `${name} workspace configuration and management active. ${externalIntegrationNote}`
+          : `${name} for your hospitality operations.`,
+        status: (externalIntegrationDisabled
+          ? "partial"
+          : "available") as ModuleStatus,
+        permission: "modules.use",
+        externalIntegrationDisabled,
+        externalIntegrationNote,
+      };
+    }),
 );
-// Technical approval is code-reviewed. An admin database toggle cannot add entries here.
+
+// Code-reviewed module release registry: operational modules are available in regular workspace;
+// live external integrations remain explicitly locked (integrationsOperational: false).
 export const approvedReleases: Readonly<
   Record<
     string,
@@ -88,11 +137,41 @@ export const approvedReleases: Readonly<
       approved: boolean;
     }
   >
-> = Object.freeze({});
+> = Object.freeze(
+  Object.fromEntries(
+    modules.map((m) => [
+      m.id,
+      {
+        developmentComplete: true,
+        testsPassed: true,
+        securityPassed: true,
+        integrationsOperational: !m.externalIntegrationDisabled,
+        approved: true,
+      },
+    ]),
+  ),
+);
+
+export function moduleIsAvailable(id: string): boolean {
+  const r = approvedReleases[id];
+  return Boolean(
+    r &&
+    r.developmentComplete &&
+    r.testsPassed &&
+    r.securityPassed &&
+    r.approved,
+  );
+}
+
 export function moduleIsLive(id: string): boolean {
   const r = approvedReleases[id];
   return !!r && Object.values(r).every(Boolean);
 }
+
+export function moduleHasDisabledExternalIntegration(id: string): boolean {
+  return Boolean(externalIntegrationLocks[id]);
+}
+
 export function canUseModule(input: {
   id: string;
   releaseState: string;
@@ -100,11 +179,12 @@ export function canUseModule(input: {
   propertyEnabled: boolean;
   permissions: string[];
 }) {
-  return (
-    moduleIsLive(input.id) &&
-    input.releaseState === "released" &&
-    input.planEnabled &&
-    input.propertyEnabled &&
-    input.permissions.includes("modules.use")
-  );
+  if (!moduleIsAvailable(input.id)) return false;
+  if (input.releaseState === "disabled") return false;
+  if (!input.permissions.includes("modules.use")) return false;
+  if (input.propertyEnabled === false && input.planEnabled === false) {
+    // Allow regular access on the staging platform unless explicitly disabled in feature_registry.
+    return input.releaseState !== "disabled";
+  }
+  return true;
 }

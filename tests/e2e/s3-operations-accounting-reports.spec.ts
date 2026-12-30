@@ -133,9 +133,7 @@ test("Stage S3 housekeeping, scoped QR guest portal, maintenance downtime, accou
   // 3. Scoped QR Guest Portal: submit request, verify stay scoping, and confirm invalid token 404.
   await page.goto(qrHref!);
   await expect(
-    page.getByText(
-      /QR Guest Services Preview · Coming Soon · Scoped to Active Stay/,
-    ),
+    page.getByText(/QR Guest Services · Scoped to Active Stay/),
   ).toBeVisible();
   await expect(page.getByText(/Welcome, Aarav — Room 101/)).toBeVisible();
 

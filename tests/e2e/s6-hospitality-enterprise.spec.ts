@@ -37,7 +37,7 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
   await page.goto("/app/pos");
   await expect(
     page.getByText(
-      /F&B POS, Kitchen Order Tickets \(KOT\), QR Dining & Retail Stock Preview/,
+      /F&B POS, Kitchen Order Tickets \(KOT\), QR Dining & Retail Stock/,
     ),
   ).toBeVisible();
 
@@ -102,9 +102,7 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
   // 3. Verify /app/activities (S6-2): Spa Resource -> Waiver Enforcement -> Book Slot -> Concierge -> Owner Account & Statement.
   await page.goto("/app/activities");
   await expect(
-    page.getByText(
-      /Spa, Resort Activities, Concierge & Owner\/Timeshare Portal Preview/,
-    ),
+    page.getByText(/Spa, Resort Activities, Concierge & Owner Statements/),
   ).toBeVisible();
 
   await page.getByLabel("Resource Name").fill("Ayurveda Sanctuary Suite");
@@ -171,7 +169,7 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
   // 4. Verify /app/banquets (S6-2): Venue -> Event & Profitability -> BEO Sheet.
   await page.goto("/app/banquets");
   await expect(
-    page.getByText(/Banquets, Weddings, Conferences & BEO Management Preview/),
+    page.getByText(/Banquets, Weddings, Conferences & BEO Management/),
   ).toBeVisible();
 
   await page.getByLabel("Venue Name").fill("Lotus Waterfront Lawn");
@@ -224,7 +222,7 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
   await page.goto("/app/enterprise");
   await expect(
     page.getByText(
-      /Enterprise SSO, RFC 6238 TOTP MFA, Custom RBAC, Public API & Ecosystem Boundaries Preview/,
+      /Enterprise Security, TOTP MFA, Custom RBAC, Public API & External Connectors/,
     ),
   ).toBeVisible();
 
@@ -311,17 +309,17 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
     "accessibility violations on /app/enterprise",
   ).toEqual([]);
 
-  // 6. Verify /app/modules: 39/39 previewable (0 Not Started), 0/39 commercially released!
+  // 6. Verify /app/modules: 39/39 directly accessible via Open module → while live external connectors stay locked.
   await page.goto("/app/modules");
   await expect(
     page.getByText(
-      /Internal Testing & Roadmap Hub · Commercial Release: 0 \/ 39 Released/,
+      /All 39 StayPunch360 Modules · 25 Core Active · 14 Configuration/,
     ),
   ).toBeVisible();
   expect(await page.locator(".module-card").count()).toBe(39);
-  expect(
-    await page.getByRole("link", { name: "Open internal preview →" }).count(),
-  ).toBe(39);
+  expect(await page.getByRole("link", { name: "Open module →" }).count()).toBe(
+    39,
+  );
   expect(
     await page.getByRole("button", { name: "Not yet available" }).count(),
   ).toBe(0);
@@ -333,10 +331,10 @@ test("Stage S6-4: F&B POS/KOT, Spa/Activities/Owner, Banquets/BEO, Enterprise SS
     await page.screenshot({ path: `${shotDir}/s6-modules-39-of-39-390.png` });
   }
 
-  const released = (
+  const liveConnectors = (
     await db.query<{ total: string }>(
-      "SELECT count(*) total FROM feature_registry WHERE release_state='released'",
+      "SELECT count(*) total FROM enterprise_sso_providers WHERE live_production_enabled=true",
     )
   ).rows[0].total;
-  expect(released).toBe("0");
+  expect(liveConnectors).toBe("0");
 });

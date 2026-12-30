@@ -61,8 +61,9 @@ export default async function PublicPage({
         />
         {data?.planned && (
           <div className="notice">
-            <Badge /> These capabilities are planned. No operational
-            transactions or OTA connections are enabled.
+            <Badge tone="soon">External Integration Disabled</Badge> Live
+            third-party connections and external payment/OTA synchronization
+            remain disabled until certified and approved.
           </div>
         )}
         {data && (
@@ -77,13 +78,19 @@ export default async function PublicPage({
         )}
         {slug === "features" && (
           <section className="section compact">
-            <h2>The full platform roadmap</h2>
+            <h2>All 39 hospitality modules</h2>
             <div className="module-grid">
               {modules.map((m) => (
                 <article className="module-card" key={m.id}>
                   <div>
                     <span className="eyebrow">{m.group}</span>
-                    <Badge />
+                    <Badge
+                      tone={m.externalIntegrationDisabled ? "soon" : "teal"}
+                    >
+                      {m.externalIntegrationDisabled
+                        ? "External Sync Disabled"
+                        : "Available"}
+                    </Badge>
                   </div>
                   <h3>{m.name}</h3>
                   <p>{m.description}</p>

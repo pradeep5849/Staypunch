@@ -64,7 +64,7 @@ test("Stage S4 provider-independent OTA connectivity workbench, encrypted creden
   await page.goto("/app/channels");
   await expect(
     page.getByText(
-      /Channel Manager & OTA Connectivity Preview · Coming Soon · Live OTA Production Disabled/,
+      /Channel Manager & OTA Connectivity · Configuration & Sandbox Mode · Live OTA Sync Disabled/,
     ),
   ).toBeVisible();
 

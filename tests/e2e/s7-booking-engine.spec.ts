@@ -105,7 +105,7 @@ test("Stage S7-2 interactive Booking Engine journey: dates, 3 adults + child age
   await page.goto(`/book/${propId}?utm_source=hotel_site&ref=SPRING`);
   await expect(
     page.getByText(
-      /Booking Engine Preview · Coming Soon · Live Payments Disabled/,
+      /Direct Booking Engine · Pay at Property & Sandbox Checkout · Live Payment Gateway Disabled/,
     ),
   ).toBeVisible();
 

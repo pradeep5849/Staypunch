@@ -49,23 +49,25 @@ test("admin sign-in, complete navigation, expiry, revocation and role enforcemen
   await page.locator(".roadmap-navigation > summary").click();
   for (const group of new Set(modules.map((m) => m.group)))
     await page
-      .getByRole("navigation", { name: "Planned modules" })
+      .getByRole("navigation", { name: "Platform modules" })
       .getByText(group, { exact: true })
       .click();
-  const planned = page.getByRole("navigation", { name: "Planned modules" });
+  const planned = page.getByRole("navigation", { name: "Platform modules" });
   await expect(planned.getByRole("link")).toHaveCount(39);
   for (const plannedModule of modules)
     await expect(
       planned.getByRole("link", {
-        name: `${plannedModule.name} Coming Soon`,
+        name: `${plannedModule.name} ${plannedModule.externalIntegrationDisabled ? "Config" : "Active"}`,
         exact: true,
       }),
     ).toBeVisible();
   await planned
-    .getByRole("link", { name: "Booking Engine Coming Soon", exact: true })
+    .getByRole("link", { name: "Booking Engine Config", exact: true })
     .click();
   await expect(page).toHaveURL(`${base}/admin/modules#booking-engine`);
-  await expect(page.locator("#booking-engine")).toContainText("Coming Soon");
+  await expect(page.locator("#booking-engine")).toContainText(
+    "External Sync Disabled",
+  );
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/admin");

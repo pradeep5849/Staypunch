@@ -122,7 +122,11 @@ export async function validateAdminBrowser(
     );
     assert(input.email && input.password);
     assert.equal(modules.length, 39);
-    assert(modules.every((module) => !moduleIsLive(module.id)));
+    assert(
+      modules
+        .filter((module) => module.externalIntegrationDisabled)
+        .every((module) => !moduleIsLive(module.id)),
+    );
     desktop = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       timezoneId: "Asia/Kolkata",
@@ -193,10 +197,14 @@ export async function validateAdminBrowser(
       for (const plannedModule of modules)
         await expect(
           current.locator(`[id="${plannedModule.id}"] .badge`),
-        ).toHaveText("Coming Soon");
+        ).toHaveText(
+          plannedModule.externalIntegrationDisabled
+            ? "External Sync Disabled"
+            : "Available",
+        );
       await current.locator(".roadmap-navigation > summary").click();
       const planned = current.getByRole("navigation", {
-        name: "Planned modules",
+        name: "Platform modules",
         exact: true,
       });
       for (const group of new Set(modules.map((module) => module.group)))
@@ -205,12 +213,12 @@ export async function validateAdminBrowser(
       for (const plannedModule of modules)
         await expect(
           planned.getByRole("link", {
-            name: `${plannedModule.name} Coming Soon`,
+            name: `${plannedModule.name} ${plannedModule.externalIntegrationDisabled ? "Config" : "Active"}`,
             exact: true,
           }),
         ).toBeVisible();
       await planned
-        .getByRole("link", { name: "Booking Engine Coming Soon", exact: true })
+        .getByRole("link", { name: "Booking Engine Config", exact: true })
         .click();
       await expect(current).toHaveURL(
         `${input.origin}/admin/modules#booking-engine`,
@@ -236,7 +244,7 @@ export async function validateAdminBrowser(
         await expect(button).toBeDisabled();
       await layout(current);
       report(
-        `PASS ${size.name} ${size.width}x${size.height}: four sections, 39 Coming Soon modules and disabled OTA controls`,
+        `PASS ${size.name} ${size.width}x${size.height}: four sections, 39 active/external-locked modules and disabled OTA controls`,
       );
       if (size.touch) await context.close();
     }

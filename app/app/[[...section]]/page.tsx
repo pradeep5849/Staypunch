@@ -1155,67 +1155,67 @@ export default async function Customer({
   const intro: Record<string, [string, string]> = {
     dashboard: [
       `Welcome back, ${u.name.split(" ")[0]}.`,
-      "A clear view of your multi-property hospitality foundation.",
+      "A clear view of your multi-property hospitality operations.",
     ],
     property: [
       "Every detail, in one place.",
-      "Manage global timezone, ISO 4217 currency, localization, hierarchy, onboarding templates and CSV import.",
+      "Manage global timezone, ISO 4217 currency, localization, photos, amenities, policies, buildings, floors and CSV import.",
     ],
     rooms: [
       "Make room for every stay.",
       "Configure accommodation categories (rooms, villas, cottages, tents, dorms, spaces) and physical units.",
     ],
     inventory: [
-      "Canonical inventory foundations.",
-      "Configure date-level capacity, OOO/OOS/maintenance/owner blocks and allotments. Live bookings & OTA sync remain Coming Soon.",
+      "Inventory & availability calendar.",
+      "Manage date-level capacity, shared-inventory exclusivity, OOO/OOS/maintenance/owner blocks and allotments.",
     ],
     rates: [
-      "Global rate & tax foundations.",
-      "Configure currency-native rate plans, worldwide tax rules, overrides and deterministic quote previews. Live sales remain Coming Soon.",
+      "Rates, occupancy pricing & taxes.",
+      "Manage currency-native rate plans, per-room and per-person occupancy pricing, worldwide tax rules and quote calculations.",
     ],
     channels: [
-      "Provider-independent OTA connectivity.",
-      "Configure per-OTA provider routes, encrypted credentials, room/rate mappings, 365-day ARI sync, controlled provider migrations and reconciliation (D-013).",
+      "Channel Manager & OTA connectivity.",
+      "Configure per-OTA provider routes, encrypted credentials, room/rate mappings, sandbox ARI sync, provider migrations and reconciliation. Live OTA sync remains disabled until certified.",
     ],
     revenue: [
       "Revenue intelligence & dynamic pricing.",
-      "Reconciled TRevPAR/GOPPAR KPIs, demand event overlays, competitor parity, guardrailed dynamic pricing rules and immutable forecast backtests (Stage S5).",
+      "Track reconciled TRevPAR/GOPPAR KPIs, demand event overlays, competitor rate parity, guardrailed dynamic pricing rules and forecast backtests.",
     ],
     messaging: [
       "Guest messaging, loyalty & grounded AI concierge.",
-      "Consent-gated sandbox messaging, unified inbox, reviews, loyalty ledger, property-grounded AI FAQ concierge and masked digital KYC (Stage S5).",
+      "Manage message templates, consent ledger, unified inbox, reviews, loyalty points, property-grounded FAQ concierge and masked digital KYC. Live WhatsApp BSP delivery remains disabled until approved.",
     ],
     growth: [
       "Distribution, metasearch, SEO & group sales.",
-      "Contracted partner rates, fail-closed Google Hotel Ads/GDS feeds, parity monitoring, ROAS campaigns, SEO JSON-LD, OTA localization and group sales pipeline (Stage S5).",
+      "Manage contracted partner rates, Google Hotel Ads/GDS feed profiles, parity checks, ROAS campaigns, Schema.org SEO and group sales pipeline. Live external feeds remain disabled until certified.",
     ],
     pos: [
       "F&B POS, kitchen (KOT), QR dining & retail.",
-      "Multi-outlet menus, station KOT routing, room-charge folio posting & reversals, meal-plan entitlements and append-only stock/audit ledgers (Stage S6).",
+      "Manage multi-outlet menus, dining tables, station KOT routing, room-charge folio posting and reversals, meal-plan entitlements and stock ledgers.",
     ],
     activities: [
       "Spa, resort activities, concierge & owner portal.",
-      "Resource conflict protection, mandatory safety waivers, airport/valet concierge itineraries and immutable owner/timeshare payout statements (Stage S6).",
+      "Manage activity and spa bookings with overlap protection, mandatory safety waivers, concierge itineraries and owner payout statements.",
     ],
     banquets: [
       "Banquets, weddings & events CRM.",
-      "Hall/lawn overlap protection, proposals, contracts, exact minor-unit profitability tracking and Banquet Event Orders (BEOs) (Stage S6).",
+      "Manage halls and lawns with overlap protection, event proposals, contracts, profitability calculations and Banquet Event Orders (BEOs).",
     ],
     enterprise: [
-      "Enterprise SSO, TOTP MFA, RBAC & Public API.",
-      "RFC 6238 TOTP MFA & recovery codes, custom granular RBAC, SHA-256 Public API keys, encrypted webhooks, franchise standards, fiscalization, IoT and risk ledger (Stage S6).",
+      "Enterprise security, RBAC & Public API.",
+      "Manage TOTP MFA, custom granular RBAC roles, SHA-256 Public API keys, webhooks, franchise standards and security risk scoring. External SSO/IoT/fiscalization connectors remain disabled until certified.",
     ],
     reservations: [
-      "Reservations & folio foundations.",
-      "Canonical stay lifecycle, atomic inventory commits, append-only folios and hosted booking preview. Live PSP & OTA modules remain Coming Soon.",
+      "Reservations & direct booking engine.",
+      "Manage reservations, direct booking engine links, website embeds, atomic inventory holds and guest folios.",
     ],
     guests: [
-      "Guest CRM & consent foundations.",
-      "Manage organization-scoped profiles, append-only privacy consents, printable registration cards and promo/voucher codes.",
+      "Guest CRM & privacy consent.",
+      "Manage organization-scoped guest profiles, append-only privacy consents, printable registration cards and promotional codes.",
     ],
     "front-desk": [
-      "Front desk & night audit foundations.",
-      "Housekeeping readiness, group blocks, shift cash-drawer handover and immutable business-date day-close.",
+      "Front desk & night audit.",
+      "Manage check-in, room allocation, room transfers, check-out, group blocks, shift cash-drawer handovers and night audit.",
     ],
     housekeeping: [
       "Housekeeping, linen & QR services.",
@@ -1223,27 +1223,27 @@ export default async function Customer({
     ],
     maintenance: [
       "Assets, preventive schedules & downtime.",
-      "Register property equipment, trigger preventive maintenance, and manage SLA tickets with canonical sellability blocks.",
+      "Register property equipment, schedule preventive maintenance and manage SLA tickets with automatic OOO/OOS inventory blocks.",
     ],
     accounting: [
       "Accounting, global tax & GST invoicing.",
-      "Issue India GST & worldwide tax invoices, manage corporate city ledger AR/AP aging, and generate balanced double-entry journals.",
+      "Issue printable GST and global tax invoices, manage corporate city ledger AR/AP aging and generate balanced double-entry journals.",
     ],
     reports: [
       "Reconciled KPIs & multi-currency rollups.",
-      "Audit Occupancy, ADR, Net ADR, RevPAR, currency-segregated owner rollups and SHA-256 export lineage.",
+      "Track Occupancy, ADR, Net ADR, RevPAR, currency-segregated owner rollups and formula-safe exports with SHA-256 lineage.",
     ],
     staff: [
       "Great stays start with your team.",
-      "Invite staff and assign scoped property roles.",
+      "Invite staff, assign roles and permissions, and manage team access.",
     ],
     subscription: [
       "Your plan, at a glance.",
-      "Plan status and renewal configuration. No payment collection is enabled.",
+      "Plan status and renewal configuration. Online subscription checkout remains disabled.",
     ],
     modules: [
-      "Your platform roadmap.",
-      "All unreleased modules remain disabled, regardless of plan settings.",
+      "All 39 hospitality modules.",
+      "Access all active workspace modules directly. External third-party operations remain disabled until connected, certified and approved.",
     ],
     support: [
       "A little help goes a long way.",
@@ -1251,7 +1251,7 @@ export default async function Customer({
     ],
     settings: [
       "Your account, your workspace.",
-      "Manage account security and review your access.",
+      "Manage TOTP MFA, password security, email verification and active sessions.",
     ],
   };
   const propertyQuery =
@@ -1264,14 +1264,13 @@ export default async function Customer({
       {p.role === "platform_inspector" && (
         <div className="notice">
           <strong>
-            Super Admin Authorized Read-Only Testing Preview · Tenant Write RBAC
-            &amp; Isolation Enforced
+            Super Admin Read-Only Inspection Mode · Tenant Write RBAC &amp;
+            Isolation Enforced
           </strong>
           <p>
             You are inspecting registered property <strong>{p.name}</strong>{" "}
-            without a tenant membership. Read-only module previews are visible
-            for internal testing while all tenant write APIs remain blocked by
-            RBAC.{" "}
+            without a tenant membership. Read-only views are visible while all
+            tenant write APIs remain blocked by RBAC.{" "}
             <Link href="/admin/properties" className="text-link">
               Return to Super Admin properties →
             </Link>
@@ -1703,9 +1702,7 @@ export default async function Customer({
       {section === "inventory" && (
         <>
           <Panel title="Canonical inventory ledger & blocks">
-            <Badge>
-              Stage S1B Foundation · Live Bookings &amp; OTA Sync Coming Soon
-            </Badge>
+            <Badge tone="teal">Active · Strict Overbooking Guard</Badge>
             <p className="small muted" style={{ marginTop: 8 }}>
               Default booking hold TTL:{" "}
               <strong>{p.default_hold_ttl_minutes ?? 15} minutes</strong> ·
@@ -1912,10 +1909,8 @@ export default async function Customer({
       )}
       {section === "rates" && (
         <>
-          <Panel title="Global rate & worldwide tax foundations">
-            <Badge>
-              Stage S1B Foundation · Live Sales &amp; Channel Sync Coming Soon
-            </Badge>
+          <Panel title="Global rate plans & worldwide tax engine">
+            <Badge tone="teal">Active · Multi-Currency Pricing</Badge>
             <p className="small muted" style={{ marginTop: 8 }}>
               Active property currency:{" "}
               <strong>
@@ -2127,31 +2122,23 @@ export default async function Customer({
             <div className="stack-lg">
               <div className="notice">
                 <strong>
-                  Internal Testing &amp; Roadmap Hub · Commercial Release: 0 /{" "}
-                  {visSummary.total} Released (All Coming Soon)
+                  All {visSummary.total} StayPunch360 Modules ·{" "}
+                  {visSummary.counts.available} Core Active ·{" "}
+                  {visSummary.counts.partial} Configuration &amp; Sandbox
                 </strong>
                 <p>
-                  Development progress is tracked independently of commercial
-                  release locks: <strong>{visSummary.counts.Verified}</strong>{" "}
-                  Verified ·{" "}
-                  <strong>
-                    {visSummary.counts["Ready for Internal Testing"]}
-                  </strong>{" "}
-                  Ready for Internal Testing ·{" "}
-                  <strong>{visSummary.counts["In Development"]}</strong> In
-                  Development ·{" "}
-                  <strong>{visSummary.counts["Not Started"]}</strong> Not
-                  Started ({visSummary.previewableCount} modules with authorized
-                  internal preview links). Commercial billing, live payments,
-                  and live OTA connections remain disabled.
+                  All implemented property modules are active for authorized
+                  workspace users. External third-party integrations (live OTA
+                  synchronization, online payment gateways, WhatsApp Business
+                  API, Google Hotel Center feeds, GDS distribution, external AI
+                  services, smart locks/IoT and online subscription checkout)
+                  remain disabled until connected, certified and approved.
                 </p>
               </div>
               <div className="module-grid">
                 {modules.map((m) => {
                   const vis = getModuleVisibility(m.id);
-                  const previewHref = vis.previewPath
-                    ? `${vis.previewPath}${propertyQuery}`
-                    : null;
+                  const moduleHref = `${vis.workspacePath}${propertyQuery}`;
                   return (
                     <article key={m.id} id={m.id} className="module-card">
                       <div
@@ -2163,45 +2150,31 @@ export default async function Customer({
                           justifyContent: "space-between",
                         }}
                       >
-                        <span className="eyebrow">
-                          {m.group} · {vis.roadmapStages}
-                        </span>
-                        <div
-                          style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+                        <span className="eyebrow">{m.group}</span>
+                        <Badge
+                          tone={
+                            vis.externalIntegrationDisabled ? "soon" : "teal"
+                          }
                         >
-                          <Badge
-                            tone={
-                              vis.devStatus === "Verified" ||
-                              vis.devStatus === "Ready for Internal Testing"
-                                ? "teal"
-                                : "soon"
-                            }
-                          >
-                            {vis.devStatus}
-                          </Badge>
-                          <Badge />
-                        </div>
+                          {vis.externalIntegrationDisabled
+                            ? "External Sync Disabled"
+                            : "Available"}
+                        </Badge>
                       </div>
                       <span className="large-icon" aria-hidden="true">
                         ◇
                       </span>
                       <h3>{m.name}</h3>
-                      <p className="small">
-                        <strong>Implemented:</strong> {vis.implementedSummary}
-                      </p>
-                      <p className="small muted">
-                        <strong>Pending / Unavailable:</strong>{" "}
-                        {vis.pendingSummary}
-                      </p>
-                      {previewHref ? (
-                        <Link href={previewHref} className="button">
-                          Open internal preview →
-                        </Link>
-                      ) : (
-                        <button disabled className="button outline">
-                          Not yet available
-                        </button>
+                      <p className="small">{vis.implementedSummary}</p>
+                      {vis.externalIntegrationNote && (
+                        <p className="small muted">
+                          <strong>External integration disabled:</strong>{" "}
+                          {vis.externalIntegrationNote}
+                        </p>
                       )}
+                      <Link href={moduleHref} className="button">
+                        Open module →
+                      </Link>
                     </article>
                   );
                 })}

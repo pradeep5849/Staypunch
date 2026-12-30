@@ -42,14 +42,14 @@ export function Preview() {
           {tab === "Overview" ? (
             <>
               <div className="preview-stats">
-                {["Property setup", "Team access", "Module roadmap"].map(
+                {["Property setup", "Team access", "Platform modules"].map(
                   (s, i) => (
                     <div key={s}>
                       <small>{s}</small>
                       <strong>
-                        {["Get started", "Role-based", "Coming Soon"][i]}
+                        {["Get started", "Role-based", "39 Modules"][i]}
                       </strong>
-                      <span>Foundation workspace</span>
+                      <span>Connected workspace</span>
                     </div>
                   ),
                 )}
@@ -60,7 +60,7 @@ export function Preview() {
                   <p>
                     Set up your property. Bring your team together.
                     <br />
-                    Grow into a connected hospitality platform.
+                    Manage stays, rates, inventory, POS and accounting.
                   </p>
                   <div className="chart-bars">
                     {[32, 45, 38, 61, 48, 72, 64, 85, 76, 95, 89, 110].map(
@@ -75,7 +75,7 @@ export function Preview() {
                   <p>✓ Property profile</p>
                   <p>✓ Room type structure</p>
                   <p>○ Invite your team</p>
-                  <p>○ Explore the roadmap</p>
+                  <p>○ Open workspace modules</p>
                 </div>
               </div>
             </>
@@ -89,14 +89,14 @@ export function Preview() {
                   ? "A home for every detail"
                   : tab === "Rooms"
                     ? "Give every room a place"
-                    : "A roadmap built around you"}
+                    : "All 39 modules in one workspace"}
               </h3>
               <p>
                 {tab === "Property"
-                  ? "Contacts, amenities and property information, together."
+                  ? "Contacts, amenities, photos, policies and global timezone/currency settings."
                   : tab === "Rooms"
-                    ? "Configure room types and capacity during onboarding."
-                    : "Booking, distribution, operations and growth modules remain Coming Soon."}
+                    ? "Configure room categories, physical units and shared-inventory exclusivity."
+                    : "Core hospitality modules are active; live external OTA, payment and messaging connections stay disabled until certified."}
               </p>
               <span className="badge">
                 Product concept · no real business data

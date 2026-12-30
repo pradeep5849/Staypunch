@@ -36,8 +36,8 @@ export default async function Home() {
               </Link>
             </div>
             <p className="hero-note">
-              Built for hotels, resorts & homestays <span>·</span> Foundation
-              release
+              Built for hotels, resorts & homestays <span>·</span> 39 modules in
+              one workspace
             </p>
           </div>
           <div className="hero-caption">
@@ -62,16 +62,17 @@ export default async function Home() {
         <section className="section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">A STRONGER FOUNDATION</p>
+              <p className="eyebrow">ONE CONNECTED PLATFORM</p>
               <h2>
                 One clear workspace.
                 <br />
-                Room for everything ahead.
+                Ready for daily operations.
               </h2>
             </div>
             <p>
-              Start with the essentials. Grow into a connected ecosystem, with
-              every release clearly marked.
+              Register your property, manage rooms, pricing, direct bookings,
+              front desk, POS and accounting, with external integrations cleanly
+              controlled until certified.
             </p>
           </div>
           <div className="feature-grid">
@@ -79,27 +80,27 @@ export default async function Home() {
               [
                 "01",
                 "Your property, organized",
-                "Bring property profiles, contact details, amenities and room types into one workspace.",
-                "Property foundation",
+                "Configure property profiles, multi-property hierarchy, rooms, shared inventory and worldwide tax rules.",
+                "Available",
               ],
               [
                 "02",
-                "Your people, connected",
-                "Create an account, invite your team and give each role the access it needs.",
-                "Team foundation",
+                "Your operations, connected",
+                "Run reservations, direct booking engine, front desk, housekeeping, POS, banquets and accounting.",
+                "Available",
               ],
               [
                 "03",
-                "Your future, in view",
-                "Explore a complete roadmap for reservations, distribution, operations and growth.",
-                "Modules Coming Soon",
+                "External integrations, controlled",
+                "Configure channel mappings, payments and messaging safely; live third-party sync stays disabled until certified.",
+                "External Sync Disabled",
               ],
             ].map(([n, t, d, b]) => (
               <article className="feature-card" key={n}>
                 <span className="feature-number">{n} /</span>
                 <h3>{t}</h3>
                 <p>{d}</p>
-                <Badge>{b}</Badge>
+                <Badge tone={b === "Available" ? "teal" : "soon"}>{b}</Badge>
               </article>
             ))}
           </div>
@@ -113,12 +114,12 @@ export default async function Home() {
               to the next great stay.
             </h2>
             <p>
-              A foundation for smoother work today.
+              Core hospitality workflows active today.
               <br />
-              An ambitious roadmap for tomorrow.
+              External connectivity activated only when certified.
             </p>
             <Link className="button light-button" href="/features">
-              Explore all {modules.length} planned modules ›
+              Explore all {modules.length} modules ›
             </Link>
           </div>
           <div className="roadmap-list">
@@ -126,26 +127,32 @@ export default async function Home() {
               [
                 "Reservations & front desk",
                 "Booking Engine · PMS · Central Reservations",
+                "Available",
               ],
               [
                 "Distribution & revenue",
                 "Channel Manager · Rate Management · Dynamic Pricing",
+                "External Sync Disabled",
               ],
               [
                 "Operations & guest experience",
                 "Housekeeping · Guest CRM · Restaurant POS",
+                "Available",
               ],
               [
                 "Growth & intelligence",
                 "WhatsApp · Loyalty · Reports & Analytics",
+                "External Sync Disabled",
               ],
-            ].map(([t, d]) => (
+            ].map(([t, d, status]) => (
               <div key={t}>
                 <div>
                   <h3>{t}</h3>
                   <p>{d}</p>
                 </div>
-                <Badge />
+                <Badge tone={status === "Available" ? "teal" : "soon"}>
+                  {status}
+                </Badge>
               </div>
             ))}
           </div>

@@ -99,9 +99,9 @@ test("Stage S2 guest CRM, registration cards, promo codes, reservations lifecycl
   await page.getByRole("button", { name: "Check out" }).first().click();
   await expect(page.getByText(/Check-out SP-.* completed/)).toBeVisible();
 
-  // Open hosted booking preview link from Reservations workbench!
+  // Open Direct Booking Engine link from Reservations workbench!
   const previewHref = await page
-    .getByRole("link", { name: "Open hosted booking preview" })
+    .getByRole("link", { name: "Open Direct Booking Engine" })
     .getAttribute("href");
   expect(previewHref).toMatch(/^\/book\//);
 
@@ -120,12 +120,12 @@ test("Stage S2 guest CRM, registration cards, promo codes, reservations lifecycl
     page.getByText(/Immutable night audit day-close completed/),
   ).toBeVisible();
 
-  // 5. Hosted booking preview page with UTM & settlement currency clarity + Coming Soon notice.
+  // 5. Direct Booking Engine page with UTM & settlement currency clarity + live payment gateway disabled notice.
   const previewUrl = `${previewHref}&displayCurrency=USD&ref=VIP10`;
   await page.goto(previewUrl);
   await expect(
     page.getByText(
-      /Booking Engine Preview · Coming Soon · Live Payments Disabled/,
+      /Direct Booking Engine · Pay at Property & Sandbox Checkout · Live Payment Gateway Disabled/,
     ),
   ).toBeVisible();
   await expect(

@@ -44,37 +44,47 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
   await page.goto("/app/modules");
   await expect(
     page.getByText(
-      /Internal Testing & Roadmap Hub · Commercial Release: 0 \/ 39 Released/,
+      /All 39 StayPunch360 Modules · 25 Core Active · 14 Configuration/,
     ),
   ).toBeVisible();
   expect(await page.locator(".module-card").count()).toBe(39);
 
-  // Verify separated dev status + Coming Soon badge + preview link for implemented modules.
+  // Regular users see clean Available / External Sync Disabled badges and direct Open module links — no internal dev/testing jargon.
   const propCard = page.locator("#property-setup");
-  await expect(propCard).toContainText("Verified");
-  await expect(propCard).toContainText("Coming Soon");
-  await expect(propCard).toContainText("Implemented:");
-  await expect(propCard).toContainText("Pending / Unavailable:");
+  await expect(propCard).toContainText("Available");
+  await expect(propCard).not.toContainText("Coming Soon");
+  await expect(propCard).not.toContainText("Ready for Internal Testing");
   await expect(
-    propCard.getByRole("link", { name: "Open internal preview →" }),
+    propCard.getByRole("link", { name: "Open module →" }),
   ).toBeVisible();
 
   const channelCard = page.locator("#channel-manager");
-  await expect(channelCard).toContainText("Verified");
-  await expect(channelCard).toContainText("Coming Soon");
+  await expect(channelCard).toContainText("External Sync Disabled");
+  await expect(channelCard).toContainText("External integration disabled:");
   await expect(
-    channelCard.getByRole("link", { name: "Open internal preview →" }),
+    channelCard.getByRole("link", { name: "Open module →" }),
   ).toBeVisible();
 
-  // Verify Stage S6 module now exposes internal testing preview while keeping commercial Coming Soon lock.
   const posCard = page.locator("#restaurant-pos");
-  await expect(posCard).toContainText("Ready for Internal Testing");
-  await expect(posCard).toContainText("Coming Soon");
+  await expect(posCard).toContainText("Available");
+  await expect(posCard).not.toContainText("Coming Soon");
   await expect(
-    posCard.getByRole("link", { name: "Open internal preview →" }),
+    posCard.getByRole("link", { name: "Open module →" }),
   ).toBeVisible();
 
-  // Responsive & WCAG 2.1 AA on /app/modules across 1440px, 768px, 390px.
+  // Verify sidebar "All 39 modules" links directly to working workspace modules (not /app/modules#id).
+  await page.locator(".roadmap-navigation > summary").click();
+  const sidebarModules = page.getByRole("navigation", {
+    name: "Platform modules",
+  });
+  await sidebarModules.getByText("Operations", { exact: true }).click();
+  await sidebarModules
+    .getByRole("link", { name: "Restaurant POS Active", exact: true })
+    .click();
+  await page.waitForURL(/\/app\/pos/);
+
+  // Navigate back to /app/modules for responsive & WCAG 2.1 AA verification.
+  await page.goto("/app/modules");
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 950 });
     const fits = await page.evaluate(
@@ -102,16 +112,19 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     "accessibility violations on /app/modules",
   ).toEqual([]);
 
-  // Click an internal preview link to confirm authorized navigation works.
-  await channelCard
-    .getByRole("link", { name: "Open internal preview →" })
+  // Click Open module on Channel Manager to confirm direct authorized navigation.
+  await page
+    .locator("#channel-manager")
+    .getByRole("link", { name: "Open module →" })
     .click();
   await page.waitForURL(/\/app\/channels/);
   await expect(
-    page.getByText(/Channel Manager & OTA Connectivity Preview/),
+    page.getByText(
+      /Channel Manager & OTA Connectivity · Configuration & Sandbox Mode · Live OTA Sync Disabled/,
+    ),
   ).toBeVisible();
 
-  // 3. Super Admin authorized read-only testing workspace preview (ZERO property memberships, ZERO auto-created records).
+  // 3. Super Admin authorized read-only workspace inspection (ZERO property memberships, ZERO auto-created records).
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/login|\//);
 
@@ -132,15 +145,17 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
   await page.getByRole("button", { name: /Sign in/i }).click();
   await page.waitForURL(/\/admin/);
 
-  // Inspect /admin/modules separated development vs commercial status + responsive & axe.
+  // Inspect /admin/modules governance hub + responsive & axe.
   await page.goto("/admin/modules");
   await expect(
     page.getByText(
-      /Technical release gate · Commercial Release: 0 \/ 39 Released/,
+      /Platform Module Governance · 39 \/ 39 Workspace Modules Active · 14 External Integration Locks Enforced/,
     ),
   ).toBeVisible();
-  await expect(page.locator("#property-setup")).toContainText("Dev: Verified");
-  await expect(page.locator("#channel-manager")).toContainText("Dev: Verified");
+  await expect(page.locator("#property-setup")).toContainText("Available");
+  await expect(page.locator("#channel-manager")).toContainText(
+    "External Sync Disabled",
+  );
   if (shotDir) {
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.screenshot({
@@ -169,7 +184,7 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     "accessibility violations on /admin/modules",
   ).toEqual([]);
 
-  // Open read-only testing preview from /admin/properties without membership.
+  // Open read-only inspection from /admin/properties without membership.
   await page.goto("/admin/properties");
   await page.getByText("Wayanad Canopy Lodge").first().click();
   await page
@@ -178,7 +193,7 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     .click();
   await page.waitForURL(new RegExp(`/app\\?property=${propId}`));
   await expect(
-    page.getByText(/Super Admin Authorized Read-Only Testing Preview/),
+    page.getByText(/Super Admin Read-Only Inspection Mode/),
   ).toBeVisible();
   if (shotDir) {
     await page.screenshot({
@@ -196,7 +211,7 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     new RegExp(`/app/channels\\?property=${propId}`),
   );
   await expect(
-    page.getByText(/Super Admin Authorized Read-Only Testing Preview/),
+    page.getByText(/Super Admin Read-Only Inspection Mode/),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Save channel route" }),
@@ -226,11 +241,11 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
   ).rows[0].c;
   expect(propCountAfter).toBe(propCountBefore);
 
-  // Confirm commercial release lock intact (0/39 released).
-  const released = (
+  // Confirm zero live external production providers exist in DB.
+  const liveProviders = (
     await db.query<{ total: string }>(
-      "SELECT count(*) total FROM feature_registry WHERE release_state='released'",
+      "SELECT count(*) total FROM connectivity_providers WHERE live_production_enabled=true",
     )
   ).rows[0].total;
-  expect(released).toBe("0");
+  expect(liveProviders).toBe("0");
 });

@@ -425,7 +425,7 @@ test("super admin management, entitlement gates, suspension and audit records", 
     ).status(),
   ).toBe(200);
   await db.query(
-    "UPDATE feature_registry SET release_state='released' WHERE id='booking-engine'",
+    "UPDATE feature_registry SET release_state='disabled' WHERE id='booking-engine'",
   );
   try {
     expect(

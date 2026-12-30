@@ -243,9 +243,9 @@ export function S3HousekeepingWorkbench({
       <section className="panel">
         <h2>Housekeeping board &amp; room states</h2>
         <p className="muted small">
-          Foundation preview (Housekeeping &amp; QR Guest Services modules
-          remain Coming Soon). Every room state change writes an append-only
-          audit entry.
+          Manage room readiness states, tasks, linen/minibar logs and QR guest
+          service links. Every room state change writes an append-only audit
+          entry.
         </p>
         {msg && <p className="notice">{msg}</p>}
         {err && <p className="error">{err}</p>}

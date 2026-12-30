@@ -998,17 +998,18 @@ export function S2ReservationWorkbench({
 
       <div className="panel">
         <div className="panel-head">
-          <h2>Hosted booking preview &amp; embeddable widget (C-01, C-11)</h2>
+          <h2>Direct Booking Engine &amp; embeddable widget</h2>
           <p className="muted">
-            Authenticated Coming Soon preview route with live payments disabled.
+            Interactive guest booking engine with pay-at-property and sandbox
+            checkout. Online payment gateways remain disabled until certified.
           </p>
         </div>
         <p>
           <a
             className="btn primary"
-            href={`/book/${propertyId}?utm_source=workspace&utm_campaign=preview`}
+            href={`/book/${propertyId}?utm_source=workspace&utm_campaign=direct`}
           >
-            Open hosted booking preview
+            Open Direct Booking Engine
           </a>
         </p>
         <div className="field">

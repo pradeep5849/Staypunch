@@ -112,8 +112,8 @@ export function Workspace({
           })}
         </nav>
         <details className="roadmap-navigation">
-          <summary>All 39 planned modules</summary>
-          <nav aria-label="Planned modules">
+          <summary>All 39 modules</summary>
+          <nav aria-label="Platform modules">
             {[...new Set(modules.map((module) => module.group))].map(
               (group) => (
                 <details key={group}>
@@ -122,14 +122,24 @@ export function Workspace({
                     .filter((module) => module.group === group)
                     .map((module) => {
                       const vis = getModuleVisibility(module.id);
+                      const href = admin
+                        ? `${base}/modules${querySuffix}#${module.id}`
+                        : `${vis.workspacePath}${querySuffix}`;
                       return (
                         <Link
                           key={module.id}
-                          href={`${base}/modules${querySuffix}#${module.id}`}
-                          title={`Dev status: ${vis.devStatus} (${vis.roadmapStages}) · Commercial: Coming Soon`}
+                          href={href}
+                          title={
+                            vis.externalIntegrationNote ??
+                            vis.implementedSummary
+                          }
                         >
                           <span>{module.name}</span>
-                          <small>Coming Soon</small>
+                          <small>
+                            {vis.externalIntegrationDisabled
+                              ? "Config"
+                              : "Active"}
+                          </small>
                         </Link>
                       );
                     })}
@@ -153,13 +163,15 @@ export function Workspace({
             <span className="breadcrumb"> / {section}</span>
           </div>
           <div className="workspace-tools">
-            <span className="badge teal">Foundation</span>
+            <span className="badge teal">
+              {admin ? "Super Admin" : "Hospitality Workspace"}
+            </span>
             <Logout />
           </div>
         </header>
         <main className="workspace-main">{children}</main>
         <footer className="workspace-footer">
-          StayPunch360 <span>Shared foundation · Secure by design</span>
+          StayPunch360 <span>Hospitality Operating Platform</span>
         </footer>
       </div>
     </div>

@@ -147,7 +147,8 @@ export default async function HostedBookingPreviewPage({
     >
       <header style={{ marginBottom: "1.25rem" }}>
         <p className="badge teal">
-          Booking Engine Preview · Coming Soon · Live Payments Disabled
+          Direct Booking Engine · Pay at Property &amp; Sandbox Checkout · Live
+          Payment Gateway Disabled
         </p>
         <h1>
           {data.prop.name} —{" "}

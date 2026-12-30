@@ -9,7 +9,7 @@ export function VerificationNotice({ user }: { user: Actor }) {
       <strong>Email verification pending</strong>
       <p>
         You can continue property setup. Verify your email in account settings
-        before inviting staff. Operational modules remain Coming Soon.
+        before inviting staff and managing team access.
       </p>
     </div>
   );

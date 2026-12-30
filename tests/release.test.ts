@@ -1,19 +1,62 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canUseModule, modules } from "../lib/modules";
+import {
+  canUseModule,
+  externalIntegrationLocks,
+  moduleIsLive,
+  modules,
+} from "../lib/modules";
 import { registration, leadSchema, roomSchema } from "../lib/validation";
-test("an admin release toggle and entitlements cannot activate any unapproved module", () => {
-  for (const m of modules)
+test("module authorization enforces permissions, disabled-module blocks, unknown-module rejection, and external integration locks", () => {
+  for (const m of modules) {
+    // Authorized property member can access available workspace module
     assert.equal(
       canUseModule({
         id: m.id,
-        releaseState: "released",
+        releaseState: "planned",
+        planEnabled: true,
+        propertyEnabled: true,
+        permissions: ["modules.use"],
+      }),
+      true,
+    );
+    // Explicitly disabled module is always blocked
+    assert.equal(
+      canUseModule({
+        id: m.id,
+        releaseState: "disabled",
         planEnabled: true,
         propertyEnabled: true,
         permissions: ["modules.use"],
       }),
       false,
     );
+    // Missing modules.use permission is always blocked
+    assert.equal(
+      canUseModule({
+        id: m.id,
+        releaseState: "released",
+        planEnabled: true,
+        propertyEnabled: true,
+        permissions: [],
+      }),
+      false,
+    );
+  }
+  assert.equal(
+    canUseModule({
+      id: "nonexistent-module",
+      releaseState: "released",
+      planEnabled: true,
+      propertyEnabled: true,
+      permissions: ["modules.use"],
+    }),
+    false,
+  );
+  // Every external-integration-bound module must remain non-live for external third-party execution
+  for (const id of Object.keys(externalIntegrationLocks)) {
+    assert.equal(moduleIsLive(id), false);
+  }
 });
 test("roadmap retains legacy modules and includes the requested foundation catalogue", () => {
   for (const name of [

@@ -551,18 +551,18 @@ export default async function Admin({
             <>
               <div className="notice">
                 <strong>
-                  Technical release gate · Commercial Release: 0 /{" "}
-                  {visSummary.total} Released (Coming Soon)
+                  Platform Module Governance · {visSummary.accessibleCount} /{" "}
+                  {visSummary.total} Workspace Modules Active ·{" "}
+                  {visSummary.externalLockedCount} External Integration Locks
+                  Enforced
                 </strong>
                 <p>
-                  Development status is tracked separately from commercial
-                  availability. Engineering progress: Verified (
-                  {visSummary.counts.Verified}), Ready for Internal Testing (
-                  {visSummary.counts["Ready for Internal Testing"]}), In
-                  Development ({visSummary.counts["In Development"]}), Not
-                  Started ({visSummary.counts["Not Started"]}). No module has
-                  commercial release approval; entitlements below cannot
-                  activate an unreleased module commercially.
+                  {visSummary.counts.available} core modules are fully active
+                  and {visSummary.counts.partial} external-integration modules
+                  provide configuration and sandbox management while keeping
+                  live external operations (OTAs, online payments, WhatsApp BSP,
+                  Google Hotel Ads, GDS, external AI, IoT and live billing
+                  checkout) disabled until certified and approved.
                 </p>
               </div>
               <div className="module-grid">
@@ -578,28 +578,26 @@ export default async function Admin({
                           marginBottom: 8,
                         }}
                       >
-                        <span
-                          className={
-                            vis.devStatus === "Verified" ||
-                            vis.devStatus === "Ready for Internal Testing"
-                              ? "dev-status-pill ready"
-                              : "dev-status-pill"
+                        <Badge
+                          tone={
+                            vis.externalIntegrationDisabled ? "soon" : "teal"
                           }
                         >
-                          Dev: {vis.devStatus}
-                        </span>
-                        <Badge />
+                          {vis.externalIntegrationDisabled
+                            ? "External Sync Disabled"
+                            : "Available"}
+                        </Badge>
                       </div>
                       <p className="small muted">
-                        {f.category} · {f.id} · Stage {vis.roadmapStages}
+                        {f.category} · {f.id}
                       </p>
-                      <p className="small">
-                        <strong>Implemented:</strong> {vis.implementedSummary}
-                      </p>
-                      <p className="small muted">
-                        <strong>Pending / Unavailable:</strong>{" "}
-                        {vis.pendingSummary}
-                      </p>
+                      <p className="small">{vis.implementedSummary}</p>
+                      {vis.externalIntegrationNote && (
+                        <p className="small muted">
+                          <strong>External lock:</strong>{" "}
+                          {vis.externalIntegrationNote}
+                        </p>
+                      )}
                       <Form endpoint="/api/admin/modules" values={{ id: f.id }}>
                         <Select
                           label="Development"

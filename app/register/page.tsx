@@ -13,9 +13,8 @@ export default function Register() {
           begins right here.
         </p>
         <p>
-          Set up your property and explore the foundation.
-          <br />
-          Operational modules remain Coming Soon.
+          Set up your property, rooms, rates, direct booking engine and daily
+          operations in one workspace.
         </p>
         <span>No payment details required.</span>
       </div>

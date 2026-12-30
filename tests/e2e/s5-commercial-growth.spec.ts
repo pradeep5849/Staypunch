@@ -68,9 +68,9 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
   // 2. Verify /app/revenue (S5-1): Budget, Demand Event, Competitor Parity, Guardrailed Pricing Rule, Recommendation, Backtest.
   await page.goto("/app/revenue");
   await expect(
-    page.getByText(
-      /Revenue Intelligence, Forecasting & Dynamic Pricing Preview/,
-    ),
+    page.getByRole("heading", {
+      name: "Revenue Intelligence, Forecasting & Dynamic Pricing",
+    }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Save revenue budget" }).click();
@@ -121,9 +121,9 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
   // 3. Verify /app/messaging (S5-2): Fail-closed provider boundaries, template, consent block, grounded AI + handoff, masked KYC.
   await page.goto("/app/messaging");
   await expect(
-    page.getByText(
-      /Guest Messaging, Loyalty, Grounded AI Concierge & KYC Preview/,
-    ),
+    page.getByRole("heading", {
+      name: "Guest Messaging, Loyalty, Grounded FAQ Concierge & KYC",
+    }),
   ).toBeVisible();
   await expect(page.getByText("Live Disabled (DB Lock)").first()).toBeVisible();
 
@@ -202,9 +202,9 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
   // 4. Verify /app/growth (S5-3): Contracted rate, fail-closed Google Hotel Ads, parity, ROAS campaign, SEO page, OTA localization, group lead.
   await page.goto("/app/growth");
   await expect(
-    page.getByText(
-      /Distribution, Metasearch\/GDS, Campaigns, Website SEO & Group Sales Preview/,
-    ),
+    page.getByRole("heading", {
+      name: "Distribution, Metasearch/GDS, Campaigns, Website SEO & Group Sales",
+    }),
   ).toBeVisible();
 
   await page.getByLabel("Partner Code (UPPERCASE)").fill("CORP-MNR-01");
@@ -275,21 +275,27 @@ test("Stage S5-4: Revenue Intelligence, Guest Messaging/AI/KYC, and Distribution
     "accessibility violations on /app/growth",
   ).toEqual([]);
 
-  // 5. Verify /app/modules reflects S5 Verified previews while 0/39 commercially released!
+  // 5. Verify /app/modules reflects active core modules and explicit External Sync Disabled locks.
   await page.goto("/app/modules");
-  await expect(page.locator("#dynamic-pricing")).toContainText("Verified");
-  await expect(page.locator("#dynamic-pricing")).toContainText("Coming Soon");
-  await expect(page.locator("#ai-chatbot")).toContainText("Verified");
-  await expect(page.locator("#google-hotel-ads")).toContainText("Verified");
-  await expect(page.locator("#restaurant-pos")).toContainText(
-    "Ready for Internal Testing",
+  await expect(page.locator("#dynamic-pricing")).toContainText("Available");
+  await expect(page.locator("#dynamic-pricing")).not.toContainText(
+    "Coming Soon",
   );
-  await expect(page.locator("#restaurant-pos")).toContainText("Coming Soon");
+  await expect(page.locator("#ai-chatbot")).toContainText(
+    "External Sync Disabled",
+  );
+  await expect(page.locator("#google-hotel-ads")).toContainText(
+    "External Sync Disabled",
+  );
+  await expect(page.locator("#restaurant-pos")).toContainText("Available");
+  await expect(page.locator("#restaurant-pos")).not.toContainText(
+    "Coming Soon",
+  );
 
-  const released = (
+  const liveGrowth = (
     await db.query<{ total: string }>(
-      "SELECT count(*) total FROM feature_registry WHERE release_state='released'",
+      "SELECT count(*) total FROM growth_provider_boundaries WHERE live_production_enabled=true",
     )
   ).rows[0].total;
-  expect(released).toBe("0");
+  expect(liveGrowth).toBe("0");
 });

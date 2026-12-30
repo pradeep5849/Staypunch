@@ -37,7 +37,8 @@ export async function signedProbe(
 ) {
   const path = "/" + randomUUID();
   const deliveries = new Map<string, number>();
-  let failOnce = true;
+  let failOnce = true,
+    rejected = false;
   const server = createServer(async (req, res) => {
     try {
       if (req.method !== "POST" || req.url !== path) {
@@ -68,6 +69,7 @@ export async function signedProbe(
         }),
       );
       let status = response.status;
+      if (status === 401) rejected = true;
       if (status === 200) {
         const revision = uuid.parse(
           JSON.parse(raw.toString()).payload.revision_id,
@@ -133,32 +135,8 @@ export async function signedProbe(
     console.log("Tunnel assigned", !!host);
     assert(host);
     const callback_url = host + path;
-    let ready = false;
     await delay(12000);
-    for (let i = 0; i < 32 && !ready; i++) {
-      await delay(2000);
-      ready = await fetch(callback_url, {
-        method: "POST",
-        redirect: "error",
-        signal: AbortSignal.timeout(4000),
-      }).then(
-        (r) => {
-          console.log("Probe HTTP", r.status);
-          return r.status === 404 && r.headers.get("x-probe") === "ready";
-        },
-        (e) => {
-          console.log(
-            "Probe network",
-            ["ENOTFOUND", "ECONNRESET", "EAI_AGAIN"].includes(e.cause?.code)
-              ? e.cause.code
-              : "other",
-          );
-          return false;
-        },
-      );
-    }
-    assert(ready);
-    console.log("HTTPS reached disabled callback");
+    process.env.CHANNEX_STAGING_WEBHOOK_SECRET = randomUUID();
     const webhook = {
       property_id: property,
       callback_url,
@@ -167,6 +145,12 @@ export async function signedProbe(
       is_active: false,
       send_data: true,
     };
+    for (let i = 0; i < 3 && !rejected; i++) {
+      await manage("POST", "webhooks/test", { webhook });
+      if (!rejected) await delay(5000);
+    }
+    assert(rejected);
+    console.log("HTTPS reached callback, unsigned rejected");
     const created = await manage("POST", "webhooks", { webhook });
     hook = uuid.parse(created.id);
     const billing_account_id = uuid.parse(
@@ -196,16 +180,6 @@ export async function signedProbe(
         active.attributes.is_active &&
         !active.attributes.is_global &&
         active.relationships.property.data.id === property,
-    );
-    assert.equal(
-      (
-        await fetch(callback_url, {
-          method: "POST",
-          body: "{}",
-          redirect: "error",
-        })
-      ).status,
-      401,
     );
     for (const cancelled of [false, true]) {
       const result = await book(booking || undefined);

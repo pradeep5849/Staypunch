@@ -2,14 +2,17 @@
 
 Updated 2026-12-30. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S7 plan](s7-implementation-plan.md), [19-page Gemini Blueprint Gap Register](../audits/2026-12-30-gemini-blueprint/blueprint-technical-gap-register.md), [2026-12-29 S7 post-remediation traceability](../audits/2026-12-29-s7-post-remediation/api-to-ui-traceability-matrix.md), [credential encryption readiness](../security/credential-encryption-readiness.md), [incident breach runbook](../security/incident-breach-runbook.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
-Current focus: **Commercial Hospitality SaaS Public Website Redesign COMPLETE (`feat/public-saas-website-redesign`, PR #74) — All Internal Dev Badges/Jargon Removed from Public Pages While Preserving All 39 Authenticated Modules, Security Controls, and External Locks — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.
+Current focus: **Commercial Hospitality SaaS Public Website Redesign COMPLETE (`feat/public-saas-website-redesign`, PR #75) — All Internal Dev Badges/Jargon Removed from Public Pages While Preserving All 39 Authenticated Modules, Security Controls, and External Locks — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.
 
-Reconciled live GitHub & production status (PRs #19–#74; Issue #11 closed 2026-12-13):
+Reconciled live GitHub & production status (PRs #19–#75; Issue #11 closed 2026-12-13):
 
-- **Public Commercial Hospitality SaaS Website Redesign (`PR #74`, `feat/public-saas-website-redesign`)**:
+- **Public Commercial Hospitality SaaS Website Redesign (`PR #75`, `feat/public-saas-website-redesign`)**:
   - Removed all internal development badges, `Available` / `External Sync Disabled` / `External Integration Disabled` / `Illustrative mockup` / `Product concept` / `PLATFORM DRAFT` / `staging environment` / `sandbox` / `technical release` jargon across every public-facing page (`/`, `/features`, `/integrations`, `/pricing`, `/channel-manager`, `/property-management-system`, `/booking-engine`, `/revenue-management`, `/hotel-operations`, `/about`, `/faq`, `/blog`, `/privacy-policy`, `/terms`, `/login`, `/register`).
   - Redesigned homepage and subpages as a commercial hospitality SaaS website showcasing all 14 core capabilities, all 39 modules cleanly grouped by department, accurate upcoming partner integration rollouts, clear `Log in` / `Register` / `Request demo` actions, monochrome SVG icons, `Manrope` + `DM Sans` typography, and balanced desktop/tablet/mobile layouts (`0` overflow, `0` WCAG 2.1 AA violations).
   - Strictly preserved zero backend, database, API, RBAC, MFA, environment-variable, or authenticated workspace/admin changes (`lib/modules.ts`, `lib/module-visibility.ts`, `/app/*`, `/admin/*`, `/api/*`, `db/*` untouched). Added permanent public zero-leak regression assertions to `tests/e2e/foundation.spec.ts`.
+
+- **Hostinger Dependency Security Patch (`PR #74`, `70eb508`, `Validate` `52689717950` + `GitGuardian` PASS)**:
+  - Upgraded Next.js `16.4.6 → 16.5.2`, Nodemailer `10.6.0 → 11.4.1`, `js-yaml` `4.3.3`, and `flatted` `3.5.0` with `M-07` SMTP evidence preserved.
 
 - **Phase 1 — Stage S7 Production Readiness VERIFIED (`main` `51a589e`)**:
   - `manual-database-migrate.yml` (`52674870890`): **22 applied migrations** (`20261229140000_s7_pricing_policies_rbac_mfa.sql`), **`164/164` RLS tables (`0` unprotected)**, **`25` append-only ledgers**, **`0` live external providers**.
@@ -39,3 +42,5 @@ Reconciled live GitHub & production status (PRs #19–#74; Issue #11 closed 2026
   2. External credentials, staging certification, and separate approval required before enabling any live OTA (Channex, SU API, AxisRooms, Booking.com, etc.), live payment gateway (Razorpay/UPI AutoPay/e-NACH), WhatsApp BSP, Google Hotel Ads, GDS, external AI, or IoT integration.
   3. Authoritative CA tax sign-off (India 2-slab GST, Specified Premises FY, SAC codes), Indian legal counsel review (DPDP Rules 2025 before 12 May 2027), and FRRO portal field confirmation (`indianfrro.gov.in/formIII/`) prior to commercial launch.
   4. Keep running on temporary Hostinger domain `ivory-goat-945051.hostingersite.com`; do NOT move to permanent production domain, make commercial provider selection, or purchase external services without explicit owner approval.
+
+**2026-12-30 security checkpoint** — Hostinger dependency fixes are tracked in the handover and M-07 evidence. Verify automatic deployment and the next scan after merge.

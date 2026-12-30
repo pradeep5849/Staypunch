@@ -8,10 +8,7 @@ The simulator remains the default Channex test implementation. The staging adapt
 
 ### Branch-only verification
 
-1. Review .github/workflows/manual-channex-staging.yml and its scripts on feat/channex-real-staging. Under GitHub Environments create channex-staging with Selected branches and tags. Allow only the exact branch feat/channex-real-staging and no tags. Confirm this rule before adding CHANNEX_STAGING_API_KEY under Environment secrets. Never use a repository-wide key or production credentials.
-2. Push an empty commit titled exactly `Verify Channex authentication` on the reviewed branch. Only the dependency-free GET probe runs in the staging workflow. It checks HTTP 200 and the properties collection shape without a database. Ordinary commits skip staging. This push trigger works before the workflow exists on main.
-3. After a confirmed pass, push an empty commit titled exactly `Verify Channex synthetic properties`. A fresh GET gates a separate disposable PostgreSQL 17 job. Only the verification steps see the key. The job checks remote rooms, plan relationships and default prices for both approved properties. It checks one resort day and compares the revision feed with individual revision responses. An empty feed leaves verification incomplete. No remote ACK is sent from a disposable database.
-4. PostgreSQL is removed on exit. Remote resources persist. Do not rerun provisioning blindly. A matching title without the original creation receipt blocks adoption. Reconcile existing test UUIDs before retrying. No Hostinger deployment, external channel activation or paid service.
+The owner authorized the existing repository Actions secret for the feature branch. No production credentials or deployment. [Run 52786948987](https://github.com/pradeep5849/Staypunch/actions/runs/52786948987) created both approved staging properties and verified their catalogues. The disposable PostgreSQL database was removed. Do not recreate the properties. The workflow marker `Verify Channex synthetic properties` now performs GET-only reconciliation after authentication, scoped to the two unique test profiles and the original initialization day. Empty feeds cannot prove revision handling. Production Channex operations remain disabled and belong on Hostinger only after approval.
 
 ### Subsequent PMS verification
 

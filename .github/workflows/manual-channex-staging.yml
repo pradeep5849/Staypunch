@@ -57,3 +57,18 @@ jobs:
           if [[ "$PG_TOOLS_CONTAINER" =~ ^staypunch-validation-[0-9a-f]{12}$ ]]; then
             docker --host=unix:///var/run/docker.sock rm --force "$PG_TOOLS_CONTAINER"
           fi
+  reconcile:
+    if: >-
+      github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      github.event.head_commit.message == 'Reconcile Channex fixture IDs'
+    environment: channex-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node scripts/reconcile-channex.mjs
+        env:
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}

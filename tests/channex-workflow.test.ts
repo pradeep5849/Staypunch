@@ -13,10 +13,10 @@ test("staging workflow gates writes behind an isolated GET and uses step-scoped 
     workflow,
     /pull_request|main'|Hostinger|ADMIN_CHECK|production|workflow_dispatch/i,
   );
-  assert.equal(workflow.match(/environment: channex-staging/g)?.length, 2);
+  assert.equal(workflow.match(/environment: channex-staging/g)?.length, 3);
   assert.deepEqual(
     workflow.match(/secrets\.\w+/g),
-    Array(2).fill("secrets.CHANNEX_STAGING_API_KEY"),
+    Array(3).fill("secrets.CHANNEX_STAGING_API_KEY"),
   );
   const [auth, write] = workflow.split("\n  synthetic:");
   assert.doesNotMatch(auth, /npm |postgres|DATABASE_URL/i);

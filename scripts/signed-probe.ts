@@ -79,6 +79,7 @@ export async function signedProbe(
         }
         console.log("Signed persisted delivery", revision, status);
       } else console.log("Callback status", status);
+      res.setHeader("x-probe", "ready");
       res.writeHead(status).end();
     } catch {
       res.writeHead(503).end();
@@ -124,7 +125,7 @@ export async function signedProbe(
           console.log("Tunnel diagnostic", label);
       host ||=
         String(chunk).match(
-          /https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/,
+          /https:\/\/[a-z0-9]+(?:-[a-z0-9]+){3,}\.trycloudflare\.com\b/,
         )?.[0] ?? "";
     });
   try {
@@ -133,15 +134,27 @@ export async function signedProbe(
     assert(host);
     const callback_url = host + path;
     let ready = false;
-    for (let i = 0; i < 12 && !ready; i++) {
+    await delay(12000);
+    for (let i = 0; i < 32 && !ready; i++) {
       await delay(2000);
       ready = await fetch(callback_url, {
         method: "POST",
         redirect: "error",
         signal: AbortSignal.timeout(4000),
       }).then(
-        (r) => r.status === 404,
-        () => false,
+        (r) => {
+          console.log("Probe HTTP", r.status);
+          return r.status === 404 && r.headers.get("x-probe") === "ready";
+        },
+        (e) => {
+          console.log(
+            "Probe network",
+            ["ENOTFOUND", "ECONNRESET", "EAI_AGAIN"].includes(e.cause?.code)
+              ? e.cause.code
+              : "other",
+          );
+          return false;
+        },
       );
     }
     assert(ready);

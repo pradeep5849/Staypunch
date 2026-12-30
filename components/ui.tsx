@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { companyInfo } from "../lib/company";
 import type { ReactNode } from "react";
+
 export function Brand() {
   return (
     <Link href="/" className="brand">
@@ -9,6 +10,7 @@ export function Brand() {
     </Link>
   );
 }
+
 export function Badge({
   children = "Coming Soon",
   tone = "soon",
@@ -18,25 +20,46 @@ export function Badge({
 }) {
   return <span className={`badge ${tone}`}>{children}</span>;
 }
-export function PublicHeader() {
+
+export function PublicFonts() {
   return (
-    <header className="public-header">
-      <Brand />
-      <nav aria-label="Main navigation">
-        <Link href="/features">Platform</Link>
-        <Link href="/integrations">Integrations</Link>
-        <Link href="/pricing">Pricing</Link>
-        <Link href="/about">Company</Link>
-      </nav>
-      <div className="header-actions">
-        <Link href="/login">Log in ›</Link>
-        <Link className="button small-button" href="/request-demo">
-          Get a demo
-        </Link>
-      </div>
-    </header>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Manrope:wght@500;600;700;800&display=swap"
+    />
   );
 }
+
+export function PublicHeader() {
+  return (
+    <>
+      <PublicFonts />
+      <header className="public-header">
+        <Brand />
+        <nav aria-label="Main navigation">
+          <Link href="/features">Platform</Link>
+          <Link href="/property-management-system">PMS</Link>
+          <Link href="/booking-engine">Booking Engine</Link>
+          <Link href="/integrations">Integrations</Link>
+          <Link href="/pricing">Pricing</Link>
+          <Link href="/about">Company</Link>
+        </nav>
+        <div className="header-actions">
+          <Link href="/login" className="header-login">
+            Log in
+          </Link>
+          <Link className="button outline small-button" href="/register">
+            Register
+          </Link>
+          <Link className="button small-button" href="/request-demo">
+            Request demo
+          </Link>
+        </div>
+      </header>
+    </>
+  );
+}
+
 export async function Footer() {
   const company = await companyInfo();
   return (
@@ -44,9 +67,8 @@ export async function Footer() {
       <div>
         <Brand />
         <p>
-          One connected foundation.
-          <br />
-          Every exceptional stay.
+          One connected hospitality platform for hotels, resorts, homestays, and
+          multi-property groups.
         </p>
         <span className="muted small">
           © {new Date().getFullYear()} {company?.name ?? "StayPunch360"}
@@ -55,47 +77,51 @@ export async function Footer() {
       <div>
         <h3>Platform</h3>
         {[
-          "features",
-          "channel-manager",
-          "property-management-system",
-          "booking-engine",
-          "revenue-management",
-          "hotel-operations",
-          "integrations",
-        ].map((s) => (
+          ["features", "All 39 modules"],
+          ["property-management-system", "Property Management (PMS)"],
+          ["channel-manager", "Channel Manager"],
+          ["booking-engine", "Direct Booking Engine"],
+          ["revenue-management", "Revenue Management"],
+          ["hotel-operations", "Hotel & Resort Operations"],
+          ["integrations", "Integrations"],
+        ].map(([s, label]) => (
           <Link key={s} href={`/${s}`}>
-            {s.replaceAll("-", " ")}
+            {label}
           </Link>
         ))}
       </div>
       <div>
         <h3>Company</h3>
-        {["about", "pricing", "contact", "request-demo", "faq", "blog"].map(
-          (s) => (
-            <Link key={s} href={`/${s}`}>
-              {s.replaceAll("-", " ")}
-            </Link>
-          ),
-        )}
+        {[
+          ["about", "About StayPunch360"],
+          ["pricing", "Plans & Pricing"],
+          ["request-demo", "Request a Demo"],
+          ["contact", "Contact Us"],
+          ["faq", "FAQs"],
+          ["blog", "Journal"],
+        ].map(([s, label]) => (
+          <Link key={s} href={`/${s}`}>
+            {label}
+          </Link>
+        ))}
       </div>
       <div>
         <h3>Get started</h3>
         {company?.contactEmail && (
           <a href={`mailto:${company.contactEmail}`}>{company.contactEmail}</a>
         )}
-        <Link href="/register">Create an account</Link>
+        <Link href="/register">Register your property</Link>
         <Link href="/login">Customer login</Link>
         <Link href="/privacy-policy">Privacy policy</Link>
-        <Link href="/terms">Terms & conditions</Link>
+        <Link href="/terms">Terms &amp; conditions</Link>
         <p className="small muted">
-          Built for hotels, resorts
-          <br />
-          and homestays.
+          Built for independent hotels, resorts, homestays, and growing groups.
         </p>
       </div>
     </footer>
   );
 }
+
 export function Empty({
   title,
   description,
@@ -111,6 +137,7 @@ export function Empty({
     </div>
   );
 }
+
 export function PageTitle({
   eyebrow,
   title,
@@ -128,6 +155,7 @@ export function PageTitle({
     </div>
   );
 }
+
 export function Panel({
   title,
   children,

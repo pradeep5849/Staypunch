@@ -4757,5 +4757,300 @@
       "productionMigrationRun": "manual-database-migrate.yml #52495440812 (164/164 RLS tables, 25 append-only ledgers, 21 migrations, 0 live external providers, 0/39 released)",
       "productionVerificationRuns": "manual-admin-readiness.yml #52495664085; manual-mailer-check.yml #52495668169; manual-smtp-check.yml #52495671980"
     }
+  },
+  {
+    "id": "BP-T01",
+    "requirement": "Optional Channex sandbox adapter implementing OtaConnectivityAdapter (wake-up ping webhook -> revision fetch -> idempotent persist -> explicit ACK + 15–20 min ordered booking_revisions/feed fallback poller, fail-closed live_production_enabled=false)",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.1, 5, 7, 16",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "ota-mapping"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-002, BP-020). Preserves provider-independent D-013 architecture without commercial provider selection.",
+    "externalDependency": "Live staging.channex.io certification requires external staging account and credentials; live OTA production remains disabled until separate owner approval.",
+    "acceptance": "Verify ChannexSandboxAdapter contract tests pass wake-up webhook + revision fetch + idempotent persistence + explicit ACK + ordered fallback feed polling while failing closed on production transmission.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "1, 5, 7, 16",
+      "recommendationIds": ["BP-002", "BP-020"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T02",
+    "requirement": "Dirty-range coalescing ARI transactional outbox with latest authoritative DB-state collapsing (FIFO last-win), urgent zero-availability/stop_sell priority lane, per-property 10/min avail & 10/min restr limiter, org-wide 1,800/min token bucket, 429/5xx exponential backoff, and static descriptor TTL cache",
+    "priority": "P0",
+    "sourceStage": "Blueprint p.1, 7, 8–9",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "inventory-management", "rate-management"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-003, BP-018) to meet post-14 Dec 2026 strict ARI rate limits.",
+    "externalDependency": "Live throttling behavior verified in staging sandbox once external credentials are provisioned.",
+    "acceptance": "Prove rapid overlapping room/rate edits coalesce into contiguous date-range payloads reading latest authoritative state, urgent 0-availability/stop_sell flushes jump ahead of rate edits, and token bucket enforces 10/min/prop & 1,800/min org caps with exponential backoff.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "1, 7, 8–9",
+      "recommendationIds": ["BP-003", "BP-018"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T03",
+    "requirement": "India two-slab hotel GST effective-dated compliance (5% <=₹7,500/night, 18% >₹7,500/night, removing obsolete 12% default and never hardcoding 0% <=₹1,000), exact per-night Value-of-Supply split-rate stays (incl. extra beds & post-discount evaluation), and ₹7,500 GST-cliff guardrail flagging ₹7,501–₹8,850 base/gross rates (+₹976.18 jump)",
+    "priority": "P0",
+    "sourceStage": "Blueprint p.1, 10–11",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": [
+      "rate-management",
+      "accounting-gst",
+      "channel-manager",
+      "dynamic-pricing"
+    ],
+    "owner": "Finance & Pricing engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-004, BP-024); also fixes obsolete default taxRateBps=1200 found in lib/s3/accounting-gst-service.ts.",
+    "externalDependency": "Formal Indian Chartered Accountant sign-off on Notification No. 15/2025-CT(R) and 06/2026-CT(R) required prior to commercial production filing.",
+    "acceptance": "Prove 3-night split stay (2x₹6,500 @5% + 1x₹8,500 @18%) equals ₹21,500 taxable + ₹2,180 GST = ₹23,680 gross, extra beds roll into nightly slab value, obsolete 12% default is replaced, and Channel Manager/Rates/Dynamic Pricing flag ₹7,501–₹8,850 cliff rates.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "1, 10–11",
+      "recommendationIds": ["BP-004", "BP-024"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T04",
+    "requirement": "India DPDP Act 2023 & DPDP Rules 2025 readiness (ahead of 12 May 2027): dual 6-hour CERT-In + DPDP Rule 7 'without delay'/72-hour Board breach runbook, >=1-year encrypted audit log retention policy, under-18 verifiable parental/guardian consent blocking marketing/WhatsApp/behavioral tracking, and <=90-day grievance SLA tracker preserving statutory GST/Form III retention holds",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.1, 12, 16",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": [
+      "guest-crm",
+      "security-audit",
+      "whatsapp-messaging",
+      "settings"
+    ],
+    "owner": "Security & Privacy engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-005).",
+    "externalDependency": "Legal counsel review of notices/policies and signed processor DPAs (hosting, aggregator, PSP, BSP) required ahead of 12 May 2027.",
+    "acceptance": "Prove under-18 guest profiles block marketing/WhatsApp without verifiable guardian consent, anonymization preserves statutory GST/Form III retention holds, grievance SLA flags <=90-day deadlines, and dual 6h/72h breach runbook is published.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "1, 12, 16",
+      "recommendationIds": ["BP-005"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T05",
+    "requirement": "Split ARI two-level payloads (Room Type non-negative availability + Rate Plan prices & stop_sell/min_stay_arrival/min_stay_through/max_stay/CTA/CTD) supporting 500-day default horizon expandable to 730 days",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.7, 16",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "inventory-management", "rate-management"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-015).",
+    "externalDependency": "None for internal engine & contract tests.",
+    "acceptance": "Prove 500-day and 730-day horizons emit strictly separated Room-Type availability batch and Rate-Plan restrictions batch supporting min_stay_arrival and min_stay_through.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "7, 16",
+      "recommendationIds": ["BP-015"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T06",
+    "requirement": "Pre-activation zero-rate channel safety guard: block channel mapping activation until initial non-zero rates and restrictions have been seeded/pushed (preventing aggregator Rate=0, Stop sell=Off defaults)",
+    "priority": "P0",
+    "sourceStage": "Blueprint p.7",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "ota-mapping"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-016).",
+    "externalDependency": "None.",
+    "acceptance": "Prove activation guard rejects any mapped rate plan with zero or missing initial rate/restriction seed and succeeds only after valid non-zero ARI seed.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "7",
+      "recommendationIds": ["BP-016"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T07",
+    "requirement": "Chained left-to-right derived_option rate-rule evaluator (decrease_by_percent strictly <100), non-stacking mapping-over-connection precedence warning UI, Booking.com post-connect derived-rate & Primary-Rate audit checklist, and Traveloka virtual room-type meal-plan mapping support",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.7, 9",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["ota-mapping", "channel-manager", "rate-management"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-017).",
+    "externalDependency": "Live Booking.com/Traveloka extranet audit verified during sandbox partner onboarding.",
+    "acceptance": "Prove chained derived_option evaluates left-to-right, rejects decrease_by_percent >= 100, flags non-stacking mapping-level overrides that would drop connection-wide OTA markups, and surfaces Booking.com/Traveloka mapping checklist.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "7, 9",
+      "recommendationIds": ["BP-017"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T08",
+    "requirement": "Aggregator 2:00 AM property-time rollover cut-off guardrail warning against naive 00:00 same-day cut-offs and recommending 11:30 + 2 days for true 24-hour booking cut-offs",
+    "priority": "P2",
+    "sourceStage": "Blueprint p.7",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "rate-management"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-019).",
+    "externalDependency": "None.",
+    "acceptance": "Prove 00:00 same-day cut-off configuration triggers explicit 2:00 AM rollover warning recommending 11:30 + 2 days.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "7",
+      "recommendationIds": ["BP-019"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T09",
+    "requirement": "Isolate OTA-withheld taxes (collected_taxes, e.g. Booking.com) separately from net property collections and enforce strict PCI DSS zero-PAN/CVV boundary rejecting raw card numbers in inbound payloads",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.7, 17",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["ota-reconciliation", "accounting-gst", "payments-refunds"],
+    "owner": "Connectivity & Finance engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-021).",
+    "externalDependency": "PCI iFrame / PSP card tokenization only required if international card/VCC processing is enabled later.",
+    "acceptance": "Prove inbound OTA events preserve collectedTaxesMinor separately from property taxable revenue and reject payloads containing raw PAN/CVV card fields.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "7, 17",
+      "recommendationIds": ["BP-021"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T10",
+    "requirement": "Preflight aggregator entity-cap and overage validator (<=20 active org API keys, 1–2 org keys + rotation slot, global_webhooks <=50/org routed by property_id, <=50 channels, <=20 taxes, <=10 tax_sets, <=10 cancel policies, 1 hotel policy, <=200 extras, <=20 room types & <=200 rate plans allowance, single OTA link per channel, and pre-authorization billing guard)",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.8–9, 14–15",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager", "ota-mapping", "subscription-billing"],
+    "owner": "Connectivity engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-022).",
+    "externalDependency": "None.",
+    "acceptance": "Prove preflight validator flags hard entity-cap violations and per-property overage counts (>20 room types, >200 rate plans, duplicate OTA connections) before API dispatch.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "8–9, 14–15",
+      "recommendationIds": ["BP-022"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T11",
+    "requirement": "Rate-parity monitoring device-surface (desktop, mobile_web, app_android, app_ios) and tax-basis tagging to prevent false parity alerts from OTA mobile-app-only discounts",
+    "priority": "P2",
+    "sourceStage": "Blueprint p.9",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["rate-shopping", "revenue-management"],
+    "owner": "Revenue engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-023).",
+    "externalDependency": "Live licensed rate-shopper feed awaits external partner contract.",
+    "acceptance": "Prove rate parity snapshots record deviceSurface & taxBasis and classify app_android/app_ios discounts separately from desktop/web parity violations.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "9",
+      "recommendationIds": ["BP-023"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T12",
+    "requirement": "Property-level Specified Premises FY tracking (specified_premises_fy shifting restaurant/room-service GST 5%->18% when prior FY had >=1 room >₹7,500/night), mixed-tariff common-ITC reversal advisory, liquor non-GST tag, configurable SAC codes (996311/996312/996313/996329), neutral B2B GSTIN capture on both 5% & 18% invoices, and ₹5 crore e-invoicing (IRN+QR) readiness indicator",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.11",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["accounting-gst", "restaurant-pos", "property-setup"],
+    "owner": "Finance engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-025).",
+    "externalDependency": "Indian CA verification required on Notif. 06/2026-CT(R), IGST Sec 12(3), B2B 5% ITC dispute, and IRP e-invoicing integration if turnover exceeds ₹5 crore.",
+    "acceptance": "Prove Specified Premises FY rules switch restaurant GST advisory 5%->18%, liquor stays outside GST, B2B GSTIN renders cleanly on both 5% and 18% invoices with neutral ITC disclaimer, and >₹5 crore turnover triggers e-invoicing readiness banner.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "11",
+      "recommendationIds": ["BP-025"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T13",
+    "requirement": "India Form III (formerly Form C) Foreign Guest & OCI Cardholder Readiness Workflow: auto-flag foreign passports and OCI cardholders, enforce dual separate 24-hour arrival and departure SLA countdowns per individual guest (12h/18h/22h shift-handover alerts), structured passport/visa/OCI/photo/India-phone/arrival-from/next-destination capture, portal-ready export packet, soft checkout warning until departure filing logged, and encrypted 1-year retention marker",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.11",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["pms-front-desk", "guest-crm"],
+    "owner": "PMS & Compliance engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-026).",
+    "externalDependency": "Confirm live indianfrro.gov.in/formIII/ portal fields during property registration and confirm Nepal/Bhutan applicability in writing with local FRRO; no official automated FRRO submission API exists.",
+    "acceptance": "Prove foreign passport & OCI guests auto-flag for Form III, dual 24h arrival/departure SLA alerts fire at 12h/18h/22h, checkout displays soft departure-filing warning, FRRO export packet builds cleanly, and 1-year statutory retention hold blocks premature deletion.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "11",
+      "recommendationIds": ["BP-026"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T14",
+    "requirement": "High-value NEFT/RTGS bank-transfer payment link option for deposits exceeding ₹1,00,000 INR (avoiding UPI ₹1L ceiling & ~2.36% gateway fee) plus UPI AutoPay (<=₹15,000) vs e-NACH (<=₹10L) recurring SaaS billing rail selector",
+    "priority": "P2",
+    "sourceStage": "Blueprint p.12–13",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["payments-refunds", "events-banquets", "subscription-billing"],
+    "owner": "Finance engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-027).",
+    "externalDependency": "Live PSP/AutoPay/e-NACH execution remains disabled until vendor tariff/residency confirmation and separate owner approval.",
+    "acceptance": "Prove deposits >₹1,00,000 INR recommend NEFT/RTGS bank transfer rail in Accounting/Banquets UI and SaaS billing helper selects UPI AutoPay <=₹15,000 vs e-NACH >₹15,000.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "12–13",
+      "recommendationIds": ["BP-027"],
+      "addedAt": "2026-12-30"
+    }
+  },
+  {
+    "id": "BP-T15",
+    "requirement": "Automated 8-scenario Channex PMS Certification Test Suite covering 500d 2-call Full Sync, single-date multiple rates, multi-date overlapping prices, Min Stay 3-pair batch, Stop Sell 3-pair batch, multi-restriction 4-range + 7-month Half-Year batch, single-date availability (8->7, 1->0), and 20 ARI/min/prop rate-limit + 429/5xx backoff + webhook save/ACK + UUID mapping",
+    "priority": "P1",
+    "sourceStage": "Blueprint p.16",
+    "plannedStage": "Phase 5 (S8)",
+    "modules": ["channel-manager"],
+    "owner": "Connectivity & QA engineering",
+    "auditStatus": "planned_from_blueprint",
+    "auditEvidence": "Added from 19-page Gemini Technical Blueprint (BP-029).",
+    "externalDependency": "Live staging.channex.io certification execution requires external sandbox credentials.",
+    "acceptance": "All 8 Channex PMS Certification Test scenarios execute and pass deterministically against ChannexSandboxAdapter and the dirty-range coalescer in CI.",
+    "blueprintSource": {
+      "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
+      "pages": "16",
+      "recommendationIds": ["BP-029"],
+      "addedAt": "2026-12-30"
+    }
   }
 ]

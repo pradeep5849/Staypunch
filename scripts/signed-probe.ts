@@ -100,20 +100,36 @@ export async function signedProbe(
     ],
     {
       env: { NODE_ENV: "test", HOME: "/tmp", PATH: "/usr/bin:/bin" },
-      stdio: ["ignore", "ignore", "pipe"],
+      stdio: ["ignore", "pipe", "pipe"],
     },
   );
   let host = "",
     hook = "",
     key = "",
     booking = "";
-  tunnel.stderr.on("data", (chunk) => {
-    host ||=
-      String(chunk).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/)?.[0] ??
-      "";
-  });
+  tunnel.once("exit", (code) => console.log("Tunnel exit", code));
+  for (const stream of [tunnel.stderr, tunnel.stdout])
+    stream.on("data", (chunk) => {
+      for (const label of [
+        "429",
+        "403",
+        "failed to request quick Tunnel",
+        "timeout",
+        "certificate",
+        "Quick Tunnel",
+        "unknown flag",
+        "registered tunnel connection",
+      ])
+        if (String(chunk).toLowerCase().includes(label.toLowerCase()))
+          console.log("Tunnel diagnostic", label);
+      host ||=
+        String(chunk).match(
+          /https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/,
+        )?.[0] ?? "";
+    });
   try {
     for (let i = 0; i < 30 && !host; i++) await delay(1000);
+    console.log("Tunnel assigned", !!host);
     assert(host);
     const callback_url = host + path;
     let ready = false;

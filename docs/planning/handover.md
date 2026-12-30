@@ -2,7 +2,7 @@
 
 ## Channex staging checkpoint · D-013 · BP-T15
 
-PR #76 follows D-013. The owner authorized merging after green checks, automatic Hostinger deployment and authenticated testing through the deployed administrator application. The server already has the staging key according to the owner. Verify through the protected manual workflow. Only StayPunch360 Test Resort (INR) and StayPunch360 Certification Hotel (USD) are approved. No live listings, paid services, environment edits or production migrations. See [integration register](integration-register.md) and [testing register](testing-register.md).
+Keep PR #76 in draft under D-013. The owner superseded the earlier merge and deployment instruction. Verify isolation of the preview and database first, then authenticate from an isolated runtime and verify synthetic synchronization before proposing merge. No production deployment for testing. Only StayPunch360 Test Resort (INR) and StayPunch360 Certification Hotel (USD) are approved. No live listings, paid services, environment edits or production migrations. See [integration register](integration-register.md) and [testing register](testing-register.md).
 
 Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
 

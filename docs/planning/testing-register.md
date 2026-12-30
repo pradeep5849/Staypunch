@@ -10,9 +10,15 @@
 | Provisioning, mapping, availability, occupancy rates, restrictions, stop sell, minimum stay and reconciliation    | Awaiting authenticated staging execution.                                              |
 | Create, modify, cancel, signed webhook, revision feed, durable save before ACK, duplicates, retry and rate limits | No real staging evidence yet. No official approval.                                    |
 
+### Isolation and validation checkpoint
+
+[Validate 52774211478](https://github.com/pradeep5849/Staypunch/actions/runs/52774211478) at e3a0837 passed 107 unit, 46 integration and 17 browser/API tests, plus build, lint, format, type checking and disposable database restore. GitGuardian passed. No authenticated external tests were part of this run.
+
+No separate StayPunch360 preview was identified in Hostinger or GitHub environments. The Cloud smoke process inherited only PATH and HOME. It started no web server and had no database connection. The existing check exited 1 before HTTP because the staging key was unavailable there. Do not read the production secret into chat or run the production workflow. Await an isolated runtime with secure access to the existing key and a verified disposable data store before synchronization.
+
 ### Certification run sheet
 
-The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The owner approved StayPunch360 Certification Hotel in USD alongside StayPunch360 Test Resort in INR. Record the difference from the suggested naming convention. The protected deployed check must precede provisioning. The resort one-day calendar check is separate from certification.
+The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The owner approved StayPunch360 Certification Hotel in USD alongside StayPunch360 Test Resort in INR. Record the difference from the suggested naming convention. The isolated read-only check must succeed before provisioning. The resort one-day calendar check is separate from certification.
 
 Trigger from the PMS UI. For each operation record the UTC time, scenario, sanitized method/path, changed dates and values, status, task IDs, warning count and readback. Exclude keys, headers, guest details and raw payloads. Preserve failures and distinguish partial acceptance. All sections below remain open.
 

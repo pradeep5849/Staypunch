@@ -6,7 +6,7 @@
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Actual GET https://staging.channex.io/api/v1/properties without authentication                                    | HTTP 401. Reachability only. No headers or response body retained.                     |
 | Authenticated check                                                                                               | Stopped locally because CHANNEX_STAGING_API_KEY was absent. No authenticated response. |
-| Local npm test                                                                                                    | 106 passed including six offline staging contract tests and the existing simulator.    |
+| Local npm test                                                                                                    | 107 passed including seven offline staging contract tests and the existing simulator.  |
 | Provisioning, mapping, availability, occupancy rates, restrictions, stop sell, minimum stay and reconciliation    | Awaiting authenticated staging execution.                                              |
 | Create, modify, cancel, signed webhook, revision feed, durable save before ACK, duplicates, retry and rate limits | No real staging evidence yet. No official approval.                                    |
 

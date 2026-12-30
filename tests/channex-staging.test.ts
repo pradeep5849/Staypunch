@@ -88,6 +88,9 @@ test("offline staging contract: scoped requests, occupancy rates, ARI task recei
     date_from: stayDate,
     date_to: stayDate,
     min_stay_arrival: 2,
+    closed_to_arrival: false,
+    closed_to_departure: false,
+    max_stay: 0,
     stop_sell: true,
     rates: [2, 3, 4].map((occupancy) => ({
       occupancy,
@@ -244,4 +247,51 @@ test("offline staging contract: primary price and availability readback", async 
       stopSell: true,
     },
   ]);
+});
+
+test("offline staging callback rejects unsigned and wrong-property signals before database access", async (t) => {
+  const { POST } = await import("../app/api/channex-staging/booking/route");
+  const env = {
+    CHANNEX_STAGING_ENABLED: "true",
+    CHANNEX_STAGING_WEBHOOK_SECRET: key,
+    CHANNEX_STAGING_ACTOR_ID: randomUUID(),
+    CHANNEX_STAGING_BINDING: JSON.stringify({
+      ...ctx,
+      room,
+      plans: { [rate]: [0, 0] },
+    }),
+  };
+  for (const [k, v] of Object.entries(env)) {
+    const previous = process.env[k];
+    t.after(() => {
+      if (previous === undefined) delete process.env[k];
+      else process.env[k] = previous;
+    });
+    process.env[k] = v;
+  }
+  const ts = String(Math.floor(Date.now() / 1000));
+  const body = JSON.stringify({
+    event: "booking",
+    property_id: randomUUID(),
+    payload: { revision_id: randomUUID(), property_id: randomUUID() },
+  });
+  const post = (sig: string) =>
+    POST(
+      new Request("https://example.invalid", {
+        method: "POST",
+        body,
+        headers: { "x-hmac-timestamp": ts, "x-hmac-signature-256": sig },
+      }),
+    );
+  assert.equal((await post("")).status, 401);
+  assert.equal(
+    (
+      await post(
+        createHmac("sha256", key)
+          .update(ts + "." + body)
+          .digest("hex"),
+      )
+    ).status,
+    400,
+  );
 });

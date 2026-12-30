@@ -215,6 +215,11 @@ export function S4ChannelManagerWorkbench({
     "";
   const effectiveCredRouteId = credRouteId || activeRouteId;
   const effectiveMapRouteId = mapRouteId || activeRouteId;
+  const stagingRoute = (id: string) =>
+    routes.some(
+      (r) => r.id === id && r.connectivity_provider_id === "channex-staging",
+    );
+  const stagingCredentials = stagingRoute(effectiveCredRouteId);
   const effectiveRoomTypeId = roomTypeId || rooms[0]?.id || "";
   const effectiveRatePlanId = ratePlanId || ratePlans[0]?.id || "";
 
@@ -242,7 +247,7 @@ export function S4ChannelManagerWorkbench({
         environmentMode: envMode,
         routeStatus,
         externalPropertyId: extPropId,
-        syncMode: "webhook",
+        syncMode: providerId === "channex-staging" ? "hybrid" : "webhook",
       });
       if (res.record?.id) {
         setSyncRouteId(res.record.id);
@@ -259,6 +264,19 @@ export function S4ChannelManagerWorkbench({
     e.preventDefault();
     if (!effectiveCredRouteId) return;
     await runAction(async () => {
+      if (stagingCredentials) {
+        await postJson("/api/workspace/provider-credentials", {
+          propertyId,
+          routeId: effectiveCredRouteId,
+          storageMode: "vault_ref",
+          vaultReference: "CHANNEX_STAGING_API_KEY",
+          credentialLabel: "staging",
+        });
+        setMsg(
+          "Staging server secret reference saved. Authentication still needs verification.",
+        );
+        return;
+      }
       const res = await postJson("/api/workspace/provider-credentials", {
         propertyId,
         routeId: effectiveCredRouteId,
@@ -302,7 +320,9 @@ export function S4ChannelManagerWorkbench({
         externalRateId: extRateId,
         currencyCode,
         taxBasis: "exclusive",
-        occupancyBasis: "per_room",
+        occupancyBasis: stagingRoute(effectiveMapRouteId)
+          ? "per_person"
+          : "per_room",
         mappingStatus: "mapped",
       });
       setMsg(
@@ -346,6 +366,21 @@ export function S4ChannelManagerWorkbench({
         routeId: activeRouteId,
         limit: 20,
       });
+      if (stagingRoute(activeRouteId)) {
+        const items = proc.record?.items ?? [];
+        setMsg(
+          `Outbox processed ${items.length}. ` +
+            items
+              .map(
+                (item: { status: string; providerMessageId: string | null }) =>
+                  [item.status, item.providerMessageId]
+                    .filter(Boolean)
+                    .join(" "),
+              )
+              .join(", "),
+        );
+        return;
+      }
       setMsg(
         `ARI horizon synced (${enq.record?.instructionCount ?? 0} instruction(s); ${proc.record?.processedCount ?? 0} outbox message(s) processed).`,
       );
@@ -597,36 +632,42 @@ export function S4ChannelManagerWorkbench({
                       ))}
                     </select>
                   </div>
-                  <div className="field-grid">
-                    <div className="field">
-                      <label htmlFor="s4-cred-code">Partner hotel code</label>
-                      <input
-                        id="s4-cred-code"
-                        value={credHotelCode}
-                        onChange={(e) => setCredHotelCode(e.target.value)}
-                        required
-                      />
+                  {stagingCredentials ? (
+                    <p>Use the staging API key configured on the server.</p>
+                  ) : (
+                    <div className="field-grid">
+                      <div className="field">
+                        <label htmlFor="s4-cred-code">Partner hotel code</label>
+                        <input
+                          id="s4-cred-code"
+                          value={credHotelCode}
+                          onChange={(e) => setCredHotelCode(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="s4-cred-secret">
+                          Sandbox token / key
+                        </label>
+                        <input
+                          id="s4-cred-secret"
+                          type="password"
+                          value={credSecretInput}
+                          onChange={(e) => setCredSecretInput(e.target.value)}
+                          placeholder="Encrypted immediately; never shown again"
+                          required
+                        />
+                      </div>
                     </div>
-                    <div className="field">
-                      <label htmlFor="s4-cred-secret">
-                        Sandbox token / key
-                      </label>
-                      <input
-                        id="s4-cred-secret"
-                        type="password"
-                        value={credSecretInput}
-                        onChange={(e) => setCredSecretInput(e.target.value)}
-                        placeholder="Encrypted immediately; never shown again"
-                        required
-                      />
-                    </div>
-                  </div>
+                  )}
                   <button
                     type="submit"
                     className="button outline"
                     disabled={busy}
                   >
-                    Store encrypted credential
+                    {stagingCredentials
+                      ? "Link staging server secret"
+                      : "Store encrypted credential"}
                   </button>
                 </form>
               ) : (
@@ -853,6 +894,30 @@ export function S4ChannelManagerWorkbench({
                     >
                       Sync ARI &amp; process outbox
                     </button>
+                    {stagingRoute(activeRouteId) && (
+                      <button
+                        type="button"
+                        className="button outline"
+                        disabled={busy}
+                        onClick={() =>
+                          runAction(async () => {
+                            const poll = await postJson(
+                              "/api/workspace/channel-poll",
+                              { propertyId, routeId: activeRouteId },
+                            );
+                            const result = await postJson(
+                              "/api/workspace/channel-outbox-process",
+                              { propertyId, routeId: activeRouteId, limit: 20 },
+                            );
+                            setMsg(
+                              `Fetched ${poll.record.polledCount} revisions. Outbox results: ${result.record.items.map((item: { status: string }) => item.status).join(", ") || "none"}.`,
+                            );
+                          })
+                        }
+                      >
+                        Poll staging revisions and process outbox
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="button outline"

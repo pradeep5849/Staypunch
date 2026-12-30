@@ -227,7 +227,10 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
       supportsReservations: true,
       supportsModifications: true,
       supportsCancellations: true,
-      supportsWebhooks: false,
+      supportsWebhooks: Boolean(
+        process.env.CHANNEX_STAGING_WEBHOOK_SECRET &&
+        process.env.CHANNEX_STAGING_ACTOR_ID,
+      ),
       supportsPolling: true,
       supportsContentSync: false,
       supportsMessaging: false,
@@ -336,6 +339,11 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
           ensure(currency_code === "INR");
           return {
             ...r,
+            stop_sell: r.stop_sell ?? false,
+            closed_to_arrival: r.closed_to_arrival ?? false,
+            closed_to_departure: r.closed_to_departure ?? false,
+            min_stay_arrival: r.min_stay_arrival ?? 1,
+            max_stay: r.max_stay ?? 0,
             property_id,
             rates: [0, ...plans[r.rate_plan_id]].map((offset, n) => ({
               occupancy: n + 2,
@@ -363,24 +371,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
       return ids.join(",");
     });
   }
-  verifyWebhookSignature(body: string, header: string | null, secret: string) {
-    // Internal representation: x-hmac-timestamp followed by ":" and x-hmac-signature-256.
-    const match = /^(\d{10}):([a-f0-9]{64}(?:,\s*[a-f0-9]{64})?)$/.exec(
-      header ?? "",
-    );
-    if (
-      !match ||
-      !secret ||
-      Math.abs(Date.now() / 1000 - Number(match[1])) > 300
-    )
-      return false;
-    const expected = createHmac("sha256", secret)
-      .update(match[1] + "." + body)
-      .digest();
-    return match[2]
-      .split(",")
-      .some((sig) => timingSafeEqual(expected, Buffer.from(sig.trim(), "hex")));
-  }
+  verifyWebhookSignature = verifyStagingSignature;
   parseInboundWebhook(c: AdapterRouteContext, payload: unknown) {
     this.scope(c);
     // Only feed results can enter the PMS. A webhook is a wake-up signal only.
@@ -527,4 +518,24 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
       latencyMs: Date.now() - now,
     };
   }
+}
+
+export function verifyStagingSignature(
+  body: string | Buffer,
+  header: string | null,
+  secret: string,
+) {
+  // Internal representation: x-hmac-timestamp followed by ":" and x-hmac-signature-256.
+  const match = /^(\d{10}):([a-f0-9]{64}(?:,\s*[a-f0-9]{64})?)$/.exec(
+    header ?? "",
+  );
+  if (!match || !secret || Math.abs(Date.now() / 1000 - Number(match[1])) > 300)
+    return false;
+  const expected = createHmac("sha256", secret)
+    .update(match[1] + ".")
+    .update(body)
+    .digest();
+  return match[2]
+    .split(",")
+    .some((sig) => timingSafeEqual(expected, Buffer.from(sig.trim(), "hex")));
 }

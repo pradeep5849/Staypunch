@@ -10,6 +10,14 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 4. Before switching agents, stop the outgoing writer and confirm its pushed commit is accessible. If interrupted before pushing, recover the original workspace; never assume local-only changes are in GitHub.
 5. Incoming agent fetches the recorded branch and verifies its head, reviews changes and resumes the exact next step. Reconcile stale records against live GitHub. Merge only after mandatory checks pass and explicit owner approval; no manual production deploy.
 
+## Security checkpoint — 2026-12-30 · Hostinger dependencies
+
+Base and deployed commit `651a362`. Branch `security/hostinger-deps-20261230`. The 28 entries cover 15 Nodemailer, eight Next.js, one js-yaml and four flatted advisories. GHSA-w3xw-5r53-33f3 concerns Go. The other three flatted entries affect JavaScript. Package ranges alone do not establish exploitability.
+
+- Runtime lock updates cover Next.js 16.4.6 → 16.5.2 and Nodemailer 10.6.0 → 11.4.1. The test server moves to 3.23.5 to share the patched mailer.
+- ESLint dependencies move to js-yaml 4.3.3 and flatted 3.5.0. Clean install and all 17 email and SMTP tests passed locally with mock delivery (M-07).
+- Require green Validate and GitGuardian before merge. Verify the automatic deployment commit, application health and subsequent Hostinger scan. No live mail sent.
+
 ## Latest checkpoint — 2026-12-30 (Phases 1–7 COMPLETE: S7 Production Verified, 39-Module Regular Frontend Live, 19-Page Blueprint Audited & Implemented via PRs #69–#72, Full Regression & Live Hostinger Checks Green)
 
 - Date/time UTC: 2026-12-30T05:27:00Z

@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       .string()
       .uuid()
       .parse(process.env.CHANNEX_STAGING_ACTOR_ID);
-    await transaction(actorId, async (db) => {
+    const saved = await transaction(actorId, async (db) => {
       const actor = (
         await db.query<Actor>(
           "SELECT id,name,email,platform_role,status,email_verified_at FROM users WHERE id=$1 AND status='active' AND email_verified_at IS NOT NULL",
@@ -82,9 +82,20 @@ export async function POST(request: Request) {
         [b.propertyId, b.routeId, b.externalPropertyId],
       );
       if (!route.rowCount) throw new Error();
+      const persisted = async () =>
+        Boolean(
+          (
+            await db.query(
+              "SELECT 1 FROM channel_inbound_webhooks WHERE property_id=$1 AND route_id=$2 AND external_event_id=$3 AND processing_outcome='applied' AND canonical_reservation_id IS NOT NULL",
+              [b.propertyId, b.routeId, signal.data.payload.revision_id],
+            )
+          ).rowCount,
+        );
+      if (await persisted()) return true;
       await pollRouteReservations(db, actor, b.propertyId, b.routeId);
+      return persisted();
     });
-    return new Response(null, { status: 200 });
+    return new Response(null, { status: saved ? 200 : 503 });
   } catch {
     return new Response(null, { status: 503 });
   }

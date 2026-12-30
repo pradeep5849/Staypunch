@@ -34,7 +34,9 @@ const {
 } = fixtures.resort;
 const env = process.env;
 const provider = "channex-staging",
-  code = "SP360-76-01",
+  code = process.argv.includes("--webhook")
+    ? "SP76-W-" + env.GITHUB_RUN_ID
+    : "SP360-76-01",
   arrival = "2027-02-20";
 const email = "sp76@example.invalid";
 let stage = "isolation";
@@ -239,6 +241,46 @@ async function booking(
     })
     .parse(json).data.attributes;
 }
+function bookingPayload(
+  index: number,
+  status: string,
+  days: Record<string, string>,
+  departure_date: string,
+) {
+  return {
+    ...(index ? { status } : {}),
+    property_id: property,
+    ota_reservation_code: code,
+    ota_name: "Offline",
+    arrival_date: arrival,
+    departure_date,
+    arrival_hour: "15:00",
+    currency: "INR",
+    ota_commission: "0.00",
+    payment_collect: "property",
+    payment_type: "bank_transfer",
+    services: [],
+    deposits: [],
+    customer: {
+      name: "Synthetic",
+      surname: "Fixture",
+      mail: email,
+      phone: "+12025550123",
+      country: "IN",
+    },
+    rooms: [
+      {
+        room_type_id: room,
+        rate_plan_id: base,
+        days,
+        services: [],
+        taxes: [],
+        guests: [{ name: "Synthetic", surname: "Fixture" }],
+        occupancy: { adults: 2, children: 0, infants: 0, ages: [] },
+      },
+    ],
+  };
+}
 async function lifecycle() {
   assert(
     !env.MIGRATION_DATABASE_URL &&
@@ -266,6 +308,67 @@ async function lifecycle() {
     room,
     plans: { [base]: [50000, 100000] },
   });
+  if (process.argv.includes("--webhook")) {
+    env.CHANNEX_STAGING_ACTOR_ID = actor.id;
+    assert.equal((await feed()).length, 0);
+    const { signedProbe } = await import("./signed-probe");
+    return signedProbe(
+      property,
+      async (bookingId) => {
+        return booking(
+          bookingId ? "PUT" : "POST",
+          bookingPayload(
+            bookingId ? 1 : 0,
+            "cancelled",
+            { "2027-02-20": "4000.00", "2027-02-21": "4000.00" },
+            "2027-02-22",
+          ),
+          bookingId,
+        );
+      },
+      async (revision, cancelled) => {
+        stage = "commit check";
+        await transaction(actor.id, async (db) => {
+          assert.deepEqual(
+            (
+              await db.query(
+                "SELECT status FROM reservations WHERE property_id=$1",
+                [propertyId],
+              )
+            ).rows,
+            [{ status: cancelled ? "cancelled" : "confirmed" }],
+          );
+          assert.deepEqual(
+            (
+              await db.query(
+                "SELECT payload->>'revisionId' AS id FROM channel_sync_outbox WHERE route_id=$1 AND operation_type='reservation_ack' AND status='pending'",
+                [routeId],
+              )
+            ).rows,
+            [{ id: revision }],
+          );
+        });
+        assert.deepEqual(
+          (await feed()).map((x) => x.id),
+          [revision],
+        );
+        const result = await transaction(actor.id, (db) =>
+          processChannelSyncOutbox(db, actor, {
+            propertyId,
+            routeId,
+            limit: 1,
+          }),
+        );
+        assert.deepEqual(
+          result.items.map((x) => x.providerMessageId),
+          [revision],
+        );
+        await delay(2000);
+        assert.equal((await feed()).length, 0);
+        console.log("Committed before ACK and feed cleared", revision);
+      },
+    );
+  }
   stage = "restriction receipt";
   const day = "2027-02-13";
   const receipt = stagingReceipt.parse(
@@ -394,39 +497,7 @@ async function lifecycle() {
       if (!index) assert(!bookingId);
       const data = await booking(
         index ? "PUT" : "POST",
-        {
-          ...(index ? { status } : {}),
-          property_id: property,
-          ota_reservation_code: code,
-          ota_name: "Offline",
-          arrival_date: arrival,
-          departure_date,
-          arrival_hour: "15:00",
-          currency: "INR",
-          ota_commission: "0.00",
-          payment_collect: "property",
-          payment_type: "bank_transfer",
-          services: [],
-          deposits: [],
-          customer: {
-            name: "Synthetic",
-            surname: "Fixture",
-            mail: email,
-            phone: "+12025550123",
-            country: "IN",
-          },
-          rooms: [
-            {
-              room_type_id: room,
-              rate_plan_id: base,
-              days,
-              services: [],
-              taxes: [],
-              guests: [{ name: "Synthetic", surname: "Fixture" }],
-              occupancy: { adults: 2, children: 0, infants: 0, ages: [] },
-            },
-          ],
-        },
+        bookingPayload(index, status, days, departure_date),
         bookingId,
       );
       bookingId ??= data.booking_id;

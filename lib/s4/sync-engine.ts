@@ -47,10 +47,115 @@ const isoDate = z
     }
   }, "Invalid ISO date");
 
+export const calendarEdit = z
+  .object({
+    target: z.string().uuid(),
+    from: isoDate,
+    to: isoDate,
+    rate: z.number().int().positive().max(100000000).optional(),
+    minimum: z.number().int().min(1).max(365).optional(),
+    maximum: z.number().int().min(1).max(365).optional(),
+    stop: z.boolean().optional(),
+    cta: z.boolean().optional(),
+    ctd: z.boolean().optional(),
+    units: z.number().int().min(0).max(10000).optional(),
+  })
+  .strict()
+  .refine(
+    (e) =>
+      e.from <= e.to &&
+      (e.units !== undefined
+        ? Object.keys(e).length === 4
+        : Object.keys(e).length > 3),
+    "Choose dates and either a room allotment or rate changes",
+  );
+
+// Calendar overrides inherit the current effective channel rule. Serialize
+// concurrent edits and enqueue the rebuilt PMS snapshot in this transaction.
+async function saveCalendar(
+  db: PoolClient,
+  user: Actor,
+  d: z.infer<typeof ariSyncSchema>,
+  channel: string,
+) {
+  await db.query(
+    "SELECT id FROM property_channel_routes WHERE property_id=$1 AND id=$2 FOR UPDATE",
+    [d.propertyId, d.routeId],
+  );
+  const dirty = new Set<string>();
+  for (const edit of d.edits ?? []) {
+    const stock = edit.units !== undefined;
+    if (
+      stock !== (d.operationType === "ari_availability") ||
+      edit.from < d.horizonStart ||
+      edit.to > d.horizonEnd ||
+      (!stock && d.operationType !== "ari_restrictions")
+    )
+      throw new HttpError(400, "Invalid calendar scope");
+    const targets = await db.query(
+      `SELECT rp.id,rp.base_rate_minor,rp.room_type_id,m.external_rate_id,rt.units
+ FROM channel_rate_mappings m JOIN rate_plans rp ON rp.id=m.rate_plan_id AND rp.property_id=m.property_id
+ JOIN channel_room_mappings r ON r.room_type_id=rp.room_type_id AND r.route_id=m.route_id AND r.property_id=m.property_id
+ JOIN room_types rt ON rt.id=rp.room_type_id
+ WHERE m.property_id=$1 AND m.route_id=$2 AND m.mapping_status='mapped' AND r.mapping_status='mapped' AND ${stock ? "r" : "m"}.id=$3`,
+      [d.propertyId, d.routeId, edit.target],
+    );
+    if (!targets.rowCount) throw new HttpError(400, "Unknown mapped target");
+    for (const plan of targets.rows) {
+      if (stock && edit.units! > plan.units)
+        throw new HttpError(400, "Allotment exceeds room count");
+      for (let day = edit.from; day <= edit.to; day = addCalendarDays(day, 1)) {
+        const key = plan.external_rate_id + day;
+        if (dirty.has(key) || dirty.size >= 3000)
+          throw new HttpError(400, "Overlapping or oversized batch");
+        dirty.add(key);
+      }
+      const args = [
+        d.propertyId,
+        d.routeId,
+        plan.room_type_id,
+        plan.id,
+        edit.from,
+        edit.to,
+      ];
+      await db.query(
+        `INSERT INTO channel_commercial_rules(property_id,route_id,room_type_id,rate_plan_id,start_date,end_date,channel_id,created_by,rule_name,priority,markup_bps,fixed_adjustment_minor,commission_deduction_bps,min_los_override,max_los_override,stop_sell,closed_to_arrival,closed_to_departure,wholesale_allocation_cap)
+ SELECT $1,$2,$3,$4,day,day,$7,$8,'Channel calendar',1,
+ CASE WHEN $9::bigint IS NULL THEN coalesce(old.markup_bps,0) ELSE 0 END,
+ coalesce($9,old.fixed_adjustment_minor,0),
+ CASE WHEN $9 IS NULL THEN coalesce(old.commission_deduction_bps,0) ELSE 0 END,
+ coalesce($10,old.min_los_override),coalesce($11,old.max_los_override),coalesce($12,old.stop_sell,false),coalesce($13,old.closed_to_arrival,false),coalesce($14,old.closed_to_departure,false),coalesce($15,old.wholesale_allocation_cap)
+ FROM generate_series($5::date::timestamp,$6::date::timestamp,interval '1 day') day
+ LEFT JOIN LATERAL (SELECT * FROM channel_commercial_rules WHERE property_id=$1 AND route_id=$2 AND is_active AND (room_type_id IS NULL OR room_type_id=$3) AND (rate_plan_id IS NULL OR rate_plan_id=$4) AND day BETWEEN start_date AND end_date ORDER BY priority,created_at LIMIT 1) old ON true`,
+        [
+          ...args,
+          channel,
+          user.id,
+          edit.rate === undefined
+            ? null
+            : edit.rate - Number(plan.base_rate_minor),
+          edit.minimum,
+          edit.maximum,
+          edit.stop,
+          edit.cta,
+          edit.ctd,
+          edit.units,
+        ],
+      );
+      await db.query(
+        `UPDATE channel_commercial_rules SET is_active=false WHERE property_id=$1 AND route_id=$2 AND room_type_id=$3 AND rate_plan_id=$4 AND start_date BETWEEN $5 AND $6 AND is_active AND priority=1 AND rule_name='Channel calendar' AND created_at<transaction_timestamp()`,
+        args,
+      );
+    }
+  }
+  return dirty;
+}
+
 const ariSyncSchema = z
   .object({
     propertyId: z.string().uuid(),
     routeId: z.string().uuid(),
+    edits: z.array(calendarEdit).min(1).max(32).optional(),
     horizonStart: isoDate,
     horizonEnd: isoDate,
     operationType: z
@@ -360,7 +465,7 @@ export async function buildCanonicalAriInstructions(
           );
         }
         const stopSell = forceStopSell || Boolean(rule?.stop_sell);
-        if (stopSell) effectiveAvail = 0;
+        if (stopSell && !rule?.rate_plan_id) effectiveAvail = 0;
 
         let rateMinor: string | undefined = rt.base_rate_minor;
         if (rateMinor !== undefined && rule) {
@@ -415,7 +520,16 @@ export async function enqueueAriHorizonSync(
     );
   }
 
-  const instructions = await buildCanonicalAriInstructions(
+  let dirty: Set<string> | undefined;
+  if (d.edits) {
+    if (
+      ctx.environmentMode !== "sandbox" ||
+      ctx.connectivityProviderId !== "channex-staging"
+    )
+      throw new HttpError(403, "Staging calendar unavailable");
+    dirty = await saveCalendar(db, user, d, row.channel_id);
+  }
+  let instructions = await buildCanonicalAriInstructions(
     db,
     d.propertyId,
     d.routeId,
@@ -423,6 +537,13 @@ export async function enqueueAriHorizonSync(
     d.horizonEnd,
     d.operationType === "stop_sell",
   );
+  if (dirty) {
+    instructions = instructions.filter((i) =>
+      dirty.has(i.externalRateId + i.stayDate),
+    );
+    if (instructions.length !== dirty.size)
+      throw new HttpError(409, "Incomplete calendar mapping");
+  }
   const warnings = await getRouteMappingWarnings(db, d.propertyId, d.routeId);
   const payload: AriPushBatch = {
     scope:
@@ -444,6 +565,8 @@ export async function enqueueAriHorizonSync(
       [d.propertyId, d.idempotencyKey],
     )
   ).rows[0];
+  if (existing && d.edits)
+    throw new HttpError(409, "Calendar batch already saved");
   if (existing) {
     return {
       outbox: existing,

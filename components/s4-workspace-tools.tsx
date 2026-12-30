@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ChannelCalendar, type CalendarChange } from "./channel-calendar";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "../lib/global/currency";
 import { ChannelBlueprintGuardrailsCard } from "./channel-blueprint-guardrails";
@@ -350,15 +351,28 @@ export function S4ChannelManagerWorkbench({
     });
   }
 
-  async function onEnqueueAndProcessAri() {
+  async function onEnqueueAndProcessAri(
+    edits?: CalendarChange[],
+    stock = false,
+  ) {
     if (!activeRouteId) return;
     await runAction(async () => {
       const enq = await postJson("/api/workspace/channel-ari-sync", {
         propertyId,
         routeId: activeRouteId,
-        horizonStart,
-        horizonEnd,
-        operationType: "ari_full_sync",
+        horizonStart: edits ? edits.map((e) => e.from).sort()[0] : horizonStart,
+        horizonEnd: edits
+          ? edits
+              .map((e) => e.to)
+              .sort()
+              .at(-1)
+          : horizonEnd,
+        edits,
+        operationType: edits
+          ? stock
+            ? "ari_availability"
+            : "ari_restrictions"
+          : "ari_full_sync",
         idempotencyKey: makeS4Key("ari-ui"),
       });
       const proc = await postJson("/api/workspace/channel-outbox-process", {
@@ -863,6 +877,19 @@ export function S4ChannelManagerWorkbench({
 
             <section className="panel">
               <h2>ARI sync, outbox queue, reconciliation &amp; migration</h2>
+              {writable && stagingRoute(activeRouteId) && (
+                <ChannelCalendar
+                  key={activeRouteId}
+                  busy={busy}
+                  rooms={roomMappings.filter(
+                    (m) => m.route_id === activeRouteId,
+                  )}
+                  rates={rateMappings.filter(
+                    (m) => m.route_id === activeRouteId,
+                  )}
+                  save={onEnqueueAndProcessAri}
+                />
+              )}
               <div className="stack-form">
                 <div className="field-grid">
                   <div className="field">
@@ -890,7 +917,7 @@ export function S4ChannelManagerWorkbench({
                       type="button"
                       className="button"
                       disabled={busy}
-                      onClick={onEnqueueAndProcessAri}
+                      onClick={() => onEnqueueAndProcessAri()}
                     >
                       Sync ARI &amp; process outbox
                     </button>

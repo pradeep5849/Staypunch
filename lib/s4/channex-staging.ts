@@ -28,11 +28,20 @@ const identity = z.object({
   timezone: z.literal(resort.timezone),
   property_type: z.literal(resort.property_type),
 });
+export const hotelTitle = "StayPunch360 Certification Hotel";
+const hotelIdentity = identity.extend({
+  title: z.literal(hotelTitle),
+  currency: z.literal("USD"),
+  property_type: z.literal("hotel"),
+});
 export const bindingSchema = z.object({
   propertyId: uuid,
   routeId: uuid,
   externalPropertyId: uuid,
   room: uuid,
+  hotelRates: z
+    .record(uuid, z.object({ room: uuid, units: z.number().int().positive() }))
+    .optional(),
   // Supplements to the PMS two-person price, in paise.
   plans: z.record(
     uuid,
@@ -106,12 +115,12 @@ export class StagingClient {
       throw e instanceof Failure ? e : new Failure(503);
     }
   }
-  async verify(id: string) {
+  async verify(id: string, hotel = false) {
     const { data } = z
       .object({ data: resource })
       .parse(await this.request("properties/" + uuid.parse(id)));
     ensure(data.id === id);
-    identity.parse(data.attributes);
+    (hotel ? hotelIdentity : identity).parse(data.attributes);
   }
   async provision(
     meals: ("room_only" | "breakfast" | "half_board" | "full_board")[] = [
@@ -263,7 +272,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
         c.propertyId === b.propertyId &&
         c.routeId === b.routeId &&
         c.externalPropertyId === b.externalPropertyId &&
-        c.currencyCode === "INR" &&
+        c.currencyCode === (b.hotelRates ? "USD" : "INR") &&
         c.timezone === resort.timezone &&
         this.supportedChannels.includes(c.channelId),
     );
@@ -272,7 +281,10 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
   async validateCredentials(c: AdapterRouteContext) {
     let valid = false;
     try {
-      await this.client.verify(this.scope(c).externalPropertyId);
+      await this.client.verify(
+        this.scope(c).externalPropertyId,
+        !!this.binding.hotelRates,
+      );
       valid = true;
     } catch {}
     return {
@@ -312,15 +324,21 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
   }
   async pushAriUpdate(c: AdapterRouteContext, batch: AriPushBatch) {
     return this.dispatch(async () => {
-      const { externalPropertyId: property_id, room, plans } = this.scope(c);
+      const {
+        externalPropertyId: property_id,
+        room,
+        plans,
+        hotelRates,
+      } = this.scope(c);
       ensure(batch.instructions.length);
       const seen = new Map<string, number>();
       const rows = batch.instructions.map((i) => {
         const externalRateId = uuid.parse(i.externalRateId);
         ensure(
-          i.externalRoomId === room &&
+          i.externalRoomId ===
+            (hotelRates ? hotelRates[externalRateId]?.room : room) &&
             plans[externalRateId] &&
-            i.currencyCode === "INR" &&
+            i.currencyCode === (hotelRates ? "USD" : "INR") &&
             i.rateMinor &&
             /^\d+$/.test(i.rateMinor) &&
             Number(i.rateMinor) > 0 &&
@@ -329,15 +347,17 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
             ),
         );
         const day = date.parse(i.stayDate);
+        const slot = i.externalRoomId + day;
         ensure(
           day >= batch.horizonStart &&
             day <= batch.horizonEnd &&
             Number.isInteger(i.availableUnits) &&
             i.availableUnits >= 0 &&
-            i.availableUnits <= 4 &&
-            (!seen.has(day) || seen.get(day) === i.availableUnits),
+            i.availableUnits <=
+              (hotelRates ? hotelRates[externalRateId].units : 4) &&
+            (!seen.has(slot) || seen.get(slot) === i.availableUnits),
         );
-        seen.set(day, i.availableUnits);
+        seen.set(slot, i.availableUnits);
         return {
           ...i,
           externalRateId,
@@ -352,7 +372,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
       }));
       const restrictions = coalesceRestrictionRanges(rows).map(
         ({ rate_minor, currency_code, ...r }) => {
-          ensure(currency_code === "INR");
+          ensure(currency_code === (hotelRates ? "USD" : "INR"));
           return {
             ...r,
             stop_sell: r.stop_sell ?? false,
@@ -361,14 +381,18 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
             min_stay_arrival: r.min_stay_arrival ?? 1,
             max_stay: r.max_stay ?? 0,
             property_id,
-            rates: [0, ...plans[r.rate_plan_id]].map((offset, n) => ({
-              occupancy: n + 2,
-              rate: Number(rate_minor) + offset,
-            })),
+            ...(hotelRates
+              ? { rate: Number(rate_minor) }
+              : {
+                  rates: [0, ...plans[r.rate_plan_id]].map((offset, n) => ({
+                    occupancy: n + 2,
+                    rate: Number(rate_minor) + offset,
+                  })),
+                }),
           };
         },
       );
-      await this.client.verify(property_id);
+      await this.client.verify(property_id, !!hotelRates);
       const ids: string[] = [];
       for (const [path, values] of [
         ["availability", availability],

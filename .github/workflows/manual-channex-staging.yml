@@ -35,6 +35,7 @@ jobs:
       always() && !cancelled() && github.repository == 'pradeep5849/Staypunch' &&
       github.ref == 'refs/heads/feat/channex-real-staging' &&
       ((needs.authenticate.result == 'success' && github.event.head_commit.message == 'Verify Channex synthetic properties') ||
+       github.event.head_commit.message == 'Verify Channex staff calendar' ||
        github.event.head_commit.message == 'Verify Channex signed webhook' || github.event.head_commit.message == 'Verify Channex booking lifecycle')
     environment: channex-staging
     runs-on: ubuntu-latest
@@ -56,12 +57,35 @@ jobs:
           echo '758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  /tmp/cloudflared' | sha256sum -c -
           chmod 700 /tmp/cloudflared
       - name: Seed isolated PMS
-        if: github.event.head_commit.message != 'Verify Channex synthetic properties'
+        if: github.event.head_commit.message == 'Verify Channex booking lifecycle' || github.event.head_commit.message == 'Verify Channex signed webhook'
         run: node --import tsx scripts/channex-lifecycle.ts --seed
+      - name: Prepare disposable staff workspace
+        if: github.event.head_commit.message == 'Verify Channex staff calendar'
+        run: |
+          export FIXTURE_PASSWORD="$(openssl rand -hex 22)Aa1!"
+          echo "::add-mask::$FIXTURE_PASSWORD"
+          echo "FIXTURE_PASSWORD=$FIXTURE_PASSWORD" >> "$GITHUB_ENV"
+          node --import tsx scripts/channex-lifecycle.ts --seed --hotel
+          npx playwright install --with-deps chromium
       - name: Verify synthetic staging data
         env:
           CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
-        run: env -u MIGRATION_DATABASE_URL -u TEST_DATABASE_OWNER_URL node --import tsx scripts/${{ github.event.head_commit.message == 'Verify Channex synthetic properties' && 'verify-channex-synthetic' || 'channex-lifecycle' }}.ts ${{ github.event.head_commit.message == 'Verify Channex signed webhook' && '--webhook' || '' }}
+        run: |
+          unset MIGRATION_DATABASE_URL TEST_DATABASE_OWNER_URL
+          if [[ "${{ github.event.head_commit.message == 'Verify Channex staff calendar' }}" == "true" ]]; then
+            export APP_URL=http://localhost:3100 CHANNEX_STAGING_ENABLED=true
+            export CHANNEX_STAGING_BINDING="$(cat /tmp/staypunch-binding.json)"
+            env -u FIXTURE_PASSWORD node_modules/.bin/next dev -H 127.0.0.1 -p 3100 >/tmp/server.log 2>&1 &
+            pid=$!
+            trap 'kill "$pid"' EXIT
+            for i in {1..35}; do
+              if curl -fsS http://localhost:3100/login >/dev/null; then break; fi
+              sleep 1
+            done
+            node --import tsx scripts/channel-ui-verify.ts
+          else
+            node --import tsx scripts/${{ github.event.head_commit.message == 'Verify Channex synthetic properties' && 'verify-channex-synthetic' || 'channex-lifecycle' }}.ts ${{ github.event.head_commit.message == 'Verify Channex signed webhook' && '--webhook' || '' }}
+          fi
       - name: Remove disposable PostgreSQL
         if: always()
         run: |

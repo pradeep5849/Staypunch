@@ -1,5 +1,8 @@
 import { strict as assert } from "node:assert";
 import { setTimeout as delay } from "node:timers/promises";
+import { hash } from "bcryptjs";
+import { writeFile } from "node:fs/promises";
+import { createChannelCommercialRule } from "../lib/s4/connectivity-foundation";
 import { Pool } from "pg";
 import { z } from "zod";
 import fixtures from "./channex-fixtures.json" with { type: "json" };
@@ -43,8 +46,11 @@ let stage = "isolation";
 function isolation() {
   const url = new URL(env.DATABASE_URL!);
   assert(
-    env.GITHUB_ACTIONS === "true" &&
-      env.GITHUB_REF === "refs/heads/feat/channex-real-staging" &&
+    ((env.GITHUB_ACTIONS === "true" &&
+      env.GITHUB_REF === "refs/heads/feat/channex-real-staging") ||
+      (process.argv.includes("--seed") &&
+        !env.CHANNEX_STAGING_API_KEY &&
+        !env.GITHUB_ACTIONS)) &&
       /^staypunch-validation-[a-f0-9]{12}$/.test(env.PG_TOOLS_CONTAINER ?? ""),
   );
   assert(
@@ -65,6 +71,8 @@ async function seed() {
       !url.search &&
       env.TEST_DATABASE_OWNER_URL === env.MIGRATION_DATABASE_URL,
   );
+  const hotel = process.argv.includes("--hotel");
+  const title = hotel ? "StayPunch360 Certification Hotel" : resort.title;
   const owner = new Pool(databaseConfig("migration"));
   try {
     const actor = (
@@ -73,6 +81,11 @@ async function seed() {
         [email],
       )
     ).rows[0];
+    if (hotel)
+      await owner.query("UPDATE users SET password_hash=$1 WHERE id=$2", [
+        await hash(z.string().min(25).parse(env.FIXTURE_PASSWORD), 10),
+        actor.id,
+      ]);
     const admin = (
       await owner.query(
         "INSERT INTO users(email,name,password_hash,email_verified_at,platform_role) VALUES('sp76-admin@example.invalid','Disposable admin','disabled',now(),'super_admin') RETURNING *",
@@ -86,8 +99,8 @@ async function seed() {
     ).rows[0];
     const propertyId = (
       await owner.query(
-        "INSERT INTO properties(organization_id,name,type,status) VALUES($1,$2,'resort','active') RETURNING id",
-        [org.id, resort.title],
+        "INSERT INTO properties(organization_id,name,type,status) VALUES($1,$2,$3,'active') RETURNING id",
+        [org.id, title, hotel ? "hotel" : "resort"],
       )
     ).rows[0].id;
     await owner.query(
@@ -106,15 +119,127 @@ async function seed() {
     );
     await transaction(actor.id, async (db) => {
       await updatePropertyGlobalProfile(db, actor, "owner", propertyId, {
-        name: resort.title,
-        type: "resort",
+        name: title,
+        type: hotel ? "hotel" : "resort",
         email: "",
         countryCode: "IN",
         timezone: resort.timezone,
-        currencyCode: "INR",
+        currencyCode: hotel ? "USD" : "INR",
         locale: "en-IN",
         confirmLocationSettings: true,
       });
+      if (hotel) {
+        const { property: externalPropertyId, rooms } = fixtures.hotel;
+        const { id: routeId } = await createOrUpdatePropertyChannelRoute(
+          db,
+          actor,
+          {
+            propertyId,
+            channelId: "booking-com",
+            connectivityProviderId: provider,
+            environmentMode: "sandbox",
+            routeStatus: "active_sandbox",
+            externalPropertyId,
+            syncMode: "polling",
+          },
+        );
+        const plans: Record<string, number[]> = {},
+          hotelRates: Record<string, unknown> = {};
+        for (const [index, external] of rooms.entries()) {
+          const name = index ? "Double" : "Twin",
+            units = index ? 4 : 8;
+          const { id: roomTypeId } = await createRoomCategory(
+            db,
+            actor,
+            "owner",
+            propertyId,
+            {
+              name: name + " Room",
+              categoryKind: "room",
+              inventoryMode: "pooled",
+              capacity: 2,
+              units,
+            },
+          );
+          await upsertChannelRoomMapping(db, actor, {
+            propertyId,
+            routeId,
+            roomTypeId,
+            externalRoomId: external.room,
+          });
+          await setCalendarCapacity(db, actor, propertyId, {
+            roomTypeId,
+            startDate: "2027-03-04",
+            endDate: "2027-03-08",
+            totalCapacity: units - 2,
+          });
+          for (const breakfast of [false, true]) {
+            const externalRateId = breakfast
+              ? external.breakfast
+              : external.base;
+            plans[externalRateId] = [0, 0];
+            hotelRates[externalRateId] = { room: external.room, units };
+            const { id: ratePlanId } = await createRatePlan(
+              db,
+              actor,
+              propertyId,
+              {
+                roomTypeId,
+                code: name.toUpperCase() + (breakfast ? "-BB" : "-BAR"),
+                name: name + (breakfast ? " breakfast" : " flexible"),
+                channelScope: "ota",
+                mealPlan: breakfast ? "bed_and_breakfast" : "room_only",
+                baseRateMinor: 10000 + index * 1500 + (breakfast ? 2000 : 0),
+              },
+            );
+            await upsertChannelRateMapping(db, actor, {
+              propertyId,
+              routeId,
+              ratePlanId,
+              externalRateId,
+              currencyCode: "USD",
+              occupancyBasis: "per_room",
+            });
+          }
+          for (const [startDate, endDate, markupBps, minLosOverride] of [
+            ["2027-01-01", "2027-01-10", 2500, 3],
+            ["2027-04-01", "2027-05-31", 1200, 2],
+            ["2027-07-01", "2027-08-30", -800, 1],
+            ["2027-12-15", "2028-01-05", 3000, 3],
+          ] as const) {
+            await createChannelCommercialRule(db, actor, {
+              propertyId,
+              routeId,
+              roomTypeId,
+              ruleName: name + " seasonal " + startDate,
+              startDate,
+              endDate,
+              markupBps,
+              minLosOverride,
+            });
+          }
+        }
+        await storeProviderCredential(db, actor, {
+          propertyId,
+          routeId,
+          storageMode: "vault_ref",
+          vaultReference: "CHANNEX_STAGING_API_KEY",
+          credentialLabel: "staging",
+        });
+        await writeFile(
+          "/tmp/staypunch-binding.json",
+          JSON.stringify({
+            propertyId,
+            routeId,
+            externalPropertyId,
+            room: rooms[0].room,
+            plans,
+            hotelRates,
+          }),
+          { mode: 0o600, flag: "wx" },
+        );
+        return;
+      }
       const category = await createRoomCategory(
         db,
         actor,

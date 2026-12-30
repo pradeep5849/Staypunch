@@ -118,11 +118,18 @@ export async function resolveRouteAdapter(
     throw disabled();
   const { rows } = await db.query(
     `SELECT c.* FROM provider_credentials c JOIN property_channel_routes r ON r.id=c.route_id AND r.property_id=c.property_id
- JOIN properties p ON p.id=r.property_id AND p.name='StayPunch360 Test Resort'
+ JOIN properties p ON p.id=r.property_id AND p.name=$4
  WHERE c.property_id=$1 AND c.route_id=$2 AND c.connectivity_provider_id=$3 AND c.credential_label='staging'
  AND c.status='active' AND (c.expires_at IS NULL OR c.expires_at>now()) AND r.route_status='active_sandbox'
  AND r.environment_mode='sandbox' AND r.connectivity_provider_id=c.connectivity_provider_id`,
-    [ctx.propertyId, ctx.routeId, ctx.connectivityProviderId],
+    [
+      ctx.propertyId,
+      ctx.routeId,
+      ctx.connectivityProviderId,
+      binding.hotelRates
+        ? "StayPunch360 Certification Hotel"
+        : "StayPunch360 Test Resort",
+    ],
   );
   const cred = rows[0];
   if (rows.length !== 1) throw disabled();

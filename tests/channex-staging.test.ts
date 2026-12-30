@@ -324,3 +324,96 @@ test("Channex task receipts allow omitted warnings and reject partial success", 
     assert.equal(stagingReceipt.safeParse(receipt).success, false);
   }
 });
+
+test("hotel calendar keeps room stock independent and validates per-room USD rates", async (t) => {
+  const other = randomUUID(),
+    second = randomUUID();
+  const binding = {
+    ...ctx,
+    room,
+    plans: {
+      [rate]: [0, 0] as [number, number],
+      [second]: [0, 0] as [number, number],
+    },
+    hotelRates: {
+      [rate]: { room, units: 8 },
+      [second]: { room: other, units: 4 },
+    },
+  };
+  const hotel = new ChannexStagingAdapter(client, binding);
+  const usd = { ...ctx, currencyCode: "USD" };
+  const instructions = [
+    {
+      ...instruction,
+      currencyCode: "USD",
+      rateMinor: "45623",
+      availableUnits: 7,
+    },
+    {
+      ...instruction,
+      currencyCode: "USD",
+      externalRoomId: other,
+      externalRateId: second,
+      availableUnits: 0,
+    },
+  ];
+  const sent: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (!init.body)
+      return Response.json({
+        data: {
+          id: ctx.externalPropertyId,
+          attributes: {
+            ...resort,
+            title: "StayPunch360 Certification Hotel",
+            currency: "USD",
+            property_type: "hotel",
+          },
+        },
+      });
+    sent.push(String(init.body));
+    return Response.json({ data: [{ type: "task", id: randomUUID() }] });
+  });
+  assert.equal(
+    (await hotel.pushAriUpdate(usd, { ...batch, instructions })).accepted,
+    true,
+  );
+  assert.equal(sent.length, 2);
+  assert.deepEqual(
+    JSON.parse(sent[0])
+      .values.map((v: { availability: number }) => v.availability)
+      .sort(),
+    [0, 7],
+  );
+  assert.match(sent[1], /"rate":45623/);
+  assert.doesNotMatch(sent[1], /"rates":/);
+  assert.equal(
+    (
+      await hotel.pushAriUpdate(usd, {
+        ...batch,
+        instructions: [{ ...instructions[0], externalRoomId: other }],
+      })
+    ).accepted,
+    false,
+  );
+  assert.equal(sent.length, 2);
+});
+test("calendar validation refuses mixed stock and rate changes, empty edits and reversed dates", async () => {
+  const { calendarEdit } = await import("../lib/s4/sync-engine");
+  const row = { target: room, from: stayDate, to: stayDate };
+  for (const patch of [
+    {},
+    { units: 1, rate: 1 },
+    { rate: 0 },
+    { stop: true, to: "2029-01-01" },
+    { minimum: 0 },
+    { units: -1 },
+  ]) {
+    assert.equal(calendarEdit.safeParse({ ...row, ...patch }).success, false);
+  }
+  assert.equal(calendarEdit.safeParse({ ...row, units: 0 }).success, true);
+  assert.equal(
+    calendarEdit.safeParse({ ...row, stop: false, minimum: 2 }).success,
+    true,
+  );
+});

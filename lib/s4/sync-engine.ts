@@ -390,8 +390,9 @@ export async function buildCanonicalAriInstructions(
       start_date: string;
       end_date: string;
       priority: number;
+      rule_name: string;
     }>(
-      `SELECT room_type_id, rate_plan_id, markup_bps, fixed_adjustment_minor::text,
+      `SELECT rule_name,room_type_id, rate_plan_id, markup_bps, fixed_adjustment_minor::text,
               commission_deduction_bps, min_los_override, max_los_override,
               closed_to_arrival, closed_to_departure, stop_sell,
               wholesale_allocation_cap,
@@ -465,7 +466,11 @@ export async function buildCanonicalAriInstructions(
           );
         }
         const stopSell = forceStopSell || Boolean(rule?.stop_sell);
-        if (stopSell && !rule?.rate_plan_id) effectiveAvail = 0;
+        if (
+          stopSell &&
+          (forceStopSell || rule?.rule_name !== "Channel calendar")
+        )
+          effectiveAvail = 0;
 
         let rateMinor: string | undefined = rt.base_rate_minor;
         if (rateMinor !== undefined && rule) {
@@ -522,10 +527,7 @@ export async function enqueueAriHorizonSync(
 
   let dirty: Set<string> | undefined;
   if (d.edits) {
-    if (
-      ctx.environmentMode !== "sandbox" ||
-      ctx.connectivityProviderId !== "channex-staging"
-    )
+    if (ctx.environmentMode !== "sandbox" || !adapter.supportsCalendarEdits)
       throw new HttpError(403, "Staging calendar unavailable");
     dirty = await saveCalendar(db, user, d, row.channel_id);
   }

@@ -116,6 +116,7 @@ export interface CredentialValidationResult {
  */
 export interface OtaConnectivityAdapter {
   readonly revisionAcknowledgements?: boolean;
+  readonly supportsCalendarEdits?: boolean;
   readonly providerId: string;
   readonly displayName: string;
   readonly providerKind:

@@ -22,27 +22,51 @@ Each replay returned duplicate_ignored. A separate transaction found exactly one
 
 ### Internal regression
 
-18 targeted tests passed across the staging adapter, workflow, S4 foundation and offline certification suite. These are separate from remote evidence.
+The earlier 18 targeted tests passed across the staging adapter, workflow, S4 foundation and offline certification suite. These are separate from remote evidence.
 
-### Certification run sheet
+### Certification submission checklist
 
-The [current procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) specifies Test Property - (Provider Name), USD, Twin and Double with two occupants and four plan combinations. The owner approved StayPunch360 Certification Hotel in USD alongside StayPunch360 Test Resort in INR. Record the difference from the suggested naming convention. The isolated read-only check must succeed before provisioning. The resort one-day calendar check is separate from certification.
+Use the [official PMS procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) and [submission form](https://forms.gle/xA8F3eSYBPBd8apYA). No submission or approval yet. All times below are UTC on 2026-12-30.
 
-Trigger from the PMS UI. For each operation record the UTC time, scenario, sanitized method/path, changed dates and values, status, task IDs, warning count and readback. Exclude keys, headers, guest details and raw payloads. Preserve failures and distinguish partial acceptance. Sections 5, 6 and 11 have staging evidence above. Full certification requires PMS UI reproduction and Channex review.
+[UI run 52799125777](https://github.com/pradeep5849/Staypunch/actions/runs/52799125777) signed into a disposable PMS tenant as a verified property owner. Chromium used the normal Channels screen, its full sync control and bulk calendar editor. Changes went through channel-ari-sync, the commercial rules and inventory snapshot, transactional outbox and channel-outbox-process. The browser did not receive the provider key. See [browser inputs](../../scripts/channel-ui-check.mjs) for exact dates and field combinations. All ten saves received PMS HTTP 200. The adapter required successful provider HTTP responses, task UUIDs and no row errors or warnings. These are sanitized receipt fields, not raw response bodies. The run failed its section 1 comparison.
 
-1. Full data update.
-2. Single date and single rate.
-3. Single date and multiple rates.
-4. Multiple dates and rates.
-5. Minimum stay.
-6. Stop sell.
-7. Multiple restrictions.
-8. Half-year update.
-9. Single-date availability.
-10. Multiple-date availability.
-11. Synthetic booking creation, modification and cancellation. Confirm commit before ACK, duplicate replay and inventory release. Use only a free isolated staging facility.
-12. Rate limits and retry behavior.
-13. Update logic including UI-triggered dirty ranges.
-14. Extra notes and unsupported cases.
+| Section | UTC      | UI operation and staging readback                                                                                                                 | Channex task IDs                                                           |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1       | 17:10:07 | Jan 1 2027 through May 14 2028. POST availability then restrictions for both rooms and four plans. Two accepted tasks. Incomplete readback below. | 377c36c6-8874-4349-9f0b-cf4e47c045c1, 7e18969c-4db5-4ff6-ac8d-99c683a921f6 |
+| 2       | 17:10:24 | Twin BAR Nov 22 USD 333. One rate-day matched.                                                                                                    | d0d1df99-d581-4051-815a-c35061f80ae2                                       |
+| 3       | 17:10:30 | Nov 21, 25, 29 prices 333, 444 and 456.23. Three matched.                                                                                         | 64287ddc-d562-473a-b95a-06cf66cfa538                                       |
+| 4       | 17:10:36 | Three November ranges at 241, 312.66 and 111. All 37 matched.                                                                                     | 54cee5bc-a860-4fa9-992a-550d64c249b6                                       |
+| 5       | 17:10:41 | Arrival minimum 3, 2 and 5. Three matched.                                                                                                        | 9e2fcd16-3b5e-4972-b0b7-9cfad66f8314                                       |
+| 6       | 17:10:47 | Stop sell Nov 14, 16 and 20. Three matched.                                                                                                       | 45f0299e-d765-40ac-8168-43860f8f2d6f                                       |
+| 7       | 17:10:54 | Four ranges with CTA, CTD, maximum and minimum stays. All 42 matched.                                                                             | 911c05ab-6b0c-4d72-963d-52eaaf6c5c6a                                       |
+| 8       | 17:10:59 | May 1 through Dec 1. BAR 432 and 342 plus restrictions. All 430 matched.                                                                          | 13608861-b91c-4fb9-bb8b-8af5d48ec898                                       |
+| 9       | 17:11:05 | Twin Nov 21 seven rooms, Double Nov 25 zero. Both stock values matched.                                                                           | f9487c5d-60ea-454c-ae7c-c2c89b6f17e8                                       |
+| 10      | 17:11:11 | Twin Nov 10–16 three rooms, Double Nov 17–24 four. All 15 room-days matched.                                                                      | b123a71e-c448-493a-8bc0-d7ef909d4c1d                                       |
 
-Submit evidence only after review. A successful internal run does not grant certification. Channex reviews the live PMS UI and decides approval.
+Sections 2–8 each used one restrictions task. Sections 9–10 each used one availability task. [GET-only reconciliation](https://github.com/pradeep5849/Staypunch/actions/runs/52799712025) checked five 100-day windows against the [compacted final PMS outbox](../../scripts/hotel-calendar-expected.csv) from equivalent local browser saves. All ten GETs returned 200. 1,990 of 2,000 plan-days matched all fields. Both rooms and all plans lacked May 13–14, 2028. Both Double plans returned stop sell true on Nov 25 at zero stock where PMS had false. Do not silently discard those differences or overwrite the zero allotment. Check the provider's effective stop sell convention and visible window. The next recovery run starts on the property date instead of two days ahead. Respect the 24-hour full-sync interval. Preserve the original receipts.
+
+11. Booking receipt. See the three CRS revision IDs above. This was a real API lifecycle on the resort. Confirm acceptance of the CRS API alternative with Channex. PMS reservation creation, check-in and checkout are separately exercised by tests/e2e/s2-booking-pms.spec.ts. This does not establish staff editing of OTA bookings.
+12. Rate limits. The single-process governor allows 10 availability and 10 restriction calls per property per minute with two slots reserved in each bucket. The UI run used 3 and 8 respectively across 65 seconds. Retryable 429 and 5xx responses use queued exponential backoff starting at 30 seconds and capped at one hour. Tests cover the classification. No deliberate provider flooding. Coordinate limits across processes before scaling.
+13. Update logic. Bulk saves queue only affected plan-days and route them through the worker. No periodic full sync. Use off-peak recovery at most once per 24 hours. Verify worker scheduling and recovery in the intended runtime before launch.
+14. Extra notes. Arrival minimum only. Stop sell, CTA, CTD, maximum stay and multiple plans per room are supported on the tested calendar. The USD route is ARI-only. The INR booking importer is limited to a single adult-only cottage. No card data is required. Owner must supply an accurate PCI status and any service provider details.
+
+- [x] Reuse pinned synthetic IDs. Disclose the approved name StayPunch360 Certification Hotel instead of Test Property - (Provider Name). USD, hotel, Asia/Kolkata, Twin and Double with two occupants and four mapped plans.
+- [ ] Resolve section 1 exceptions and verify the entire recovery horizon. Confirm the naming and booking evidence with Channex.
+- [x] Verify real signed delivery and retries on a temporary endpoint.
+- [ ] Confirm the PCI answer.
+- [ ] Owner reviews the evidence and submits the form. Arrange the live screenshare with Channex for ad-hoc PMS changes, queue, retry and mapping review. Record their decision separately.
+
+### Signed staging callback
+
+[Run 52800614909](https://github.com/pradeep5849/Staypunch/actions/runs/52800614909) on December 30, 2026 used the existing synthetic resort and a new synthetic booking strictly for event delivery. A short-lived HTTPS tunnel forwarded only a random POST path to the actual application handler. No PMS pages or database ports were exposed. Earlier addresses failed validation or reachability and produced no certification evidence.
+
+| UTC         | Provider or application evidence                                                                                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 17:17:49    | Channex test API HTTP 200 reported delivery HTTP 401 for the unsigned request.                                                                                                                                             |
+| 17:17:50    | Created property webhook and signing key, both HTTP 201. Activated signed booking events HTTP 200. CRS booking POST HTTP 200.                                                                                              |
+| 17:17:52    | HMAC passed on the raw request. Revision 4f82a176-da56-45e8-be76-d908115da7a9 persisted. The test bridge deliberately returned 503 after the handler committed.                                                            |
+| 17:19:29    | Provider redelivery of the same revision passed HMAC and returned 200. A separate database transaction found exactly one confirmed reservation and one pending ACK with that revision ID.                                  |
+| 17:19:33    | The revision was still in the provider feed before the ACK. Worker returned the matching revision ID and GET confirmed an empty feed. CRS cancellation PUT returned HTTP 200.                                              |
+| 17:19:34–38 | Signed cancellation 2e6933ff-cb43-41fa-8ee9-96b8070d1fb9 returned 200. Confirmed one cancelled reservation and one pending ACK, then matching ACK and empty feed. DELETE webhook and DELETE signing key both returned 200. |
+
+The tunnel and disposable database were removed. No production deployment or migration was needed. Do not replay these bookings. Offline checks separately cover tampered bodies, expired signatures and key rollover. The targeted Channex and blueprint suites passed 17 tests including new coverage of room-specific USD pricing, mapping isolation and validation of bulk edits.

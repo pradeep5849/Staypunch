@@ -90,8 +90,17 @@ try {
   await page.waitForURL(/\/app/);
   stage = 1;
   await page.goto("/app/channels");
-  await page.locator("#s4-h-start").fill("2027-01-01");
-  await page.locator("#s4-h-end").fill("2028-05-14");
+  const start = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const end = new Date(Date.parse(start + "T00:00:00Z") + 499 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  await page.locator("#s4-h-start").fill(start);
+  await page.locator("#s4-h-end").fill(end);
   await submit(/Sync ARI & process outbox/, 2);
   for (const rows of cases) {
     stage++;

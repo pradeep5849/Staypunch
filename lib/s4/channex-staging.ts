@@ -239,6 +239,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
   readonly displayName = "Channex staging only";
   readonly supportedChannels = ["booking-com"];
   readonly revisionAcknowledgements = true;
+  readonly supportsCalendarEdits = true;
   private readonly binding: Binding;
   constructor(
     private readonly client: StagingClient,
@@ -249,14 +250,15 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
   discoverCapabilities() {
     return {
       supportsAri: true,
-      supportsReservations: true,
-      supportsModifications: true,
-      supportsCancellations: true,
+      supportsReservations: !this.binding.hotelRates,
+      supportsModifications: !this.binding.hotelRates,
+      supportsCancellations: !this.binding.hotelRates,
       supportsWebhooks: Boolean(
+        !this.binding.hotelRates &&
         process.env.CHANNEX_STAGING_WEBHOOK_SECRET &&
         process.env.CHANNEX_STAGING_ACTOR_ID,
       ),
-      supportsPolling: true,
+      supportsPolling: !this.binding.hotelRates,
       supportsContentSync: false,
       supportsMessaging: false,
       supportsPayouts: false,
@@ -525,9 +527,9 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
       date.parse(end);
     const matrix = <T extends z.ZodType>(cell: T) =>
       z.object({ data: z.record(uuid, z.record(date, cell)) });
-    const availability = matrix(z.number().int()).parse(
+    const byRoom = matrix(z.number().int()).parse(
       await this.client.request("availability" + query),
-    ).data[b.room];
+    ).data;
     const restrictions = matrix(
       z.object({ rate: money, stop_sell: z.boolean() }),
     ).parse(
@@ -537,12 +539,14 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
     ).data;
     const records: ExtranetAriRecord[] = [];
     for (const externalRateId of Object.keys(b.plans)) {
+      const externalRoomId = b.hotelRates?.[externalRateId]?.room ?? b.room;
+      const availability = byRoom[externalRoomId];
       for (const [stayDate, v] of Object.entries(
         restrictions[externalRateId] ?? {},
       )) {
         ensure(availability?.[stayDate] !== undefined);
         records.push({
-          externalRoomId: b.room,
+          externalRoomId,
           externalRateId,
           stayDate,
           availableUnits: availability[stayDate],

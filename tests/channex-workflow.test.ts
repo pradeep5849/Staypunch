@@ -59,3 +59,8 @@ test("offline authentication probe rejects missing configuration, wrong status a
     );
   }
 });
+test("CRS ingestion only reads revisions", () => {
+  const script = readFileSync("scripts/channex-lifecycle.ts", "utf8");
+  assert.doesNotMatch(script, /bookings\?/);
+  assert.match(script, /booking_revisions\/feed/);
+});

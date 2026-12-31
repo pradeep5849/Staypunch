@@ -1,3 +1,9 @@
+import {
+  legJournal,
+  pauseStaging,
+  reserveStaging,
+  retryAfterSeconds,
+} from "./staging-coordination";
 import { containsCardData } from "../card-boundary";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -51,7 +57,11 @@ export const bindingSchema = z.object({
 });
 type Binding = z.infer<typeof bindingSchema>;
 export class Failure extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly retryAfter = 0,
+    readonly uncertain = false,
+  ) {
     super("Channex staging request failed");
   }
 }
@@ -78,14 +88,17 @@ const page = z.object({
 });
 export class StagingClient {
   #key: () => string;
-  constructor(key: () => string) {
+  constructor(
+    key: () => string,
+    readonly coordinated = false,
+  ) {
     this.#key = key;
   }
   async request(path: string, body?: unknown, property = "setup") {
     // No PCI proxy, card retrieval, virtual card or arbitrary subresource.
     const endpoint = path.split("?")[0];
     if (
-      !/^(?:properties(?:\/[0-9a-f-]{36})?|room_types|rate_plans|availability|restrictions|applications(?:\/(?:installed|install))?|bookings|booking_revisions\/(?:feed|[0-9a-f-]{36}(?:\/ack)?))$/i.test(
+      !/^(?:properties(?:\/[0-9a-f-]{36})?|room_types|rate_plans|availability|restrictions|applications(?:\/(?:installed|install))?|booking_revisions\/(?:feed|[0-9a-f-]{36}(?:\/ack)?))$/i.test(
         endpoint,
       ) ||
       /card|guarantee|pci|vcc|%/i.test(path)
@@ -109,6 +122,10 @@ export class StagingClient {
       }).allowed
     )
       throw new Failure(429);
+    if (this.coordinated) {
+      const wait = await reserveStaging(bucket, property);
+      if (wait) throw new Failure(429, wait);
+    }
     const key = this.#key();
     if (!key?.trim()) throw new Failure(401);
     try {
@@ -120,13 +137,19 @@ export class StagingClient {
         headers: { "user-api-key": key, "Content-Type": "application/json" },
         body: body ? JSON.stringify(body) : undefined,
       });
-      if (!r.ok) throw new Failure(r.status);
+      if (!r.ok) {
+        const seconds =
+          retryAfterSeconds(r.headers.get("retry-after")) ||
+          (r.status === 429 ? 30 : 0);
+        if (seconds && this.coordinated) await pauseStaging(seconds);
+        throw new Failure(r.status, seconds);
+      }
       const result: unknown = await r.json();
       if (endpoint.startsWith("booking") && containsCardData(result))
         throw new Failure(422);
       return result;
     } catch (e) {
-      throw e instanceof Failure ? e : new Failure(503);
+      throw e instanceof Failure ? e : new Failure(503, 0, !!body);
     }
   }
   async verify(id: string, hotel = false) {
@@ -328,6 +351,7 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
         providerMessageId: null,
         httpStatus,
         retryable: httpStatus === 429 || httpStatus >= 500,
+        retryAfterSeconds: e instanceof Failure ? e.retryAfter : 0,
         errorCode: "STAGING_REJECTED",
         latencyMs: Date.now() - start,
       };
@@ -419,10 +443,29 @@ export class ChannexStagingAdapter implements OtaConnectivityAdapter {
           (batch.scope === "restrictions" && path !== "restrictions")
         )
           continue;
-        const result = stagingReceipt.parse(
-          await this.client.request(path, { values }, property_id),
-        );
-        ids.push(...result.data.map((t) => t.id));
+        const journal = this.client.coordinated
+          ? legJournal(c.routeId, batch.idempotencyKey, path)
+          : null;
+        const prior = await journal?.last();
+        if (prior) {
+          ids.push(prior);
+          continue;
+        }
+        await journal?.record("started");
+        try {
+          const result = stagingReceipt.parse(
+            await this.client.request(path, { values }, property_id),
+          );
+          const receipt = result.data.map((t) => t.id).join(",");
+          await journal?.record("accepted", receipt);
+          ids.push(receipt);
+        } catch (error) {
+          if (journal && error instanceof Failure) {
+            if (error.uncertain) throw new Failure(409);
+            await journal.record("rejected");
+          }
+          throw error;
+        }
       }
       return ids.join(",");
     });

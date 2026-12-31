@@ -597,15 +597,6 @@ async function lifecycle() {
   stage = "booking preflight";
   let pending = await feed();
   let bookingId = pending[0]?.attributes.booking_id;
-  if (!bookingId) {
-    const result = z
-      .object({
-        data: z.array(z.unknown()),
-        meta: z.object({ total: z.literal(0) }),
-      })
-      .parse(await api.request("bookings?filter[property_id]=" + property));
-    assert.equal(result.data.length, 0);
-  }
   const poll = () =>
     transaction(actor.id, (db) =>
       pollRouteReservations(db, actor, propertyId, routeId),

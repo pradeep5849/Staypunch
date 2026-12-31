@@ -506,6 +506,10 @@ export async function enqueueAriHorizonSync(
   rawInput: unknown,
 ) {
   const d = ariSyncSchema.parse(rawInput);
+  // Serialize snapshots before allocating outbox IDs, including concurrent edits.
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+    "ari:" + d.routeId,
+  ]);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
   if (!["active_sandbox", "sandbox_testing"].includes(row.route_status)) {
     throw new HttpError(
@@ -577,6 +581,18 @@ export async function enqueueAriHorizonSync(
     };
   }
 
+  if (
+    ctx.connectivityProviderId === "channex-staging" &&
+    d.operationType === "ari_full_sync"
+  ) {
+    const recent = await db.query(
+      `SELECT 1 FROM channel_sync_outbox WHERE property_id=$1 AND route_id=$2 AND operation_type='ari_full_sync'
+      AND (status IN ('pending','retry_scheduled','processing') OR greatest(created_at,processed_at,updated_at)>clock_timestamp()-interval '24 hours') LIMIT 1`,
+      [d.propertyId, d.routeId],
+    );
+    if (recent.rowCount)
+      throw new HttpError(409, "Full sync pending or within 24 hours");
+  }
   const inserted = (
     await db.query(
       `INSERT INTO channel_sync_outbox(
@@ -705,10 +721,16 @@ export async function processChannelSyncOutbox(
     }>(
       `SELECT id, route_id, channel_id, connectivity_provider_id,
               operation_type, payload, attempt_count, max_attempts
-       FROM channel_sync_outbox
+       FROM channel_sync_outbox q
        WHERE property_id=$1
          AND ($2::uuid IS NULL OR route_id=$2::uuid)
          AND status IN ('pending','retry_scheduled')
+         AND (q.connectivity_provider_id<>'channex-staging' OR q.operation_type IN ('reservation_ack','content_sync') OR NOT EXISTS (
+           SELECT 1 FROM channel_sync_outbox earlier
+           WHERE earlier.property_id=q.property_id AND earlier.route_id=q.route_id AND earlier.id<q.id
+           AND earlier.operation_type NOT IN ('reservation_ack','content_sync')
+           AND earlier.status IN ('pending','retry_scheduled','processing')
+         ))
          AND next_retry_at <= $3::timestamptz
        ORDER BY id ASC
        LIMIT $4
@@ -792,9 +814,13 @@ export async function processChannelSyncOutbox(
       const shouldDeadLetter =
         !res.retryable || nextAttempt >= item.max_attempts;
       const newStatus = shouldDeadLetter ? "dead_letter" : "retry_scheduled";
-      const backoffSec = computeRetryBackoffSeconds(nextAttempt);
+      const backoffSec = Math.max(
+        computeRetryBackoffSeconds(nextAttempt),
+        res.retryAfterSeconds ?? 0,
+      );
       const nextRetryIso = new Date(
-        nowUtc.getTime() + backoffSec * 1000,
+        Math.max(nowUtc.getTime(), res.retryAfterSeconds ? Date.now() : 0) +
+          backoffSec * 1000,
       ).toISOString();
 
       await db.query(
@@ -868,6 +894,10 @@ export async function replayDeadLetterItem(
        SET status='pending', attempt_count=0, next_retry_at=now(),
            last_error_code=NULL, last_error_message=NULL
        WHERE id=$1 AND property_id=$2 AND status='dead_letter'
+       AND (connectivity_provider_id<>'channex-staging' OR operation_type IN ('reservation_ack','content_sync') OR NOT EXISTS (
+         SELECT 1 FROM channel_sync_outbox newer WHERE newer.property_id=$2 AND newer.route_id=channel_sync_outbox.route_id
+         AND newer.id>$1 AND newer.operation_type NOT IN ('reservation_ack','content_sync')
+       ))
        RETURNING *`,
       [outboxId, propertyId],
     )

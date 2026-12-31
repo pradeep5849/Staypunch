@@ -49,6 +49,7 @@ export interface AdapterDispatchResult {
   httpStatus: number;
   latencyMs: number;
   retryable: boolean;
+  retryAfterSeconds?: number;
   errorCode?: string;
   errorMessage?: string;
 }

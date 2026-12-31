@@ -147,7 +147,7 @@ export async function resolveRouteAdapter(
           encryptionTag: cred.encryption_tag,
         }).apiKey;
       throw disabled();
-    }),
+    }, true),
     binding,
   );
 }

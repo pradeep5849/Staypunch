@@ -417,3 +417,30 @@ test("calendar validation refuses mixed stock and rate changes, empty edits and 
     true,
   );
 });
+
+test("staging read contract excludes legacy booking list and detail", async (t) => {
+  const http = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({}),
+  );
+  for (const path of [
+    "bookings",
+    "bookings?filter[property_id]=" + ctx.externalPropertyId,
+    "bookings/" + randomUUID(),
+  ])
+    await assert.rejects(client.request(path));
+  assert.equal(http.mock.callCount(), 0);
+});
+test("dispatch preserves Retry-After delay without response bodies", async (t) => {
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async () =>
+      new Response("private", {
+        status: 429,
+        headers: { "Retry-After": "188" },
+      }),
+  );
+  const res = await adapter.pushAriUpdate(ctx, batch);
+  assert.equal(res.retryAfterSeconds, 188);
+  assert.equal(res.retryable, true);
+});

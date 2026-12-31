@@ -73,6 +73,7 @@ export async function stagingAdmin(
   );
   const api = new StagingClient(
     () => process.env.CHANNEX_STAGING_API_KEY || "",
+    true,
   );
   const list = async (path: string) => {
     const result = collection.parse(await api.request(path));

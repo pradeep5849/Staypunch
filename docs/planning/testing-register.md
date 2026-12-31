@@ -65,7 +65,16 @@ Sections 2–8 each used one restrictions task. Sections 9–10 each used one av
 
 **Separate stock observation.** On November 25, 2027 Double inventory was zero with both BAR and breakfast stop-sells true. Both were false on November 24 and 26 at stock four. Twin stock was eight and both plans were open on all three dates. The earlier section 9 operation updated availability only. The readback establishes correlation only. Do not normalize away a stop-sell difference or use these dates as expected Section 1 data.
 
-**Single recovery procedure.** Use the feature branch marker `Verify Channex Section 1 only` once after the interval. The browser performs a single normal PMS full sync. Match both validated task receipts to the exact newly inserted outbox ID, idempotency key and payload hash. Use the saved batch and its hotel-local dates for five 100-day GET windows. Require all 1,000 room-days and 2,000 plan-days, with no missing rows or mismatches. Only GET retries are permitted. No historical CSV, catalogue mutations or later staff scenarios. A recovery is pending until the fresh run has evidence. Retain [earlier regression evidence](https://github.com/pradeep5849/Staypunch/actions/runs/52902581839).
+**Single recovery procedure.** Use the feature branch marker `Verify Channex Section 1 only` once after the interval. The browser performs a single normal PMS full sync. Match both validated task receipts to the exact newly inserted outbox ID, idempotency key and payload hash. Use the saved batch and its hotel-local dates for five 100-day GET windows. Require all 1,000 room-days and 2,000 plan-days, with no missing rows or mismatches. Only GET retries are permitted. No historical CSV, catalogue mutations or later staff scenarios. Retain [earlier regression evidence](https://github.com/pradeep5849/Staypunch/actions/runs/52902581839).
+
+### Section 1 staging verification passed on December 31, 2026
+
+[Run 53006907988](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) on `bb03bb3` passed the cooldown check and performed one staff UI full sync. The runner recorded acceptance at `2026-12-31T17:19:04.121Z` (22:49:04.121 IST), over 24 hours after the previous receipt pair. The existing USD certification hotel reported Asia/Kolkata and `state_length=500`. The inclusive window was 2026-12-31 through 2028-05-13.
+
+- Task receipts were `0f5481b8-100a-47c9-a91a-4104c48ecbfa` and `d61d7f8f-5b5c-4e1a-8b62-b9eff0a709ce`.
+- The verifier matched exactly one successful first-attempt outbox row (disposable ID `1`) by property, route, key, receipts, dates and payload SHA-256 `851806ad26680745b1c437e690b94ac3c3acd8fb850413bfd92a8f1e1241954d`.
+- Five consecutive 100-day availability and restriction readbacks each matched 200 room-days and 400 plan-days on the first comparison. Both rooms and all four plans matched the fresh batch across 1,000 room-days and 2,000 plan-days. Zero discrepancies. No CSV or Sections 2–10 reruns.
+- The earlier two zero-stock stop-sell differences remain a separate historical observation. This run does not establish their cause. PostgreSQL cleanup passed. Channex approval remains pending.
 
 ### Signed staging callback
 

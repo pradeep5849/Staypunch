@@ -1,89 +1,65 @@
-// Read only. Expected ranges came from the disposable PMS outbox after
-// the same ten browser saves. Later edits supersede the original full sync.
+// Read-only diagnostics, independent of the Section 1 acceptance check.
 import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
+import { strict as assert } from "node:assert";
 const { hotel } = JSON.parse(
-  readFileSync("scripts/channex-fixtures.json", "utf8"),
+  readFileSync(new URL("./channex-fixtures.json", import.meta.url), "utf8"),
 );
-const ranges = readFileSync("scripts/hotel-calendar-expected.csv", "utf8")
-  .trim()
-  .split("\n")
-  .slice(1)
-  .map((r) => r.split(","));
-const fields =
-  "rate,min_stay_arrival,max_stay,closed_to_arrival,closed_to_departure,stop_sell";
-const day = (i) =>
-  new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
-async function get(path, a, b) {
-  const r = await fetch(
-    "https://staging.channex.io/api/v1/" +
-      path +
-      "?filter[property_id]=" +
-      hotel.property +
-      "&filter[date][gte]=" +
-      day(a) +
-      "&filter[date][lte]=" +
-      day(b) +
-      (path === "restrictions" ? "&filter[restrictions]=" + fields : ""),
-    {
-      redirect: "error",
-      signal: AbortSignal.timeout(15000),
-      headers: { "user-api-key": process.env.CHANNEX_STAGING_API_KEY },
-    },
-  );
-  console.log("UI evidence GET", path, day(a), r.status);
-  assert(r.ok);
-  return (await r.json()).data;
+async function get(path) {
+  const response = await fetch("https://staging.channex.io/api/v1/" + path, {
+    headers: { "user-api-key": process.env.CHANNEX_STAGING_API_KEY },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
+  console.log("Diagnostic GET", path.split(/[/?]/)[0], response.status);
+  assert(response.ok);
+  return (await response.json()).data;
 }
 try {
-  for (let start = 0; start < 500; start += 100) {
-    const stock = await get("availability", start, start + 99),
-      rates = await get("restrictions", start, start + 99);
-    const errors = new Map();
-    for (let i = start; i < start + 100; i++)
-      for (const room of hotel.rooms)
-        for (const plan of [room.base, room.breakfast]) {
-          const d = day(i);
-          const row = ranges.find(
-            ([a, b, id]) => d >= a && d <= b && id === plan,
-          );
-          assert(row);
-          const actual = rates[plan]?.[d];
-          const values = [
-            stock[room.room]?.[d],
-            Number(actual?.rate),
-            ...fields
-              .split(",")
-              .slice(1)
-              .map((k) => actual?.[k]),
-          ];
-          values.forEach((v, j) => {
-            if (String(v) !== row[j + 3]) {
-              const k = ("availability," + fields).split(",")[j];
-              if (!errors.has(k))
-                console.log(
-                  "UI evidence first difference",
-                  k,
-                  d,
-                  row[j + 3],
-                  typeof v === "number" || typeof v === "boolean"
-                    ? v
-                    : "missing",
-                );
-              errors.set(k, 1 + (errors.get(k) || 0));
-            }
-          });
-        }
-    console.log(
-      "UI evidence",
-      day(start),
-      day(start + 99),
-      "400 checks",
-      JSON.stringify(Object.fromEntries(errors)),
-    );
-    if (errors.size) process.exitCode = 1;
+  const p = await get("properties/" + hotel.property);
+  assert(
+    p.id === hotel.property &&
+      p.attributes.title === "StayPunch360 Certification Hotel" &&
+      p.attributes.currency === "USD",
+  );
+  const { timezone, settings } = p.attributes;
+  assert(timezone === "Asia/Kolkata");
+  console.log(
+    "Hotel timezone",
+    timezone,
+    "state_length",
+    Number(settings?.state_length),
+  );
+  const query =
+    "?filter[property_id]=" +
+    hotel.property +
+    "&filter[date][gte]=2027-11-24&filter[date][lte]=2027-11-26";
+  const stock = await get("availability" + query);
+  const rates = await get(
+    "restrictions" + query + "&filter[restrictions]=stop_sell",
+  );
+  for (const [i, room] of hotel.rooms.entries()) {
+    for (const day of ["2027-11-24", "2027-11-25", "2027-11-26"]) {
+      const units = stock[room.room]?.[day];
+      const stops = [room.base, room.breakfast].map(
+        (id) => rates[id]?.[day]?.stop_sell,
+      );
+      assert(
+        Number.isInteger(units) && stops.every((v) => typeof v === "boolean"),
+      );
+      console.log(
+        "Historical stock",
+        i ? "Double" : "Twin",
+        day,
+        units,
+        "BAR/BB stop_sell",
+        ...stops,
+      );
+    }
   }
+  assert(
+    Number.isInteger(settings.state_length) && settings.state_length >= 500,
+  );
 } catch {
-  console.error("UI stopped during GET");
+  console.error("Hotel diagnostic incomplete");
   process.exitCode = 1;
 }

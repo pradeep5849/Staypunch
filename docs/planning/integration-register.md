@@ -8,7 +8,7 @@ The simulator remains the default Channex test implementation. The staging adapt
 
 ### Payment boundary · BP-T09
 
-[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the owner’s Cashfree hosted-only policy and the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Direct card collection stays outside StayPunch360. No live PSP is enabled here. Do not request OTA cards, VCCs or PCI proxy access. Card-bearing events fail closed. No formal PCI claim. Require account-specific confirmation, vendor scope review and sandbox evidence before payment activation.
+[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Hotels use their own websites and gateway accounts, such as Cashfree, with direct settlement to the hotel. OTA arrangements remain with the OTA. StayPunch360 records business events without custody or movement of guest funds. SaaS invoices and dunning are separate. Disable raw card delivery, PCI proxy and VCC retrieval. Written Channex confirmation remains pending. No certification or exemption claimed.
 
 ### Branch-only verification
 

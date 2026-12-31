@@ -18,6 +18,10 @@ The owner authorized the repository Actions secret on the feature branch. The st
 
 A clean receipt can omit warnings. Require a nonempty list of task UUIDs, reject errors or warnings even alongside accepted tasks and confirm resulting values by GET. Distinguish arrival minimum from through-stay minimum. See [testing register](testing-register.md).
 
+### Section 1 verification
+
+The [read-only preflight](testing-register.md#section-1-recovery-preflight) confirmed a 500-day inventory window and Asia/Kolkata. Use only the current hotel date through day 499 inclusive. Match the new outbox and both receipts before comparing all room and rate mappings. The zero-stock diagnostic is independent.
+
 ### Staff calendar
 
 On the mapped staging route use Channels → Bulk edit channel calendar. Prices use the displayed currency, allotments cap ledger stock and blank fields preserve existing settings. The channel calendar stores dated overrides and enqueues mapped changes in the same transaction. The browser triggers the worker after commit. Check task IDs and provider readbacks separately. The USD per-room binding maps each plan to its own room and unit count. Booking ingestion remains scoped to the INR resort. [Section evidence and submission checklist](testing-register.md#certification-submission-checklist).

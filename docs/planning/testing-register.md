@@ -57,6 +57,16 @@ Sections 2–8 each used one restrictions task. Sections 9–10 each used one av
 - [ ] Obtain account-specific no-card confirmation from Channex.
 - [ ] Owner reviews the evidence and submits the form. Arrange the live screenshare with Channex for ad-hoc PMS changes, queue, retry and mapping review. Record their decision separately.
 
+### Section 1 recovery preflight
+
+[Original UI receipts](https://github.com/pradeep5849/Staypunch/actions/runs/52799125777) appeared together on December 30 at 17:10:07.3705553 UTC. The runner timestamp is the latest recorded evidence of acceptance in this branch. No later full-sync attempt appeared in workflow history at the December 31 check. Never trigger before December 31 at 17:10:08 UTC (22:40:08 IST). Recheck history before execution. A provider-side task outside the branch would require a new cutoff.
+
+[Read-only diagnostic](https://github.com/pradeep5849/Staypunch/actions/runs/52956469896) confirmed Asia/Kolkata and state_length 500 for the existing USD hotel. The previous window began two days after the hotel date. Its missing final two days fell beyond the 500-day window starting on the hotel date. This is consistent with a horizon mismatch. No corrective write was made during preflight.
+
+**Separate stock observation.** On November 25, 2027 Double inventory was zero with both BAR and breakfast stop-sells true. Both were false on November 24 and 26 at stock four. Twin stock was eight and both plans were open on all three dates. The earlier section 9 operation updated availability only. The readback establishes correlation only. Do not normalize away a stop-sell difference or use these dates as expected Section 1 data.
+
+**Single recovery procedure.** Use the feature branch marker `Verify Channex Section 1 only` once after the interval. The browser performs a single normal PMS full sync. Match both validated task receipts to the exact newly inserted outbox ID, idempotency key and payload hash. Use the saved batch and its hotel-local dates for five 100-day GET windows. Require all 1,000 room-days and 2,000 plan-days, with no missing rows or mismatches. Only GET retries are permitted. No historical CSV, catalogue mutations or later staff scenarios. A recovery is pending until the fresh run has evidence. Retain [earlier regression evidence](https://github.com/pradeep5849/Staypunch/actions/runs/52902581839).
+
 ### Signed staging callback
 
 [Run 52800614909](https://github.com/pradeep5849/Staypunch/actions/runs/52800614909) on December 30, 2026 used the existing synthetic resort and a new synthetic booking strictly for event delivery. A short-lived HTTPS tunnel forwarded only a random POST path to the actual application handler. No PMS pages or database ports were exposed. Earlier addresses failed validation or reachability and produced no certification evidence.

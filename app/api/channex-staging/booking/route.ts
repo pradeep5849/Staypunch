@@ -1,3 +1,4 @@
+import { containsCardData } from "../../../../lib/card-boundary";
 import { z } from "zod";
 import { transaction } from "../../../../lib/db";
 import { propertyAccess, type Actor } from "../../../../lib/security";
@@ -47,6 +48,9 @@ export async function POST(request: Request) {
     const b = bindingSchema.parse(
       JSON.parse(process.env.CHANNEX_STAGING_BINDING || "null"),
     );
+    const notification = JSON.parse(raw.toString("utf8"));
+    if (containsCardData(notification))
+      return new Response(null, { status: 400 });
     const signal = z
       .object({
         event: z.literal("booking"),
@@ -56,7 +60,7 @@ export async function POST(request: Request) {
           revision_id: z.string().uuid(),
         }),
       })
-      .safeParse(JSON.parse(raw.toString("utf8")));
+      .safeParse(notification);
     if (!signal.success) return new Response(null, { status: 400 });
     const actorId = z
       .string()

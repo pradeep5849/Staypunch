@@ -1,4 +1,8 @@
 "use client";
+import {
+  containsCardData,
+  guardedWorkspaceResource,
+} from "../lib/card-boundary";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -67,6 +71,8 @@ async function postWorkspace(
   resource: string,
   payload: Record<string, unknown>,
 ) {
+  if (guardedWorkspaceResource(resource) && containsCardData(payload))
+    throw new Error("Remove payment card details before saving.");
   const res = await fetch(`/api/workspace/${resource}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

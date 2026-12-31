@@ -1,3 +1,4 @@
+import { containsCardData } from "../card-boundary";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type {
@@ -81,6 +82,16 @@ export class StagingClient {
     this.#key = key;
   }
   async request(path: string, body?: unknown, property = "setup") {
+    // No PCI proxy, card retrieval, virtual card or arbitrary subresource.
+    const endpoint = path.split("?")[0];
+    if (
+      !/^(?:properties(?:\/[0-9a-f-]{36})?|room_types|rate_plans|availability|restrictions|applications(?:\/(?:installed|install))?|bookings|booking_revisions\/(?:feed|[0-9a-f-]{36}(?:\/ack)?))$/i.test(
+        endpoint,
+      ) ||
+      /card|guarantee|pci|vcc|%/i.test(path)
+    )
+      throw new Failure(403);
+    if (body && containsCardData(body)) throw new Failure(422);
     const bucket = path.startsWith("booking_revisions")
       ? "booking_or_msg"
       : body && path === "availability"
@@ -110,7 +121,10 @@ export class StagingClient {
         body: body ? JSON.stringify(body) : undefined,
       });
       if (!r.ok) throw new Failure(r.status);
-      return (await r.json()) as unknown;
+      const result: unknown = await r.json();
+      if (endpoint.startsWith("booking") && containsCardData(result))
+        throw new Failure(422);
+      return result;
     } catch (e) {
       throw e instanceof Failure ? e : new Failure(503);
     }

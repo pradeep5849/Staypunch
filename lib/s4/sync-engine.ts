@@ -1,3 +1,4 @@
+import { containsCardData } from "../card-boundary";
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -30,10 +31,7 @@ import {
   applyChannelCommercialRule,
   getRouteMappingWarnings,
 } from "./connectivity-foundation";
-import {
-  decryptProviderCredential,
-  sanitizeExternalPayload,
-} from "./credential-vault";
+import { decryptProviderCredential } from "./credential-vault";
 
 const isoDate = z
   .string()
@@ -909,10 +907,15 @@ async function recordInboundWebhookLog(
       | "rejected"
       | "pending_reconciliation";
     canonicalReservationId: string | null;
-    rawPayload: unknown;
   },
 ) {
-  const sanitized = sanitizeExternalPayload(params.rawPayload);
+  // Only identifiers needed for reconciliation belong in the durable audit.
+  const sanitized = {
+    eventId: params.externalEventId,
+    reservationId: params.externalReservationId,
+    revision: params.externalRevisionSeq,
+    type: params.eventType,
+  };
   return (
     await db.query(
       `INSERT INTO channel_inbound_webhooks(
@@ -1041,6 +1044,8 @@ export async function ingestInboundChannelEvent(
 
   const parsedPayload =
     typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
+  if (containsCardData(parsedPayload))
+    throw new HttpError(400, "Card data is not accepted");
   const evt = adapter.parseInboundWebhook(ctx, parsedPayload);
 
   const queueAck = async (confirmation: string) => {
@@ -1122,7 +1127,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "stale_out_of_order_ignored",
       canonicalReservationId: existingRef.reservation_id,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "stale_out_of_order_ignored" as const,
@@ -1172,7 +1176,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "duplicate_ignored",
         canonicalReservationId: existingRef.reservation_id,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "duplicate_ignored" as const,
@@ -1195,7 +1198,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "pending_reconciliation",
         canonicalReservationId: null,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "pending_reconciliation" as const,
@@ -1313,7 +1315,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "applied",
         canonicalReservationId: created.reservation.id,
-        rawPayload: parsedPayload,
       });
 
       return {
@@ -1337,7 +1338,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "pending_reconciliation",
         canonicalReservationId: null,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "pending_reconciliation" as const,
@@ -1362,7 +1362,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "pending_reconciliation",
       canonicalReservationId: null,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "pending_reconciliation" as const,
@@ -1449,7 +1448,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "applied",
       canonicalReservationId: existingRef.reservation_id,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "applied" as const,
@@ -1496,7 +1494,6 @@ export async function ingestInboundChannelEvent(
     signatureVerified,
     outcome: "applied",
     canonicalReservationId: existingRef.reservation_id,
-    rawPayload: parsedPayload,
   });
   return {
     outcome: "applied" as const,

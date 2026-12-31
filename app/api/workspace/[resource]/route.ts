@@ -1,3 +1,7 @@
+import {
+  containsCardData,
+  guardedWorkspaceResource,
+} from "../../../../lib/card-boundary";
 import { enqueueEmail, accountLink } from "../../../../lib/email/messages";
 import { z } from "zod";
 import { transaction, audit } from "../../../../lib/db";
@@ -980,6 +984,16 @@ export async function POST(
     const u = await requireActor();
     const { resource } = await params;
     const body = await req.json();
+    if (guardedWorkspaceResource(resource) && containsCardData(body))
+      return Response.json(
+        { error: "Card data is not accepted" },
+        { status: 400 },
+      );
+    if (resource === "folio-line-items" && body?.metadata !== undefined)
+      return Response.json(
+        { error: "Folio metadata is server-managed" },
+        { status: 400 },
+      );
 
     if (resource === "brands") {
       const record = await transaction(u.id, (db) => createBrand(db, u, body));

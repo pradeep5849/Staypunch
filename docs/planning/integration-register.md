@@ -6,6 +6,10 @@
 
 The simulator remains the default Channex test implementation. The staging adapter is separate. The PMS owns inventory, pricing and reservations. The S1B ledger feeds inventory_calendar. The S4 mapping services associate external room and rate UUIDs with PMS categories and plans. The existing outbox handles retries and dead letters. Revision IDs identify events and acknowledgements, booking IDs identify reservations. Ingestion queues acknowledgements inside the save transaction. Dispatch must run after commit in a separate transaction. Do not replay a partially accepted batch until checking remote state.
 
+### Payment boundary · BP-T09
+
+[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the owner’s Cashfree hosted-only policy and the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Direct card collection stays outside StayPunch360. No live PSP is enabled here. Do not request OTA cards, VCCs or PCI proxy access. Card-bearing events fail closed. No formal PCI claim. Require account-specific confirmation, vendor scope review and sandbox evidence before payment activation.
+
 ### Branch-only verification
 
 [Read-only reconciliation](https://github.com/pradeep5849/Staypunch/actions/runs/52790709817) matched the exact titles, currencies, timezone and parent relationships. [Fixture IDs](../../scripts/channex-fixtures.json) were committed in 75c9fd7 before writing. Resort rooms[0] is Cottages. Hotel rooms[0] is Twin Room and rooms[1] is Double Room. Each entry includes the base and breakfast plan UUIDs. No replacement properties were created.

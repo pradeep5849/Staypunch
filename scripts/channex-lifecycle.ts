@@ -495,6 +495,24 @@ async function lifecycle() {
       },
     );
   }
+  // The acknowledged CRS fixture disappears from the feed. Never infer
+  // permission to create another booking from an empty feed.
+  stage = "original CRS revision preflight";
+  if (code === "SP360-76-01") {
+    const original = summary.parse(
+      (
+        (await api.request(
+          "booking_revisions/8df20294-34b8-46fc-a0a3-3d00808b7077",
+        )) as { data: unknown }
+      ).data,
+    );
+    assert.equal(
+      original.attributes.booking_id,
+      "5fe8810b-254e-4c7d-87e9-86edca3f55fd",
+    );
+    console.log("Original CRS fixture already exists. No replay.");
+    return;
+  }
   stage = "restriction receipt";
   const day = "2027-02-13";
   const receipt = stagingReceipt.parse(

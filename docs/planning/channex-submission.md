@@ -1,6 +1,6 @@
 # StayPunch360 | Channex PMS certification worksheet
 
-**Draft for owner review · Staging only · 31 December 2026**  
+**Draft for owner review · Staging only · 31 December 2026**
 [Official procedure](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) · [Certification form](https://forms.gle/xA8F3eSYBPBd8apYA) · [Rate limits](https://docs.channex.io/api-v.1-documentation/rate-limits) · [PCI guide](https://docs.channex.io/guides/guide-to-pci)
 
 ## Submission order

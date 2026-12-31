@@ -6,6 +6,7 @@ import { Pool } from "pg";
 import { databaseConfig } from "../../lib/database-config";
 import { recoverOnce } from "../../lib/s4/staging-recovery";
 import {
+  pauseStaging,
   legJournal,
   reserveStaging,
   retryAfterSeconds,
@@ -181,4 +182,13 @@ test("browserless recovery retains partial receipts, orders delayed edits and dr
   await recoverOnce();
   assert.deepEqual(sent, ["stock", "100", revisionId, "100", "200"]);
   assert.equal((await recoverOnce())?.processedCount, 0);
+  await pauseStaging(125);
+  try {
+    await pauseStaging(1);
+    assert.ok((await reserveStaging("ari_restrictions", randomUUID())) >= 120);
+  } finally {
+    await db.query(
+      "UPDATE rate_limits SET expires_at=now() WHERE key='channex:staging:cooldown'",
+    );
+  }
 });

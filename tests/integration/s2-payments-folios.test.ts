@@ -223,6 +223,38 @@ test(
       );
 
       // 4. Valid signed webhook + 10x duplicate replay produces EXACTLY ONE folio payment posting & ONE outbox event!
+      const blockedBody = JSON.stringify({
+        event: "payment.captured",
+        card: { cvv: "blocked-marker" },
+      });
+      await assert.rejects(
+        withActor(pool, tenantA.actor.id, (db) =>
+          processVerifiedPaymentEvent(
+            db,
+            tenantA.actor,
+            tenantA.propId,
+            {
+              paymentIntentId: pi.intent.id,
+              provider: "simulator",
+              providerEventId: "evt_prohibited",
+              eventType: "payment.captured",
+              amountMinor: 105000,
+              currencyCode: "KWD",
+              rawPayload: blockedBody,
+              signatureHex: signWebhookPayload(blockedBody, webhookKey),
+            },
+            webhookKey,
+          ),
+        ),
+        /Card data is not accepted/,
+      );
+      const stored = await withActor(pool, tenantA.actor.id, (db) =>
+        db.query(
+          "SELECT id FROM payment_events WHERE property_id=$1 AND payment_intent_id=$2 AND provider_event_id='evt_prohibited'",
+          [tenantA.propId, pi.intent.id],
+        ),
+      );
+      assert.equal(stored.rowCount, 0);
       const validSig = signWebhookPayload(rawBody, webhookKey);
       const firstProcess = await withActor(pool, tenantA.actor.id, (db) =>
         processVerifiedPaymentEvent(

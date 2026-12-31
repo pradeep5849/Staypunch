@@ -1,5 +1,19 @@
 # Current task — agent entry point
 
+## Channex staging checkpoint · D-013 · BP-T15
+
+[Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.
+
+PR #76 serializes staging calendar edits and dispatches in route order. Independent audit receipts survive transaction rollback. Unknown outcomes require reconciliation before any resend. The Next.js Node worker drains one due item every 15 seconds while running with staging enabled, binding and verified actor configured. PostgreSQL coordinates rolling quotas and Retry-After across workers sharing the database. No production activation, new services or schema changes. Disposable PostgreSQL tests with mocked HTTP cover partial failure, retry ordering and independent revision ACK. The legacy booking list GET was removed.
+
+Pradeep Raj M J is the authorized contact. Track separately the Section 11 CRS API exception, Section 14 upstream suppression and PCI clarification, and formal Channex approval. None confirmed. No form submission. Do not repeat the full sync or create bookings. Hostinger is the production runtime. Actions is for testing only.
+
+Release requires passing checks and verified Hostinger health. See [certification worksheet](channex-submission.md) and [demonstration checklist](channex-demo.md).
+
+Pending SP-001 password visibility eye icon, SP-002 mobile expandable navigation for all 39 modules and submenus with desktop unchanged, SP-003 optional billing logo and optional Booking Engine property and room photos with no photo requirement for PMS or Channel Manager. Firebase OTP remains deferred.
+
+### Earlier planning record
+
 Updated 2026-12-30. Read this with [handover](handover.md), [decisions](decision-log.md), [roadmap](roadmap.md), [Stage S7 plan](s7-implementation-plan.md), [19-page Gemini Blueprint Gap Register](../audits/2026-12-30-gemini-blueprint/blueprint-technical-gap-register.md), [2026-12-29 S7 post-remediation traceability](../audits/2026-12-29-s7-post-remediation/api-to-ui-traceability-matrix.md), [credential encryption readiness](../security/credential-encryption-readiness.md), [incident breach runbook](../security/incident-breach-runbook.md), [source baseline](source-baseline.md), [requirements register](requirements-register.json) and [module roadmap](module-roadmap.json).
 
 Current focus: **Commercial Hospitality SaaS Public Website Redesign COMPLETE (`feat/public-saas-website-redesign`, PR #75) — All Internal Dev Badges/Jargon Removed from Public Pages While Preserving All 39 Authenticated Modules, Security Controls, and External Locks — PAUSED for Owner hPanel Secret Action & Separate External/Commercial Approvals**.

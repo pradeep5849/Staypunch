@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { containsCardData } from "../lib/card-boundary";
 import { formatMinorCurrency } from "../lib/global/currency";
 
 type RoomItem = {
@@ -422,6 +423,20 @@ export function BookingEngineClient({
   async function confirmBooking(e: FormEvent) {
     e.preventDefault();
     if (!hold) return;
+    if (
+      containsCardData({
+        firstName,
+        lastName,
+        guestEmail,
+        guestPhone,
+        specialRequests,
+      })
+    ) {
+      setCheckoutError(
+        "Remove payment card details before confirming your booking.",
+      );
+      return;
+    }
     if (!acceptTerms || !acceptPrivacy) {
       setCheckoutError(
         "Please accept the booking cancellation policy and privacy policy to continue.",
@@ -490,7 +505,7 @@ export function BookingEngineClient({
           primaryGuestId: guestId,
           bookingSource: embedMode ? "direct_widget" : "direct_web",
           sourceChannel: "direct",
-          idempotencyKey: `be-res-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          idempotencyKey: `be-res-${globalThis.crypto.randomUUID()}`,
           confirmImmediately: true,
           promoCode: appliedPromo?.code ?? null,
           cancellationPolicy: {

@@ -138,6 +138,22 @@ test("Stage S7-2 interactive Booking Engine journey: dates, 3 adults + child age
     .getByLabel("Guest email")
     .fill(`ananya-${suffix.slice(0, 6)}@example.test`);
   await page.getByLabel("Guest phone").fill("+91 9876543210");
+  const requests = page.getByLabel(/Special requests/);
+  let guestWrites = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      request.url().endsWith("/api/workspace/guests")
+    )
+      guestWrites++;
+  });
+  await requests.fill("CVV: 123");
+  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(
+    page.getByText(/Remove payment card details before confirming/),
+  ).toBeVisible();
+  expect(guestWrites).toBe(0);
+  await requests.fill("Late arrival");
   await page.getByRole("button", { name: "Confirm booking" }).click();
 
   await expect(page.getByText(/Confirmation #SP-/)).toBeVisible();

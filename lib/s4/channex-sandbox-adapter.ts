@@ -1,3 +1,4 @@
+import { containsCardData } from "../card-boundary";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { HttpError } from "../security";
 import type { ProviderCapabilities } from "./connectivity-foundation";
@@ -42,8 +43,6 @@ const CHANNEX_SUPPORTED_CHANNELS = [
   "travelgatex",
   "opengds",
 ] as const;
-
-const RAW_PAN_REGEX = /\b(?:\d[ -]*?){13,19}\b/;
 
 export interface ChannexWebhookWakeupPing {
   event: "booking_new" | "booking_modification" | "booking_cancellation";
@@ -110,6 +109,7 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
 
   private readonly governor: ProviderRateLimitGovernor;
   private readonly callLog: ChannexApiCallRecord[] = [];
+  private readonly blockedRevisionIds = new Set<string>();
   private readonly revisionStore = new Map<
     string,
     ChannexBookingRevisionRecord
@@ -135,6 +135,7 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
 
   reset() {
     this.callLog.length = 0;
+    this.blockedRevisionIds.clear();
     this.revisionStore.clear();
     this.acknowledgedRevisionIds.clear();
     this.uuidMap.clear();
@@ -169,7 +170,14 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
   }
 
   stageRevisionForSandbox(revision: ChannexBookingRevisionRecord) {
-    this.revisionStore.set(revision.revision_id, revision);
+    if (containsCardData(revision)) {
+      if (containsCardData(revision.revision_id))
+        throw new HttpError(400, "PCI DSS boundary violation");
+      this.blockedRevisionIds.add(revision.revision_id);
+      return;
+    }
+    this.blockedRevisionIds.delete(revision.revision_id);
+    this.revisionStore.set(revision.revision_id, structuredClone(revision));
   }
 
   getApiCallLog(): readonly ChannexApiCallRecord[] {
@@ -420,10 +428,10 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
     pciCardTokenRef: string | null;
   } {
     // Enforce strict PCI DSS boundary: reject any payload carrying raw PAN/CVV!
-    if (rev.raw_card_number || RAW_PAN_REGEX.test(JSON.stringify(rev.guest))) {
+    if (containsCardData(rev)) {
       throw new HttpError(
         400,
-        "PCI DSS boundary violation: raw payment card PAN/CVV payloads are strictly prohibited on StayPunch servers; use PCI iFrame or PSP tokenization.",
+        "PCI DSS boundary violation: raw payment card PAN/CVV payloads are strictly prohibited on StayPunch servers; no card access is enabled.",
       );
     }
 
@@ -465,7 +473,7 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
       commissionMinor: comm.toString(),
       netPayoutMinor: net.toString(),
       collectedTaxesMinor: collectedTaxes.toString(),
-      pciCardTokenRef: rev.pci_card_token_ref ?? null,
+      pciCardTokenRef: null,
       notes:
         collectedTaxes > BigInt(0)
           ? `OTA-withheld collected_taxes=${collectedTaxes.toString()} minor units (excluded from property GST remittance)`
@@ -547,6 +555,11 @@ export class ChannexSandboxAdapter implements OtaConnectivityAdapter {
         "Invalid Channex webhook payload: missing revision_id",
       );
     }
+    if (
+      containsCardData(rawPayload) ||
+      this.blockedRevisionIds.has(obj.revision_id)
+    )
+      throw new HttpError(400, "PCI DSS boundary violation");
     const fetched =
       this.revisionStore.get(obj.revision_id) ??
       (obj.arrival_date ? (obj as ChannexBookingRevisionRecord) : null);

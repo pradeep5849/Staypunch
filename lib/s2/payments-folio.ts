@@ -1,3 +1,4 @@
+import { containsCardData } from "../card-boundary";
 import {
   createHash,
   createHmac,
@@ -252,6 +253,11 @@ const optionalIsoDate = z
     }
   }, "Invalid ISO date (YYYY-MM-DD)");
 
+function rejectCardData(value: unknown) {
+  if (containsCardData(value))
+    throw new HttpError(400, "Card data is not accepted");
+}
+
 export const postLineItemSchema = z.object({
   folioId: z.string().uuid(),
   entryType: z.enum(FOLIO_ENTRY_TYPES),
@@ -263,7 +269,24 @@ export const postLineItemSchema = z.object({
   paymentIntentId: z.string().uuid().nullable().optional(),
   refundId: z.string().uuid().nullable().optional(),
   reversesLineItemId: z.coerce.bigint().nullable().optional(),
-  metadata: z.record(z.string(), z.unknown()).default({}),
+  metadata: z
+    .strictObject({
+      reason: z.string().max(400).optional(),
+      reversedEntryType: z.enum(FOLIO_ENTRY_TYPES).optional(),
+      providerEventId: z.string().max(160).optional(),
+      providerReference: z.string().max(140).optional(),
+      splitTargetFolioId: z.string().uuid().optional(),
+      splitSourceFolioId: z.string().uuid().optional(),
+      source: z.literal("minibar").optional(),
+      sku: z.string().optional(),
+      quantity: z.number().optional(),
+      unitId: z.string().uuid().nullish(),
+      resourceId: z.string().uuid().optional(),
+      bookingCode: z.string().optional(),
+      posOrderId: z.string().uuid().optional(),
+      orderNumber: z.string().optional(),
+    })
+    .default({}),
 });
 
 export const createPaymentIntentSchema = z.object({
@@ -547,6 +570,7 @@ export async function postFolioLineItem(
   rawInput: unknown,
   nowUtc = new Date(),
 ) {
+  rejectCardData(rawInput);
   const d = postLineItemSchema.parse(rawInput);
 
   // Strict idempotent replay check: return existing immutable posting without double-posting.
@@ -658,6 +682,7 @@ export async function createPaymentIntent(
   rawInput: unknown,
   nowUtc = new Date(),
 ) {
+  rejectCardData(rawInput);
   const d = createPaymentIntentSchema.parse(rawInput);
 
   const existing = (
@@ -786,9 +811,6 @@ export async function processVerifiedPaymentEvent(
   nowUtc = new Date(),
 ) {
   const d = processPaymentEventSchema.parse(rawInput);
-  const payloadHash = createHash("sha256")
-    .update(d.rawPayload, "utf8")
-    .digest("hex");
 
   // Constant-time HMAC verification BEFORE any state change.
   const sigValid = verifyWebhookSignature(
@@ -800,6 +822,11 @@ export async function processVerifiedPaymentEvent(
     throw new HttpError(401, "Invalid payment webhook signature");
   }
 
+  rejectCardData({ ...d, signatureHex: undefined });
+  rejectCardData(JSON.parse(d.rawPayload));
+  const payloadHash = createHash("sha256")
+    .update(d.rawPayload, "utf8")
+    .digest("hex");
   const intent = (
     await db.query(
       "SELECT * FROM payment_intents WHERE id=$1 AND property_id=$2 FOR UPDATE",
@@ -1021,6 +1048,7 @@ export async function reconcilePendingPayment(
   rawInput: unknown,
   nowUtc = new Date(),
 ) {
+  rejectCardData(rawInput);
   const d = reconcilePaymentSchema.parse(rawInput);
   const intent = (
     await db.query(
@@ -1155,6 +1183,7 @@ export async function requestAndProcessRefund(
   rawInput: unknown,
   nowUtc = new Date(),
 ) {
+  rejectCardData(rawInput);
   const d = refundRequestSchema.parse(rawInput);
 
   const existing = (

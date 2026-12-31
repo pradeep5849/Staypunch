@@ -1,3 +1,4 @@
+import { containsCardData } from "../card-boundary";
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -22,15 +23,15 @@ import type {
   CanonicalInboundReservationEvent,
   ContentSyncPayload,
 } from "./adapter-interface";
-import { resolveConnectivityAdapter } from "./adapter-registry";
+import {
+  resolveConnectivityAdapter,
+  resolveRouteAdapter,
+} from "./adapter-registry";
 import {
   applyChannelCommercialRule,
   getRouteMappingWarnings,
 } from "./connectivity-foundation";
-import {
-  decryptProviderCredential,
-  sanitizeExternalPayload,
-} from "./credential-vault";
+import { decryptProviderCredential } from "./credential-vault";
 
 const isoDate = z
   .string()
@@ -44,10 +45,115 @@ const isoDate = z
     }
   }, "Invalid ISO date");
 
+export const calendarEdit = z
+  .object({
+    target: z.string().uuid(),
+    from: isoDate,
+    to: isoDate,
+    rate: z.number().int().positive().max(100000000).optional(),
+    minimum: z.number().int().min(1).max(365).optional(),
+    maximum: z.number().int().min(1).max(365).optional(),
+    stop: z.boolean().optional(),
+    cta: z.boolean().optional(),
+    ctd: z.boolean().optional(),
+    units: z.number().int().min(0).max(10000).optional(),
+  })
+  .strict()
+  .refine(
+    (e) =>
+      e.from <= e.to &&
+      (e.units !== undefined
+        ? Object.keys(e).length === 4
+        : Object.keys(e).length > 3),
+    "Choose dates and either a room allotment or rate changes",
+  );
+
+// Calendar overrides inherit the current effective channel rule. Serialize
+// concurrent edits and enqueue the rebuilt PMS snapshot in this transaction.
+async function saveCalendar(
+  db: PoolClient,
+  user: Actor,
+  d: z.infer<typeof ariSyncSchema>,
+  channel: string,
+) {
+  await db.query(
+    "SELECT id FROM property_channel_routes WHERE property_id=$1 AND id=$2 FOR UPDATE",
+    [d.propertyId, d.routeId],
+  );
+  const dirty = new Set<string>();
+  for (const edit of d.edits ?? []) {
+    const stock = edit.units !== undefined;
+    if (
+      stock !== (d.operationType === "ari_availability") ||
+      edit.from < d.horizonStart ||
+      edit.to > d.horizonEnd ||
+      (!stock && d.operationType !== "ari_restrictions")
+    )
+      throw new HttpError(400, "Invalid calendar scope");
+    const targets = await db.query(
+      `SELECT rp.id,rp.base_rate_minor,rp.room_type_id,m.external_rate_id,rt.units
+ FROM channel_rate_mappings m JOIN rate_plans rp ON rp.id=m.rate_plan_id AND rp.property_id=m.property_id
+ JOIN channel_room_mappings r ON r.room_type_id=rp.room_type_id AND r.route_id=m.route_id AND r.property_id=m.property_id
+ JOIN room_types rt ON rt.id=rp.room_type_id
+ WHERE m.property_id=$1 AND m.route_id=$2 AND m.mapping_status='mapped' AND r.mapping_status='mapped' AND ${stock ? "r" : "m"}.id=$3`,
+      [d.propertyId, d.routeId, edit.target],
+    );
+    if (!targets.rowCount) throw new HttpError(400, "Unknown mapped target");
+    for (const plan of targets.rows) {
+      if (stock && edit.units! > plan.units)
+        throw new HttpError(400, "Allotment exceeds room count");
+      for (let day = edit.from; day <= edit.to; day = addCalendarDays(day, 1)) {
+        const key = plan.external_rate_id + day;
+        if (dirty.has(key) || dirty.size >= 3000)
+          throw new HttpError(400, "Overlapping or oversized batch");
+        dirty.add(key);
+      }
+      const args = [
+        d.propertyId,
+        d.routeId,
+        plan.room_type_id,
+        plan.id,
+        edit.from,
+        edit.to,
+      ];
+      await db.query(
+        `INSERT INTO channel_commercial_rules(property_id,route_id,room_type_id,rate_plan_id,start_date,end_date,channel_id,created_by,rule_name,priority,markup_bps,fixed_adjustment_minor,commission_deduction_bps,min_los_override,max_los_override,stop_sell,closed_to_arrival,closed_to_departure,wholesale_allocation_cap)
+ SELECT $1,$2,$3,$4,day,day,$7,$8,'Channel calendar',1,
+ CASE WHEN $9::bigint IS NULL THEN coalesce(old.markup_bps,0) ELSE 0 END,
+ coalesce($9,old.fixed_adjustment_minor,0),
+ CASE WHEN $9 IS NULL THEN coalesce(old.commission_deduction_bps,0) ELSE 0 END,
+ coalesce($10,old.min_los_override),coalesce($11,old.max_los_override),coalesce($12,old.stop_sell,false),coalesce($13,old.closed_to_arrival,false),coalesce($14,old.closed_to_departure,false),coalesce($15,old.wholesale_allocation_cap)
+ FROM generate_series($5::date::timestamp,$6::date::timestamp,interval '1 day') day
+ LEFT JOIN LATERAL (SELECT * FROM channel_commercial_rules WHERE property_id=$1 AND route_id=$2 AND is_active AND (room_type_id IS NULL OR room_type_id=$3) AND (rate_plan_id IS NULL OR rate_plan_id=$4) AND day BETWEEN start_date AND end_date ORDER BY priority,created_at LIMIT 1) old ON true`,
+        [
+          ...args,
+          channel,
+          user.id,
+          edit.rate === undefined
+            ? null
+            : edit.rate - Number(plan.base_rate_minor),
+          edit.minimum,
+          edit.maximum,
+          edit.stop,
+          edit.cta,
+          edit.ctd,
+          edit.units,
+        ],
+      );
+      await db.query(
+        `UPDATE channel_commercial_rules SET is_active=false WHERE property_id=$1 AND route_id=$2 AND room_type_id=$3 AND rate_plan_id=$4 AND start_date BETWEEN $5 AND $6 AND is_active AND priority=1 AND rule_name='Channel calendar' AND created_at<transaction_timestamp()`,
+        args,
+      );
+    }
+  }
+  return dirty;
+}
+
 const ariSyncSchema = z
   .object({
     propertyId: z.string().uuid(),
     routeId: z.string().uuid(),
+    edits: z.array(calendarEdit).min(1).max(32).optional(),
     horizonStart: isoDate,
     horizonEnd: isoDate,
     operationType: z
@@ -282,8 +388,9 @@ export async function buildCanonicalAriInstructions(
       start_date: string;
       end_date: string;
       priority: number;
+      rule_name: string;
     }>(
-      `SELECT room_type_id, rate_plan_id, markup_bps, fixed_adjustment_minor::text,
+      `SELECT rule_name,room_type_id, rate_plan_id, markup_bps, fixed_adjustment_minor::text,
               commission_deduction_bps, min_los_override, max_los_override,
               closed_to_arrival, closed_to_departure, stop_sell,
               wholesale_allocation_cap,
@@ -357,7 +464,11 @@ export async function buildCanonicalAriInstructions(
           );
         }
         const stopSell = forceStopSell || Boolean(rule?.stop_sell);
-        if (stopSell) effectiveAvail = 0;
+        if (
+          stopSell &&
+          (forceStopSell || rule?.rule_name !== "Channel calendar")
+        )
+          effectiveAvail = 0;
 
         let rateMinor: string | undefined = rt.base_rate_minor;
         if (rateMinor !== undefined && rule) {
@@ -395,6 +506,10 @@ export async function enqueueAriHorizonSync(
   rawInput: unknown,
 ) {
   const d = ariSyncSchema.parse(rawInput);
+  // Serialize snapshots before allocating outbox IDs, including concurrent edits.
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+    "ari:" + d.routeId,
+  ]);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
   if (!["active_sandbox", "sandbox_testing"].includes(row.route_status)) {
     throw new HttpError(
@@ -402,11 +517,7 @@ export async function enqueueAriHorizonSync(
       `Route status '${row.route_status}' cannot publish ARI; activate sandbox testing first`,
     );
   }
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
   const caps = adapter.discoverCapabilities();
   const days = calendarDaysBetween(d.horizonStart, d.horizonEnd) + 1;
   if (days > caps.maxHorizonDays) {
@@ -416,7 +527,13 @@ export async function enqueueAriHorizonSync(
     );
   }
 
-  const instructions = await buildCanonicalAriInstructions(
+  let dirty: Set<string> | undefined;
+  if (d.edits) {
+    if (ctx.environmentMode !== "sandbox" || !adapter.supportsCalendarEdits)
+      throw new HttpError(403, "Staging calendar unavailable");
+    dirty = await saveCalendar(db, user, d, row.channel_id);
+  }
+  let instructions = await buildCanonicalAriInstructions(
     db,
     d.propertyId,
     d.routeId,
@@ -424,8 +541,21 @@ export async function enqueueAriHorizonSync(
     d.horizonEnd,
     d.operationType === "stop_sell",
   );
+  if (dirty) {
+    instructions = instructions.filter((i) =>
+      dirty.has(i.externalRateId + i.stayDate),
+    );
+    if (instructions.length !== dirty.size)
+      throw new HttpError(409, "Incomplete calendar mapping");
+  }
   const warnings = await getRouteMappingWarnings(db, d.propertyId, d.routeId);
   const payload: AriPushBatch = {
+    scope:
+      d.operationType === "ari_full_sync"
+        ? "full"
+        : d.operationType === "ari_availability"
+          ? "availability"
+          : "restrictions",
     idempotencyKey: d.idempotencyKey,
     horizonStart: d.horizonStart,
     horizonEnd: d.horizonEnd,
@@ -439,6 +569,8 @@ export async function enqueueAriHorizonSync(
       [d.propertyId, d.idempotencyKey],
     )
   ).rows[0];
+  if (existing && d.edits)
+    throw new HttpError(409, "Calendar batch already saved");
   if (existing) {
     return {
       outbox: existing,
@@ -449,6 +581,18 @@ export async function enqueueAriHorizonSync(
     };
   }
 
+  if (
+    ctx.connectivityProviderId === "channex-staging" &&
+    d.operationType === "ari_full_sync"
+  ) {
+    const recent = await db.query(
+      `SELECT 1 FROM channel_sync_outbox WHERE property_id=$1 AND route_id=$2 AND operation_type='ari_full_sync'
+      AND (status IN ('pending','retry_scheduled','processing') OR greatest(created_at,processed_at,updated_at)>clock_timestamp()-interval '24 hours') LIMIT 1`,
+      [d.propertyId, d.routeId],
+    );
+    if (recent.rowCount)
+      throw new HttpError(409, "Full sync pending or within 24 hours");
+  }
   const inserted = (
     await db.query(
       `INSERT INTO channel_sync_outbox(
@@ -495,12 +639,8 @@ export async function enqueueContentSync(
   rawInput: unknown,
 ) {
   const d = contentSyncSchema.parse(rawInput);
-  const { row } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
+  const adapter = await resolveRouteAdapter(db, ctx);
   const caps = adapter.discoverCapabilities();
   if (!row.supports_content_sync || !caps.supportsContentSync) {
     throw new HttpError(
@@ -581,10 +721,16 @@ export async function processChannelSyncOutbox(
     }>(
       `SELECT id, route_id, channel_id, connectivity_provider_id,
               operation_type, payload, attempt_count, max_attempts
-       FROM channel_sync_outbox
+       FROM channel_sync_outbox q
        WHERE property_id=$1
          AND ($2::uuid IS NULL OR route_id=$2::uuid)
          AND status IN ('pending','retry_scheduled')
+         AND (q.connectivity_provider_id<>'channex-staging' OR q.operation_type IN ('reservation_ack','content_sync') OR NOT EXISTS (
+           SELECT 1 FROM channel_sync_outbox earlier
+           WHERE earlier.property_id=q.property_id AND earlier.route_id=q.route_id AND earlier.id<q.id
+           AND earlier.operation_type NOT IN ('reservation_ack','content_sync')
+           AND earlier.status IN ('pending','retry_scheduled','processing')
+         ))
          AND next_retry_at <= $3::timestamptz
        ORDER BY id ASC
        LIMIT $4
@@ -602,16 +748,8 @@ export async function processChannelSyncOutbox(
   }[] = [];
 
   for (const item of dueRows) {
-    const { row, ctx } = await loadRouteContext(
-      db,
-      d.propertyId,
-      item.route_id,
-    );
-    const adapter = resolveConnectivityAdapter(
-      row.connectivity_provider_id,
-      row.channel_id,
-      row.environment_mode,
-    );
+    const { ctx } = await loadRouteContext(db, d.propertyId, item.route_id);
+    const adapter = await resolveRouteAdapter(db, ctx);
 
     const nextAttempt = item.attempt_count + 1;
     let res;
@@ -625,6 +763,7 @@ export async function processChannelSyncOutbox(
         ctx,
         String(item.payload.externalReservationId ?? ""),
         String(item.payload.canonicalConfirmationCode ?? ""),
+        item.payload.revisionId ? String(item.payload.revisionId) : undefined,
       );
     } else {
       res = await adapter.pushAriUpdate(
@@ -675,9 +814,13 @@ export async function processChannelSyncOutbox(
       const shouldDeadLetter =
         !res.retryable || nextAttempt >= item.max_attempts;
       const newStatus = shouldDeadLetter ? "dead_letter" : "retry_scheduled";
-      const backoffSec = computeRetryBackoffSeconds(nextAttempt);
+      const backoffSec = Math.max(
+        computeRetryBackoffSeconds(nextAttempt),
+        res.retryAfterSeconds ?? 0,
+      );
       const nextRetryIso = new Date(
-        nowUtc.getTime() + backoffSec * 1000,
+        Math.max(nowUtc.getTime(), res.retryAfterSeconds ? Date.now() : 0) +
+          backoffSec * 1000,
       ).toISOString();
 
       await db.query(
@@ -751,6 +894,10 @@ export async function replayDeadLetterItem(
        SET status='pending', attempt_count=0, next_retry_at=now(),
            last_error_code=NULL, last_error_message=NULL
        WHERE id=$1 AND property_id=$2 AND status='dead_letter'
+       AND (connectivity_provider_id<>'channex-staging' OR operation_type IN ('reservation_ack','content_sync') OR NOT EXISTS (
+         SELECT 1 FROM channel_sync_outbox newer WHERE newer.property_id=$2 AND newer.route_id=channel_sync_outbox.route_id
+         AND newer.id>$1 AND newer.operation_type NOT IN ('reservation_ack','content_sync')
+       ))
        RETURNING *`,
       [outboxId, propertyId],
     )
@@ -790,10 +937,15 @@ async function recordInboundWebhookLog(
       | "rejected"
       | "pending_reconciliation";
     canonicalReservationId: string | null;
-    rawPayload: unknown;
   },
 ) {
-  const sanitized = sanitizeExternalPayload(params.rawPayload);
+  // Only identifiers needed for reconciliation belong in the durable audit.
+  const sanitized = {
+    eventId: params.externalEventId,
+    reservationId: params.externalReservationId,
+    revision: params.externalRevisionSeq,
+    type: params.eventType,
+  };
   return (
     await db.query(
       `INSERT INTO channel_inbound_webhooks(
@@ -897,11 +1049,7 @@ export async function ingestInboundChannelEvent(
 ) {
   const d = inboundEventSchema.parse(rawInput);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
 
   let signatureVerified = false;
   if (d.deliveryMode === "webhook") {
@@ -926,8 +1074,37 @@ export async function ingestInboundChannelEvent(
 
   const parsedPayload =
     typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
+  if (containsCardData(parsedPayload))
+    throw new HttpError(400, "Card data is not accepted");
   const evt = adapter.parseInboundWebhook(ctx, parsedPayload);
 
+  const queueAck = async (confirmation: string) => {
+    // Enqueue reservation ACK in channel_sync_outbox.
+    const ackPayload = {
+      ...(adapter.revisionAcknowledgements
+        ? { revisionId: evt.externalEventId }
+        : {}),
+      externalReservationId: evt.externalReservationId,
+      canonicalConfirmationCode: confirmation,
+    };
+    await db.query(
+      `INSERT INTO channel_sync_outbox(
+           property_id, route_id, channel_id, connectivity_provider_id,
+           operation_type, idempotency_key, payload, payload_sha256, status
+         )
+         VALUES($1,$2,$3,$4,'reservation_ack',$5,$6,$7,'pending')
+         ON CONFLICT(property_id, idempotency_key) DO NOTHING`,
+      [
+        d.propertyId,
+        d.routeId,
+        row.channel_id,
+        row.connectivity_provider_id,
+        `ack:${row.channel_id}:${evt.externalReservationId}:${evt.externalRevisionSeq}`,
+        JSON.stringify(ackPayload),
+        sha256Json(ackPayload),
+      ],
+    );
+  };
   // 1. Exact event deduplication via channel_inbound_webhooks(property_id, channel_id, external_event_id).
   const dupEvent = (
     await db.query(
@@ -980,7 +1157,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "stale_out_of_order_ignored",
       canonicalReservationId: existingRef.reservation_id,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "stale_out_of_order_ignored" as const,
@@ -1030,7 +1206,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "duplicate_ignored",
         canonicalReservationId: existingRef.reservation_id,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "duplicate_ignored" as const,
@@ -1053,7 +1228,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "pending_reconciliation",
         canonicalReservationId: null,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "pending_reconciliation" as const,
@@ -1157,29 +1331,7 @@ export async function ingestInboundChannelEvent(
         ],
       );
 
-      // Enqueue reservation ACK in channel_sync_outbox.
-      const ackPayload = {
-        externalReservationId: evt.externalReservationId,
-        canonicalConfirmationCode: created.reservation.confirmation_code,
-      };
-      await db.query(
-        `INSERT INTO channel_sync_outbox(
-           property_id, route_id, channel_id, connectivity_provider_id,
-           operation_type, idempotency_key, payload, payload_sha256, status
-         )
-         VALUES($1,$2,$3,$4,'reservation_ack',$5,$6,$7,'pending')
-         ON CONFLICT(property_id, idempotency_key) DO NOTHING`,
-        [
-          d.propertyId,
-          d.routeId,
-          row.channel_id,
-          row.connectivity_provider_id,
-          `ack:${row.channel_id}:${evt.externalReservationId}:${evt.externalRevisionSeq}`,
-          JSON.stringify(ackPayload),
-          sha256Json(ackPayload),
-        ],
-      );
-
+      await queueAck(created.reservation.confirmation_code);
       await recordInboundWebhookLog(db, {
         propertyId: d.propertyId,
         routeId: d.routeId,
@@ -1193,7 +1345,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "applied",
         canonicalReservationId: created.reservation.id,
-        rawPayload: parsedPayload,
       });
 
       return {
@@ -1217,7 +1368,6 @@ export async function ingestInboundChannelEvent(
         signatureVerified,
         outcome: "pending_reconciliation",
         canonicalReservationId: null,
-        rawPayload: parsedPayload,
       });
       return {
         outcome: "pending_reconciliation" as const,
@@ -1242,7 +1392,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "pending_reconciliation",
       canonicalReservationId: null,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "pending_reconciliation" as const,
@@ -1314,6 +1463,8 @@ export async function ingestInboundChannelEvent(
       ],
     );
 
+    if (adapter.revisionAcknowledgements)
+      await queueAck(existingRef.reservation_id);
     await recordInboundWebhookLog(db, {
       propertyId: d.propertyId,
       routeId: d.routeId,
@@ -1327,7 +1478,6 @@ export async function ingestInboundChannelEvent(
       signatureVerified,
       outcome: "applied",
       canonicalReservationId: existingRef.reservation_id,
-      rawPayload: parsedPayload,
     });
     return {
       outcome: "applied" as const,
@@ -1359,6 +1509,8 @@ export async function ingestInboundChannelEvent(
       sha256Json(evt),
     ],
   );
+  if (adapter.revisionAcknowledgements)
+    await queueAck(existingRef.reservation_id);
   await recordInboundWebhookLog(db, {
     propertyId: d.propertyId,
     routeId: d.routeId,
@@ -1372,7 +1524,6 @@ export async function ingestInboundChannelEvent(
     signatureVerified,
     outcome: "applied",
     canonicalReservationId: existingRef.reservation_id,
-    rawPayload: parsedPayload,
   });
   return {
     outcome: "applied" as const,
@@ -1388,11 +1539,7 @@ export async function pollRouteReservations(
   routeId: string,
 ) {
   const { row, ctx } = await loadRouteContext(db, propertyId, routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
   const polled = await adapter.pollReservations(ctx, row.polling_cursor);
   const outcomes = [];
   for (const evt of polled.events) {
@@ -1655,11 +1802,7 @@ export async function reconcileRouteWithExtranet(
 ) {
   const d = reconcileSchema.parse(rawInput);
   const { row, ctx } = await loadRouteContext(db, d.propertyId, d.routeId);
-  const adapter = resolveConnectivityAdapter(
-    row.connectivity_provider_id,
-    row.channel_id,
-    row.environment_mode,
-  );
+  const adapter = await resolveRouteAdapter(db, ctx);
 
   const canonical = await buildCanonicalAriInstructions(
     db,

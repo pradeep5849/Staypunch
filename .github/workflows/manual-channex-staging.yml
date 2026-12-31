@@ -1,0 +1,124 @@
+name: Isolated Channex staging
+# Dispatch requires a workflow on the default branch. Use an explicit push
+# marker instead, so a draft-only workflow can run without merging.
+on:
+  push:
+    branches: [feat/channex-real-staging]
+permissions:
+  contents: read
+concurrency:
+  group: staypunch360-channex-staging
+  cancel-in-progress: false
+jobs:
+  authenticate:
+    if: >-
+      github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      (github.event.head_commit.message == 'Verify Channex authentication' ||
+       github.event.head_commit.message == 'Verify Channex synthetic properties')
+    environment: channex-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/check-channex-auth.mjs
+          sparse-checkout-cone-mode: false
+      - name: Read one properties page without database or dependencies
+        env:
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
+        run: node scripts/check-channex-auth.mjs
+  synthetic:
+    permissions:
+      contents: read
+      actions: read
+    needs: authenticate
+    if: >-
+      always() && !cancelled() && github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      ((needs.authenticate.result == 'success' && github.event.head_commit.message == 'Verify Channex synthetic properties') ||
+       github.event.head_commit.message == 'Verify Channex Section 1 only' ||
+       github.event.head_commit.message == 'Verify Channex signed webhook' || github.event.head_commit.message == 'Verify Channex booking lifecycle')
+    environment: channex-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Verify previous Section 1 run and 24-hour cooldown
+        if: github.event.head_commit.message == 'Verify Channex Section 1 only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(date -u +%s)" -ge "$(date -ud '2026-12-31 17:10:08 UTC' +%s)"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/manual-channex-staging.yml/runs?per_page=100&created=%3E%3D2026-12-30" |
+            jq -se --arg current "$GITHUB_RUN_ID" '
+              [.[].workflow_runs[] | select(.display_title=="Verify Channex staff calendar" or .display_title=="Verify Channex Section 1 only")] as $runs |
+              ($runs | any(.id==52799125777 and .run_attempt==1)) and
+              ($runs | any((.id|tostring)==$current)) and
+              ($runs | all(.id==52799125777 or (.id|tostring)==$current or (.updated_at < "2026-12-30T17:10:08Z")))'
+      - run: npm ci --ignore-scripts
+      - run: node --import tsx scripts/setup-validation-database.ts
+      - run: npm run migrate && npm run db:grants && npm run db:check
+      - name: Seed isolated PMS
+        if: github.event.head_commit.message == 'Verify Channex booking lifecycle' || github.event.head_commit.message == 'Verify Channex signed webhook'
+        run: node --import tsx scripts/channex-lifecycle.ts --seed
+      - name: Prepare disposable staff workspace
+        if: github.event.head_commit.message == 'Verify Channex Section 1 only'
+        run: |
+          export FIXTURE_PASSWORD="$(openssl rand -hex 22)Aa1!"
+          echo "::add-mask::$FIXTURE_PASSWORD"
+          echo "FIXTURE_PASSWORD=$FIXTURE_PASSWORD" >> "$GITHUB_ENV"
+          node --import tsx scripts/channex-lifecycle.ts --seed --hotel
+          npx playwright install --with-deps chromium
+      - name: Verify synthetic staging data
+        env:
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}
+        run: |
+          unset MIGRATION_DATABASE_URL TEST_DATABASE_OWNER_URL
+          if [[ "${{ github.event.head_commit.message == 'Verify Channex Section 1 only' }}" == "true" ]]; then
+            export APP_URL=http://localhost:3100 CHANNEX_STAGING_ENABLED=true
+            export CHANNEX_STAGING_BINDING="$(cat /tmp/staypunch-binding.json)"
+            env -u FIXTURE_PASSWORD node_modules/.bin/next dev -H 127.0.0.1 -p 3100 >/tmp/server.log 2>&1 &
+            pid=$!
+            trap 'kill "$pid"' EXIT
+            for i in {1..35}; do
+              if curl -fsS http://localhost:3100/login >/dev/null; then break; fi
+              sleep 1
+            done
+            node --import tsx scripts/verify-section-one.ts
+          else
+            node --import tsx scripts/${{ github.event.head_commit.message == 'Verify Channex synthetic properties' && 'verify-channex-synthetic' || 'channex-lifecycle' }}.ts ${{ github.event.head_commit.message == 'Verify Channex signed webhook' && '--webhook' || '' }}
+          fi
+      - name: Remove disposable PostgreSQL
+        if: always()
+        run: |
+          if [[ "$PG_TOOLS_CONTAINER" =~ ^staypunch-validation-[0-9a-f]{12}$ ]]; then
+            docker --host=unix:///var/run/docker.sock rm --force "$PG_TOOLS_CONTAINER"
+          fi
+  reconcile:
+    if: >-
+      github.repository == 'pradeep5849/Staypunch' &&
+      github.ref == 'refs/heads/feat/channex-real-staging' &&
+      (github.event.head_commit.message == 'Reconcile Channex fixture IDs' ||
+       github.event.head_commit.message == 'Read Channex hotel calendar' ||
+       github.event.head_commit.message == 'Recover Channex revision evidence' ||
+       github.event.head_commit.message == 'Check Channex stock reopening' ||
+       github.event.head_commit.message == 'Check Channex mixed rows')
+    environment: channex-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node scripts/${{ github.event.head_commit.message == 'Reconcile Channex fixture IDs' && 'reconcile-channex' || github.event.head_commit.message == 'Read Channex hotel calendar' && 'read-hotel-calendar' || github.event.head_commit.message == 'Recover Channex revision evidence' && 'revision-evidence' || github.event.head_commit.message == 'Check Channex stock reopening' && 'stock-reopen' || 'channex-diagnostic' }}.mjs
+        env:
+          CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}

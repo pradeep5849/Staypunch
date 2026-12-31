@@ -109,6 +109,7 @@ jobs:
       github.ref == 'refs/heads/feat/channex-real-staging' &&
       (github.event.head_commit.message == 'Reconcile Channex fixture IDs' ||
        github.event.head_commit.message == 'Read Channex hotel calendar' ||
+       github.event.head_commit.message == 'Recover Channex revision evidence' ||
        github.event.head_commit.message == 'Check Channex mixed rows')
     environment: channex-staging
     runs-on: ubuntu-latest
@@ -117,6 +118,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node scripts/${{ github.event.head_commit.message == 'Reconcile Channex fixture IDs' && 'reconcile-channex' || github.event.head_commit.message == 'Read Channex hotel calendar' && 'read-hotel-calendar' || 'channex-diagnostic' }}.mjs
+      - run: node scripts/${{ github.event.head_commit.message == 'Reconcile Channex fixture IDs' && 'reconcile-channex' || github.event.head_commit.message == 'Read Channex hotel calendar' && 'read-hotel-calendar' || github.event.head_commit.message == 'Recover Channex revision evidence' && 'revision-evidence' || 'channex-diagnostic' }}.mjs
         env:
           CHANNEX_STAGING_API_KEY: ${{ secrets.CHANNEX_STAGING_API_KEY }}

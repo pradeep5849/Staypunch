@@ -4,20 +4,25 @@ import { LoginForm } from "../../components/login-form";
 import { redirect } from "next/navigation";
 import { actor } from "../../lib/security";
 
+export const metadata = {
+  title: "Log in | StayPunch360",
+  description:
+    "Access reservations, room availability and daily tasks for your property.",
+};
 export default async function Login() {
   const user = await actor();
   if (user) redirect(user.platform_role === "super_admin" ? "/admin" : "/app");
   return (
     <>
       <PublicFonts />
-      <main className="auth-layout">
+      <main className="auth-layout hotel-access">
         <div className="auth-story">
           <Brand />
           <p className="eyebrow">HOSPITALITY WORKSPACE</p>
           <p className="auth-story-title">
-            Calm operations.
+            Your property.
             <br />
-            Memorable stays.
+            Your team.
           </p>
           <p>
             Front desk, direct bookings, rates, housekeeping, restaurant POS,
@@ -39,6 +44,9 @@ export default async function Login() {
             </p>
             <Link className="muted small" href="/">
               ← Back to website
+            </Link>
+            <Link className="text-link" href="/request-demo">
+              Request demo
             </Link>
           </div>
         </div>

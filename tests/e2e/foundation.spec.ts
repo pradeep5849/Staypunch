@@ -44,6 +44,9 @@ test("public navigation, enquiry persistence, responsive layout and accessibilit
     "/login",
     "/register",
     "/faq",
+    "/invite",
+    "/verify-email",
+    "/reset-password",
     "/blog",
     "/privacy-policy",
     "/terms",
@@ -57,10 +60,38 @@ test("public navigation, enquiry persistence, responsive layout and accessibilit
   await expect(
     page.locator("header").getByRole("link", { name: "Register", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Rooms", exact: true }).click();
-  await expect(page.getByText("Give every room a place")).toBeVisible();
+  const preview = page.getByRole("region", { name: "Example owner dashboard" });
+  await expect(
+    preview
+      .getByRole("row", { name: /Open for sale/ })
+      .getByRole("cell")
+      .first(),
+  ).toHaveText("4");
+  await preview.getByRole("button", { name: "Cottages" }).click();
+  await expect(
+    preview
+      .getByRole("row", { name: /Open for sale/ })
+      .getByRole("cell")
+      .first(),
+  ).toHaveText("2");
+  await page.goto("/features");
+  await expect(page.locator(".pub-module-card")).toHaveCount(39);
+  await page.goto("/integrations");
+  await expect(page.locator(".pub-integration-row")).toHaveCount(34);
+  await expect(page.getByRole("heading", { name: "Cashfree" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.locator("header summary").click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByText("Pricing")
+    .click();
+  await expect(page).toHaveURL(/\/pricing$/);
 
   const forbiddenPublicTerms = [
+    "Coming Soon",
+    "Upcoming",
+    "Most Popular",
+    "rollout",
     "External Sync Disabled",
     "External Integration Disabled",
     "Illustrative mockup",
@@ -114,16 +145,15 @@ test("public navigation, enquiry persistence, responsive layout and accessibilit
     ).toEqual([]);
   }
   const leadEmail = `lead-${suffix}@example.test`;
-  expect(
-    (
-      await post(request, "/api/leads", {
-        kind: "demo",
-        name: "Test Enquiry",
-        email: leadEmail,
-        message: "Integration validation only",
-      })
-    ).status(),
-  ).toBe(201);
+  await page.goto("/request-demo");
+  await page.getByLabel("Your name").fill("Test Enquiry");
+  await page.getByLabel("Work email").fill(leadEmail);
+  await page.getByLabel("How can we help?").fill("Integration validation only");
+  const delivery = page.waitForResponse(
+    (r) => r.url().endsWith("/api/leads") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Request a personal demo" }).click();
+  expect((await delivery).status()).toBe(201);
   expect(
     (await db.query("SELECT count(*) FROM leads WHERE email=$1", [leadEmail]))
       .rows[0].count,

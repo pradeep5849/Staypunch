@@ -3,7 +3,12 @@ import { PublicHeader, Footer } from "../components/ui";
 import { Preview } from "../components/preview";
 import { LeadForm } from "../components/forms";
 import { PublicIcon } from "../components/public-icons";
-import { coreCapabilities, faqs, propertyTypes } from "../lib/catalogue";
+import {
+  coreCapabilities,
+  faqs,
+  propertyTypes,
+  planSummaries,
+} from "../lib/catalogue";
 import { modules } from "../lib/modules";
 import { publicPlans } from "../lib/queries";
 
@@ -12,111 +17,40 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const plans = await publicPlans();
 
-  const planSummaries = [
-    {
-      name: "Starter",
-      tagline: "For independent hotels & homestays",
-      highlights: [
-        "Property setup, rooms & occupancy pricing",
-        "Front desk, reservations & Guest CRM",
-        "Direct booking engine & GST invoicing",
-      ],
-    },
-    {
-      name: "Premium",
-      tagline: "For resorts & growing hospitality teams",
-      featured: true,
-      highlights: [
-        "Everything in Starter plus housekeeping & maintenance",
-        "Restaurant POS, QR dining, activities & banquets",
-        "Revenue management, dynamic pricing & reports",
-      ],
-    },
-    {
-      name: "Enterprise",
-      tagline: "For multi-property groups & portfolios",
-      highlights: [
-        "Multi-property management across countries & currencies",
-        "Custom role permissions, MFA & audit history",
-        "Central reservations & multi-currency owner rollups",
-      ],
-    },
-  ];
-
   return (
     <>
       <PublicHeader />
       <main>
-        <section className="hero pub-hero">
-          <div className="hero-orbit" aria-hidden="true" />
-          <div className="hero-copy pub-hero-copy">
-            <p className="eyebrow">HOSPITALITY OPERATIONS PLATFORM</p>
+        <section className="hotel-hero" id="platform">
+          <div>
+            <p className="eyebrow">HOTEL MANAGEMENT SOFTWARE</p>
             <h1>
-              Less complexity.
+              Know your rooms.
               <br />
-              More <em>exceptional stays.</em>
+              <em>Own your day.</em>
             </h1>
-            <p className="hero-description">
-              Manage front desk, direct bookings, inventory, occupancy rates,
-              housekeeping, restaurant POS, guest CRM, GST accounting, and
-              multi-property analytics from one unified workspace.
+            <p className="hotel-intro">
+              See what’s open, who’s arriving and which rooms need attention.
+              Run reservations, rates, housekeeping and billing from one place.
             </p>
             <div className="hero-actions">
-              <Link href="/register" className="button">
-                Register your property <span aria-hidden="true">›</span>
+              <Link className="button" href="/register">
+                Register your property →
               </Link>
-              <Link href="/login" className="button outline">
+              <Link className="button outline" href="/request-demo">
+                Request demo
+              </Link>
+            </div>
+            <p className="small muted">
+              No payment details required.{" "}
+              <Link className="text-link" href="/login">
                 Log in
               </Link>
-              <Link href="/request-demo" className="text-link">
-                Request a demo ›
-              </Link>
-            </div>
-            <p className="hero-note">
-              Built for hotels, resorts &amp; homestays <span>·</span>{" "}
-              {modules.length} integrated modules <span>·</span> Multi-currency
-              &amp; multi-timezone
             </p>
           </div>
-          <aside
-            className="pub-hero-highlights"
-            aria-label="Platform highlights"
-          >
-            <div className="pub-highlight-item">
-              <PublicIcon name="pms" />
-              <div>
-                <strong>One source of truth</strong>
-                <p>
-                  Reservations, rooms, folios, and inventory stay synchronized
-                  across every department.
-                </p>
-              </div>
-            </div>
-            <div className="pub-highlight-item">
-              <PublicIcon name="booking" />
-              <div>
-                <strong>Commission-free direct bookings</strong>
-                <p>
-                  Live availability, occupancy pricing, promo codes, and
-                  embeddable checkout for your website.
-                </p>
-              </div>
-            </div>
-            <div className="pub-highlight-item">
-              <PublicIcon name="multiproperty" />
-              <div>
-                <strong>Ready for global portfolios</strong>
-                <p>
-                  Independent timezones, currencies, tax rules, and role-based
-                  staff access per property.
-                </p>
-              </div>
-            </div>
-          </aside>
-        </section>
-
-        <section className="preview-section" id="platform">
           <Preview />
+        </section>
+        <section className="hotel-types">
           <div
             className="pub-property-grid"
             aria-label="Supported property types"
@@ -138,9 +72,9 @@ export default async function Home() {
             <div>
               <p className="eyebrow">COMPLETE HOSPITALITY SUITE</p>
               <h2>
-                Every operation your property
+                Tools for every
                 <br />
-                relies on, working as one.
+                part of a stay.
               </h2>
             </div>
             <p>
@@ -164,11 +98,6 @@ export default async function Home() {
                   <h3>{cap.title}</h3>
                 </div>
                 <p>{cap.description}</p>
-                {cap.upcomingPartnerNote && (
-                  <span className="pub-cap-note">
-                    {cap.upcomingPartnerNote}
-                  </span>
-                )}
               </Link>
             ))}
             <Link
@@ -192,47 +121,42 @@ export default async function Home() {
 
         <section className="dark-section pub-dark-section">
           <div>
-            <p className="eyebrow">CONNECTED WORKFLOWS &amp; ECOSYSTEM</p>
-            <h2>
-              From first booking
-              <br />
-              to final invoice.
-            </h2>
+            <p className="eyebrow">GETTING STARTED</p>
+            <h2>From your first room to your first arrival.</h2>
             <p>
-              Run your core property operations today while preparing seamlessly
-              for upcoming OTA, online payment, and guest messaging partner
-              integrations—without vendor lock-in.
+              Keep your existing listings. Ask us to check channel eligibility
+              and account requirements for your property.
             </p>
             <div className="pub-dark-actions">
               <Link className="button light-button" href="/features">
                 Explore all {modules.length} modules ›
               </Link>
               <Link className="pub-dark-link" href="/integrations">
-                View upcoming integrations ›
+                View integrations ›
               </Link>
             </div>
           </div>
           <div className="roadmap-list pub-pillar-list">
             {[
               [
-                "Reservations & Direct Booking",
-                "PMS · Front Desk · Central Reservations · Direct Booking Engine · Group Blocks",
-                "Core Suite",
+                "Register your property",
+                "Create an owner account and invite your team.",
+                "01",
               ],
               [
-                "Operations & Guest Experience",
-                "Guest CRM · Housekeeping · Maintenance · Restaurant POS · Activities & Banquets",
-                "Core Suite",
+                "Set up rooms and rates",
+                "Add room types, occupancy prices, taxes and meal plans.",
+                "02",
               ],
               [
-                "Finance, Revenue & Multi-Property",
-                "Inventory & Rates · Revenue Management · Accounting & GST · Multi-Property Analytics",
-                "Core Suite",
+                "Connect existing OTA listings",
+                "Match rooms and rates to each listing. Confirm approval before enabling a connection.",
+                "03",
               ],
               [
-                "Partner Connectivity Rollout",
-                "Booking.com · Expedia · Airbnb · Agoda · MakeMyTrip · Online Payments · WhatsApp",
-                "Upcoming Integrations",
+                "Run the day",
+                "Check arrivals, assign rooms, post charges and review daily reports.",
+                "04",
               ],
             ].map(([title, detail, tag]) => (
               <div key={title}>
@@ -281,9 +205,6 @@ export default async function Home() {
                   }
                   key={plan.name}
                 >
-                  {plan.featured && (
-                    <span className="pub-plan-tag">MOST POPULAR</span>
-                  )}
                   <h3>{plan.name}</h3>
                   <p>{plan.tagline}</p>
                   <strong>{priceLabel}</strong>
@@ -314,7 +235,7 @@ export default async function Home() {
             </h2>
             <p className="muted small" style={{ maxWidth: 320 }}>
               Learn how StayPunch360 supports daily hotel operations,
-              multi-property portfolios, and upcoming partner integrations.
+              multi-property portfolios, and partner integrations.
             </p>
             <Link href="/faq" className="text-link">
               View all FAQs ›

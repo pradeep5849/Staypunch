@@ -1,145 +1,128 @@
 "use client";
+
 import { useState } from "react";
+import styles from "./preview.module.css";
 
-const PREVIEW_TABS = ["Overview", "Property", "Rooms", "Modules"] as const;
-type PreviewTab = (typeof PREVIEW_TABS)[number];
-
+// Fictional, independent room pools. Each tuple is booked, held and blocked.
+const pools = [
+  {
+    name: "Suites",
+    total: 12,
+    nights: [
+      [8, 1, 1],
+      [9, 0, 0],
+      [10, 0, 0],
+      [11, 0, 0],
+      [12, 0, 0],
+      [9, 1, 0],
+      [7, 0, 1],
+    ],
+  },
+  {
+    name: "Cottages",
+    total: 8,
+    nights: [
+      [6, 0, 0],
+      [5, 1, 0],
+      [6, 0, 1],
+      [6, 1, 0],
+      [8, 0, 0],
+      [7, 0, 0],
+      [5, 0, 0],
+    ],
+  },
+];
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function Preview() {
-  const [tab, setTab] = useState<PreviewTab>("Overview");
-
+  const [category, setCategory] = useState("All rooms");
+  const rooms = pools.filter(
+    (p) => category === "All rooms" || category === p.name,
+  );
+  const total = rooms.reduce((n, p) => n + p.total, 0);
+  const week = days.map((_, i) => {
+    const sum = (field: number) =>
+      rooms.reduce((n, p) => n + p.nights[i][field], 0);
+    const booked = sum(0),
+      held = sum(1),
+      blocked = sum(2);
+    return [
+      total - booked - held - blocked,
+      booked,
+      held,
+      blocked,
+      Math.round((100 * booked) / (total - blocked)) + "%",
+    ];
+  });
   return (
-    <div className="product-preview" aria-label="StayPunch360 workspace tour">
-      <div className="preview-top">
-        <span className="preview-dots" aria-hidden="true">
-          ● ● ●
-        </span>
-        <span className="preview-url">StayPunch360 · Property Workspace</span>
-        <span className="preview-tag">All-in-One Hospitality Suite</span>
+    <section aria-label="Example owner dashboard" className={styles.board}>
+      <div className={styles.bar}>
+        <strong>Fern Hill Retreat</strong>
+        <span>7–13 June 2027</span>
       </div>
-      <div className="preview-body">
-        <aside aria-label="Workspace tour sections">
-          <b>PROPERTY WORKSPACE</b>
-          {PREVIEW_TABS.map((t) => (
+      <div className={styles.content}>
+        <div className={styles.filters}>
+          {["All rooms", ...pools.map((p) => p.name)].map((name) => (
             <button
-              key={t}
               type="button"
-              className={t === tab ? "selected" : ""}
-              onClick={() => setTab(t)}
+              key={name}
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
             >
-              {t}
+              {name}
             </button>
           ))}
-          <span className="preview-bottom">
-            All your properties.
-            <br />
-            One clear picture.
-          </span>
-        </aside>
-        <div className="preview-main">
-          <div className="preview-heading">
-            <div>
-              <small>UNIFIED OPERATIONS</small>
-              <h3>
-                {tab === "Overview"
-                  ? "A calmer way to manage every stay."
-                  : tab === "Property"
-                    ? "Your property profile, organized."
-                    : tab === "Rooms"
-                      ? "Give every room a place"
-                      : "39 integrated hospitality modules."}
-              </h3>
-            </div>
-          </div>
-
-          {tab === "Overview" ? (
-            <>
-              <div className="preview-stats">
-                <div>
-                  <small>Front Desk &amp; PMS</small>
-                  <strong>Unified Folio</strong>
-                  <span>Arrivals, room moves &amp; night audit</span>
-                </div>
-                <div>
-                  <small>Direct Booking Engine</small>
-                  <strong>Commission-Free</strong>
-                  <span>Live availability &amp; 15-min holds</span>
-                </div>
-                <div>
-                  <small>Multi-Property Suite</small>
-                  <strong>39 Modules</strong>
-                  <span>Multi-currency &amp; role-based access</span>
-                </div>
-              </div>
-              <div className="preview-chart">
-                <div>
-                  <b>Connected daily hospitality workflow</b>
-                  <p>
-                    Sync reservations, occupancy rates, housekeeping turns,
-                    restaurant POS, and GST folios in real time.
-                  </p>
-                  <div className="chart-bars" aria-hidden="true">
-                    {[36, 48, 42, 62, 54, 74, 68, 86, 78, 94, 88, 104].map(
-                      (h, i) => (
-                        <i style={{ height: h }} key={i} />
-                      ),
-                    )}
-                  </div>
-                </div>
-                <div className="preview-checklist">
-                  <b>Daily operations flow</b>
-                  <p>✓ Property profile, rooms &amp; tax rules</p>
-                  <p>✓ Occupancy &amp; seasonal rate plans</p>
-                  <p>✓ Direct booking &amp; front desk check-in</p>
-                  <p>✓ POS charges, GST invoice &amp; reports</p>
-                </div>
-              </div>
-            </>
-          ) : tab === "Property" ? (
-            <div className="preview-detail">
-              <h3>A home for every property detail</h3>
-              <p>
-                Manage multi-property portfolios, photos, amenities,
-                cancellation policies, tax jurisdictions, currencies, and local
-                timezones from a single profile.
-              </p>
-              <div className="preview-pillars">
-                <span>Multi-property switcher</span>
-                <span>Global currencies &amp; timezones</span>
-                <span>Photos &amp; guest policies</span>
-              </div>
-            </div>
-          ) : tab === "Rooms" ? (
-            <div className="preview-detail">
-              <h3>Every room, cottage, villa, and bed accounted for</h3>
-              <p>
-                Configure room categories, physical room numbers, occupancy age
-                bands, extra beds, and shared-inventory exclusivity to prevent
-                double bookings.
-              </p>
-              <div className="preview-pillars">
-                <span>Pooled &amp; physical rooms</span>
-                <span>Whole-villa exclusivity</span>
-                <span>Per-room &amp; per-person rates</span>
-              </div>
-            </div>
-          ) : (
-            <div className="preview-detail">
-              <h3>Built to grow with your hospitality team</h3>
-              <p>
-                Run PMS, Direct Booking Engine, Inventory, Revenue, Guest CRM,
-                Housekeeping, Restaurant POS, Activities, Banquets, Accounting
-                &amp; GST, and Analytics together—with upcoming OTA, payment,
-                and messaging partner integrations.
-              </p>
-              <div className="preview-pillars">
-                <span>Operations &amp; F&amp;B POS</span>
-                <span>GST Accounting &amp; Reports</span>
-                <span>Role-based staff access</span>
-              </div>
-            </div>
-          )}
         </div>
+        <div className={styles.metrics} aria-live="polite">
+          {[
+            ["Total rooms", total],
+            ["Booked", week[0][1]],
+            ["Open for sale", week[0][0]],
+            ["Occupancy", week[0][4]],
+          ].map(([key, value]) => (
+            <div key={key}>
+              {key}
+              <strong>{value}</strong>
+            </div>
+          ))}
+        </div>
+        <table>
+          <caption>Room availability</caption>
+          <thead>
+            <tr>
+              <th scope="col">June</th>
+              {days.map((day, i) => (
+                <th key={day} scope="col">
+                  {day}
+                  <br />
+                  {7 + i}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {["Open for sale", "Booked", "Holds", "Blocked", "Occupancy"].map(
+              (label, row) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {week.map((night, i) => (
+                    <td
+                      key={days[i]}
+                      className={
+                        row === 0 && !night[0] ? styles.full : undefined
+                      }
+                    >
+                      {night[row]}
+                    </td>
+                  ))}
+                </tr>
+              ),
+            )}
+          </tbody>
+        </table>
+        <small>
+          Sample property · Monday totals · Occupancy excludes blocked rooms.
+        </small>
       </div>
-    </div>
+    </section>
   );
 }

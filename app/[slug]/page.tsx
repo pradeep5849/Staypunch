@@ -1,9 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { PublicHeader, Footer, PageTitle } from "../../components/ui";
 import { LeadForm } from "../../components/forms";
 import {
   pages,
+  planSummaries,
   faqs,
   integrationGroups,
   publicModuleDescriptions,
@@ -13,23 +14,68 @@ import { publicPlans } from "../../lib/queries";
 
 export const dynamic = "force-dynamic";
 
-const MODULE_GROUPS = [
-  "Overview",
-  "Reservations",
-  "Distribution",
-  "Operations",
-  "Finance",
-  "Growth",
-  "Platform",
-] as const;
+const MODULE_GROUPS = Array.from(new Set(modules.map((m) => m.group)));
+function copy(slug: string) {
+  const data = pages[slug];
+  const title =
+    data?.title ??
+    {
+      faq: "Frequently asked questions.",
+      pricing: "Flexible plans for every property.",
+      contact: "Let’s talk about your property.",
+      "request-demo": "See StayPunch360 in action.",
+      "free-trial": "Start setting up your property.",
+    }[slug] ??
+    "StayPunch360";
 
+  const intro =
+    data?.intro ??
+    {
+      faq: "Straightforward answers about StayPunch360 capabilities, onboarding, multi-property management, and partner integrations.",
+      pricing:
+        "Choose a plan tailored to your property size and operational needs—with guided onboarding and no payment details required to register.",
+      contact:
+        "Have questions about onboarding, multi-property operations, or partner integrations? Send us a note and our team will reply.",
+      "request-demo":
+        "Tell us about your hotel, resort, or homestay and we’ll tailor a walkthrough around your daily workflows.",
+      "free-trial":
+        "Create your StayPunch360 account to configure your property profile, rooms, rates, and operations.",
+    }[slug] ??
+    "Modern hospitality software for hotels, resorts, and homestays.";
+
+  return { title, intro };
+}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { intro } = copy(slug);
+  return {
+    title:
+      (pages[slug]?.eyebrow ??
+        {
+          faq: "Frequently asked questions",
+          pricing: "Hotel software pricing",
+          contact: "Contact us",
+          "request-demo": "Request a demo",
+          "free-trial": "Get started",
+        }[slug] ??
+        "Hotel management") + " | StayPunch360",
+    description: intro,
+  };
+}
 export default async function PublicPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = pages[slug];
+  if (slug === "blog") {
+    redirect("/about");
+  }
+  const data = Object.hasOwn(pages, slug) ? pages[slug] : undefined;
   if (
     !data &&
     ![
@@ -46,7 +92,6 @@ export default async function PublicPage({
     notFound();
 
   if (["about-us", "contact-us", "terms-and-conditions"].includes(slug)) {
-    const { redirect } = await import("next/navigation");
     redirect(
       "/" +
         {
@@ -57,32 +102,7 @@ export default async function PublicPage({
     );
   }
 
-  const title =
-    data?.title ??
-    {
-      faq: "Frequently asked questions.",
-      pricing: "Flexible plans for every property.",
-      contact: "Let’s talk about your property.",
-      "request-demo": "See StayPunch360 in action.",
-      "free-trial": "Start setting up your property.",
-    }[slug] ??
-    "StayPunch360";
-
-  const intro =
-    data?.intro ??
-    {
-      faq: "Straightforward answers about StayPunch360 capabilities, onboarding, multi-property management, and upcoming partner integrations.",
-      pricing:
-        "Choose a plan tailored to your property size and operational needs—with guided onboarding and no payment details required to register.",
-      contact:
-        "Have questions about onboarding, multi-property operations, or partner integrations? Send us a note and our team will reply.",
-      "request-demo":
-        "Tell us about your hotel, resort, or homestay and we’ll tailor a walkthrough around your daily workflows.",
-      "free-trial":
-        "Create your StayPunch360 account to configure your property profile, rooms, rates, and operations.",
-    }[slug] ??
-    "Modern hospitality software for hotels, resorts, and homestays.";
-
+  const { title, intro } = copy(slug);
   return (
     <>
       <PublicHeader />
@@ -93,14 +113,7 @@ export default async function PublicPage({
           description={intro}
         />
 
-        {data?.upcomingIntegrationsNote && (
-          <div className="pub-info-banner">
-            <strong>Upcoming partner integrations:</strong>{" "}
-            {data.upcomingIntegrationsNote}
-          </div>
-        )}
-
-        {data && (
+        {data && data.points.length > 0 && (
           <div
             className={
               data.points.length === 1
@@ -117,6 +130,20 @@ export default async function PublicPage({
           </div>
         )}
 
+        {[
+          "channel-manager",
+          "revenue-management",
+          "hotel-operations",
+          "booking-engine",
+          "property-management-system",
+          "about",
+        ].includes(slug) && (
+          <nav className="directory" aria-label="Explore the platform">
+            <Link href="/features">All modules →</Link>
+            <Link href="/integrations">Integration options →</Link>
+            <Link href="/pricing">Compare plans →</Link>
+          </nav>
+        )}
         {slug === "features" && (
           <section className="section compact">
             <div className="pub-suite-header">
@@ -129,11 +156,18 @@ export default async function PublicPage({
                 finance, and leadership teams share one unified system.
               </p>
             </div>
+            <nav className="directory" aria-label="Module departments">
+              {MODULE_GROUPS.map((group) => (
+                <a href={"#" + group} key={group}>
+                  {group}
+                </a>
+              ))}
+            </nav>
             {MODULE_GROUPS.map((group) => {
               const groupModules = modules.filter((m) => m.group === group);
               if (groupModules.length === 0) return null;
               return (
-                <div className="pub-module-group" key={group}>
+                <div className="pub-module-group" id={group} key={group}>
                   <h3 className="pub-module-group-title">
                     {group} <span>({groupModules.length})</span>
                   </h3>
@@ -147,11 +181,6 @@ export default async function PublicPage({
                             {pub?.summary ??
                               `Manage ${m.name.toLowerCase()} workflows inside StayPunch360.`}
                           </p>
-                          {pub?.upcomingIntegration && (
-                            <span className="pub-module-footnote">
-                              Partner connection upcoming
-                            </span>
-                          )}
                         </article>
                       );
                     })}
@@ -164,9 +193,20 @@ export default async function PublicPage({
 
         {slug === "integrations" && (
           <section className="section compact">
+            <nav className="directory" aria-label="Integration categories">
+              {integrationGroups.map((group, i) => (
+                <a key={group.title} href={"#category-" + i}>
+                  {group.title}
+                </a>
+              ))}
+            </nav>
             <div className="pub-integrations-stack">
-              {integrationGroups.map((group) => (
-                <div className="pub-integration-group" key={group.title}>
+              {integrationGroups.map((group, i) => (
+                <div
+                  className="pub-integration-group"
+                  id={"category-" + i}
+                  key={group.title}
+                >
                   <div className="pub-integration-head">
                     <h2>{group.title}</h2>
                     <p className="muted">{group.subtitle}</p>
@@ -176,9 +216,6 @@ export default async function PublicPage({
                       <article className="pub-point-card" key={item.name}>
                         <div className="pub-integration-row">
                           <h3>{item.name}</h3>
-                          <span className="pub-upcoming-tag">
-                            {item.status}
-                          </span>
                         </div>
                         <p>{item.detail}</p>
                       </article>
@@ -222,9 +259,6 @@ export default async function PublicPage({
                   className={idx === 1 ? "price-card featured" : "price-card"}
                   key={p.id}
                 >
-                  {idx === 1 && (
-                    <span className="pub-plan-tag">MOST POPULAR</span>
-                  )}
                   <h2>{p.name}</h2>
                   <strong>
                     {p.price_minor === null
@@ -239,6 +273,15 @@ export default async function PublicPage({
                       ? "Tailored to your room count and property portfolio"
                       : "Contact our team for annual or multi-property billing terms"}
                   </p>
+                  {!p.features.length && (
+                    <ul className="pub-plan-list">
+                      {planSummaries
+                        .find((plan) => plan.name === p.name)
+                        ?.highlights.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+                  )}
                   {p.trial_days !== null && (
                     <p className="small muted">
                       Includes {p.trial_days}-day onboarding period
@@ -246,9 +289,16 @@ export default async function PublicPage({
                   )}
                   {p.features.length > 0 && (
                     <ul className="pub-plan-list">
-                      {p.features.map((f: string) => (
-                        <li key={f}>{f}</li>
-                      ))}
+                      {p.features
+                        .filter(
+                          (f: string) =>
+                            !/(coming soon|upcoming|rollout|planned modules|external (sync|integration) disabled)/i.test(
+                              f,
+                            ),
+                        )
+                        .map((f: string) => (
+                          <li key={f}>{f}</li>
+                        ))}
                     </ul>
                   )}
                   <Link

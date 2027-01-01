@@ -1,5 +1,13 @@
 # Testing register
 
+## J-02 · Mailer authentication blocked · 2027-01-01
+
+Production checks on 2027-01-01 at 18:36 UTC confirmed LOGIN, no expiry, unlimited role connection limit, CONNECT and schema usage. No memberships, superuser, create-role, create-database or RLS bypass. Outbox RLS enabled with mailer_queue scoped by current_user. Column grants cover ten SELECT and six UPDATE columns. No other public table granted column SELECT, INSERT or UPDATE. Only stay_mailer of the two service roles can execute stay_private.mail_context(uuid).
+
+Earlier verified TLS probes from Hostinger returned 28P01 on both direct and session pooler connections with identical parsed credentials. No circuit breaker observed. The private CA file was configured and authentication still failed. Five SMTP logins passed earlier. The existing verification remains queued beyond 24 hours with zero attempts. No fresh delivery or receipt verified.
+
+Homepage, login and register returned HTTP 200. Eight offline tests passed in release, s6-enterprise-security-api and s7-rbac-and-mfa including registration rejection, TOTP vector and role checks. No production sign-up or authenticated MFA flow exercised. Repeat after reconciliation.
+
 ## J-02 · Production activation · 2027-01-01
 
 The 16:10 UTC Hostinger scheduled run reached the worker with flags off and reported no database or SMTP connection opened. Both private activation flags were subsequently set to true and read back. All five mailbox preflights failed configuration with empty passwords. No SMTP login, acceptance or inbox delivery was demonstrated.

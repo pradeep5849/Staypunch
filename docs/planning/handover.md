@@ -1,5 +1,13 @@
 # Codex / Antigravity handover
 
+## J-02 · Mailer authentication blocked · 2027-01-01
+
+Supersedes earlier provisioning status. Keep the sole five-minute Hostinger shell dispatcher, private ~/.config/staypunch360/cron.env (0600), CA file, five SMTP logins and flags unchanged. Cron and sending are enabled. Web events enabled, website uses stay_app. Only the private worker has STAYPUNCH_MAILER_DATABASE_PASSWORD among these two environments. The delivery and readiness scripts use it. EMAIL_DATABASE_URL is an unused fallback. Manual GitHub mailer-check and database-role-provision reference the production environment secret of the same name. Secret listing returned 403. No evidence that either workflow dispatches production mail. External copies unknown.
+
+Approval required before changing stay_mailer. Prefer reconciling the role to the existing private secret using a trusted administrative session with a client-side SCRAM password prompt and no plaintext SQL, logging or chat. Preserve all grants, RLS, other accounts and TLS. If a fresh rotation is necessary, coordinate the private worker value with the approved role change and flag stale manual checks. Do not reprovision roles. Review pending queue before cutover as the next tick can send. On failure stop retries, preserve the previous private configuration and investigate before any further rotation.
+
+Verify read-only direct and pooler identity, readiness and restricted grants. Check the scheduled result. Request one fresh link through the authenticated Farmers Son Resort owner Settings, check one new outbox record and SMTP receipt, and confirm exactly one arrival in the registered inbox. Never record a token or manually mark verified. Repeat app and auth checks. See testing register for baseline.
+
 ## J-02 · Production activation · 2027-01-01
 
 Both private flags are now true. Credential provisioning will allow the next tick to process due messages. No owner sign-in was available. No new verification token was generated. The registered inbox differs from the connected Gmail account.

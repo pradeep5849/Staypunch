@@ -1,5 +1,9 @@
 # Integration register
 
+## J-02 · Hostinger email review
+
+Five pinned Hostinger SMTP identities share the restricted stay_mailer queue. Local TLS validation passed. Live sender authentication, alignment and inbox placement remain open. See the setup guide for DNS observations and credentials. [Setup and approval gates](hostinger-mail.md)
+
 ## A-08 · Owner operations dashboard
 
 Dashboard reads the shared inventory-grid service, daily manager operations, channel health, cash/bank entries and current city-ledger receivables. Occupancy is committed units divided by capacity less blocked units. Zero denominator is unavailable. No outbound calls.

@@ -1,3 +1,4 @@
+import { accountMessage, eventMessage } from "./routing";
 import type { Pool } from "pg";
 import { DeliveryError, type EmailProvider } from "./provider";
 import { emailPolicy } from "./policy";
@@ -5,6 +6,7 @@ export async function deliverOne(
   pool: Pool,
   provider: EmailProvider,
   maxPerMinute = 5,
+  origin?: string,
 ) {
   if (!Number.isInteger(maxPerMinute) || maxPerMinute < 1 || maxPerMinute > 30)
     throw new Error("Invalid email rate limit");
@@ -34,7 +36,8 @@ export async function deliverOne(
     await db.query("SELECT pg_advisory_xact_lock(360465)");
     const mail = (
       await db.query(
-        "SELECT id,recipient,subject,body,kind,created_at,attempts,clock_timestamp() AS checked_at FROM email_outbox WHERE status='queued' AND next_attempt_at<=clock_timestamp() ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1",
+        "SELECT id,recipient,subject,body,kind,created_at,attempts,clock_timestamp() AS checked_at FROM email_outbox WHERE status='queued' AND ($1::boolean OR kind<>'routed_event') AND next_attempt_at<=clock_timestamp() ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1",
+        [!!origin],
       )
     ).rows[0];
     if (!mail) {
@@ -45,7 +48,33 @@ export async function deliverOne(
     let rejected =
       mail.attempts >= 5
         ? "RETRY_EXHAUSTED"
-        : emailPolicy(mail, mail.checked_at);
+        : mail.kind === "routed_event"
+          ? null
+          : emailPolicy(mail, mail.checked_at);
+    let message: import("./provider").DeliveryMessage = {
+      id: mail.id,
+      to: mail.recipient,
+      subject: mail.subject,
+      text: mail.body,
+    };
+    if (!rejected && origin) {
+      const context =
+        mail.kind === "routed_event"
+          ? (
+              await db.query("SELECT stay_private.mail_context($1) AS data", [
+                mail.id,
+              ])
+            ).rows[0].data
+          : null;
+      try {
+        message =
+          mail.kind === "routed_event"
+            ? eventMessage(mail.id, mail.subject, context, origin)
+            : accountMessage(mail, origin);
+      } catch {
+        rejected = "INELIGIBLE_MESSAGE";
+      }
+    }
     if (!rejected && ["verification", "password_reset"].includes(mail.kind)) {
       const newer = await db.query(
         "SELECT 1 FROM email_outbox WHERE recipient=$1 AND kind=$2 AND created_at>(SELECT created_at FROM email_outbox WHERE id=$3) LIMIT 1",
@@ -79,12 +108,7 @@ export async function deliverOne(
     const attempts = mail.attempts + 1;
     let stop: DeliveryError | undefined;
     try {
-      const result = await provider.send({
-        id: mail.id,
-        to: mail.recipient,
-        subject: mail.subject,
-        text: mail.body,
-      });
+      const result = await provider.send(message);
       await db.query(
         "UPDATE email_outbox SET status=$1,attempts=$2,provider_receipt=$3,last_error_code=NULL,body='[message processed; sensitive content redacted]' WHERE id=$4",
         [

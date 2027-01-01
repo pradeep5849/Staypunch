@@ -1,5 +1,9 @@
 # Codex / Antigravity handover
 
+## J-02 · Hostinger email review
+
+Dashboard #78 is deployed. The email branch uses a new migration and a scoped mailer function. Obtain separate migration and release approval. No live inbox verification or automatic dispatch has been authorized. [Setup and approval gates](hostinger-mail.md)
+
 ## A-08 · Owner operations dashboard
 
 Review /app/dashboard with property, date, days and category parameters. The category selection applies to inventory only. Shared layouts show one category at a time. Owner accounts use posted ledger movements, not reservation value. Preserve SP-001 through SP-003 and deferred Firebase OTP.

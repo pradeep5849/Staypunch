@@ -1,3 +1,9 @@
+import {
+  mailboxes,
+  routedProvider,
+  eventMessage,
+  accountMessage,
+} from "../lib/email/routing";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -51,6 +57,7 @@ async function mock(
   options: {
     reject?: number;
     badAuth?: boolean;
+    routed?: boolean;
     certificate?: { key: string; cert: string };
   } = {},
 ) {
@@ -65,7 +72,11 @@ async function mock(
       encrypted &&= session.secure;
       if (
         options.badAuth ||
-        auth.username !== "staypunch@salespunch360.com" ||
+        (options.routed
+          ? !mailboxes.some(
+              (box) => auth.username === box + "@staypunch360.com",
+            )
+          : auth.username !== "staypunch@salespunch360.com") ||
         auth.password !== "synthetic-mailbox-password"
       )
         return callback(
@@ -612,4 +623,88 @@ test("mailer URL shape inspection and error diagnostics emit only fixed secret-f
     ),
     "database_authentication",
   );
+});
+
+test("five authenticated TLS identities, verified reply and pinned account URLs", async () => {
+  const server = await mock({ routed: true });
+  const env = {
+    ...server.env,
+    ...Object.fromEntries(
+      mailboxes.map((box) => [
+        "SMTP_" + box.toUpperCase() + "_PASSWORD",
+        server.env.SMTP_PASSWORD,
+      ]),
+    ),
+  };
+  const provider = routedProvider(env, cert),
+    origin = "https://staypunch360.com";
+  try {
+    await provider.verify?.();
+    assert.equal(server.messages.length, 0);
+    for (const [topic, box] of [
+      ["enquiry", "demo"],
+      ["support", "support"],
+      ["maintenance", "notifications"],
+      ["confirmed", "bookings"],
+      ["refund", "billing"],
+    ]) {
+      const msg = eventMessage(
+        randomUUID(),
+        topic,
+        {
+          reference: "ABC123",
+          hotel: "Fern Hotel",
+          recipient: "guest@example.test",
+          reply: "hotel@example.test",
+          arrival: "2027-02-01",
+          departure: "2027-02-03",
+          amount: "1000",
+          currency: "INR",
+        },
+        origin,
+      );
+      await provider.send(msg);
+      const raw = server.messages.at(-1)!;
+      assert.ok(raw.includes("<" + box + "@staypunch360.com>"));
+      if (topic === "confirmed" || topic === "refund") {
+        assert.match(raw, /From: Fern Hotel/);
+        assert.match(raw, /Reply-To: hotel@example.test/);
+      }
+    }
+    for (const [kind, path] of [
+      ["verification", "verify-email"],
+      ["password_reset", "reset-password"],
+      ["staff_invitation", "invite"],
+    ]) {
+      const mail = {
+        id: randomUUID(),
+        kind,
+        body: origin + "/" + path + "?token=" + "a".repeat(64),
+        subject: "Account",
+        recipient: "test@example.test",
+      };
+      assert.equal(accountMessage(mail, origin).mailbox, "notifications");
+      assert.throws(() =>
+        accountMessage(
+          {
+            ...mail,
+            body: mail.body.replace("staypunch360.com", "evil.invalid"),
+          },
+          origin,
+        ),
+      );
+    }
+    assert.throws(() =>
+      eventMessage(
+        randomUUID(),
+        "confirmed",
+        { reference: "X\nBcc: hidden@example.test" },
+        origin,
+      ),
+    );
+    assert.ok(server.encrypted());
+  } finally {
+    provider.close?.();
+    await server.close();
+  }
 });

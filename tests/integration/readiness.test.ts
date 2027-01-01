@@ -364,3 +364,200 @@ test("read-only mailer check verifies stay_mailer privileges without writes and 
     /Restricted mailer role required/,
   );
 });
+
+test("routed jobs commit once, respect current consent and exclude OTA guests", async () => {
+  const id = randomUUID(),
+    db = await owner.connect();
+  const sink = new TestEmailProvider(),
+    origin = "https://staypunch360.com";
+  const send = () => deliverOne(mailer, sink, 30, origin);
+  const query = (sql: string) => db.query(sql, [id]);
+  try {
+    await db.query("TRUNCATE email_outbox");
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "INSERT INTO leads(id,kind,name,email) VALUES($1,'demo','Example','demo@example.test')",
+    );
+    await db.query("ROLLBACK");
+    assert.equal(await send(), false);
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "INSERT INTO leads(id,kind,name,email) VALUES($1,'demo','Example','demo@example.test')",
+    );
+    await db.query("COMMIT");
+    assert.equal((await query("SELECT 1 FROM leads WHERE id=$1")).rowCount, 1);
+    assert.equal(await deliverOne(mailer, sink), false);
+    await Promise.all([send(), send()]);
+    assert.equal(sink.messages.size, 1);
+    assert.equal([...sink.messages.values()][0].to, "demo@staypunch360.com");
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "INSERT INTO users(id,email,name,password_hash,email_verified_at) VALUES($1,$1::uuid||'@example.test','Example','unused',now())",
+    );
+    await query(
+      "INSERT INTO organizations(id,name,owner_id) VALUES($1,'Example',$1)",
+    );
+    await query(
+      "INSERT INTO properties(id,organization_id,name,status,email,timezone) VALUES($1,$1,'Fern Hotel','active',$1::uuid||'@example.test','Asia/Kolkata')",
+    );
+    await query(
+      "INSERT INTO memberships(property_id,user_id,role) VALUES($1,$1,'owner')",
+    );
+    await query(
+      "INSERT INTO support_tickets(id,property_id,user_id,subject,message) VALUES($1,$1,$1,'Testing','Private content')",
+    );
+    await query(
+      "INSERT INTO maintenance_tickets(id,property_id,ticket_number,priority,title,sla_due_at) VALUES($1,$1,'REF001','critical','Testing',now())",
+    );
+    await query(
+      "INSERT INTO subscriptions(id,property_id,plan_id,status,renews_at) VALUES($1,$1,'starter','active',now()+interval '1 day')",
+    );
+    await query("UPDATE subscriptions SET renews_at=renews_at WHERE id=$1");
+    await query(
+      "INSERT INTO saas_subscription_invoices(id,property_id,subscription_id,plan_id,invoice_number,billing_period_start,billing_period_end,currency_code,subtotal_minor,total_minor,status,due_date,idempotency_key) VALUES($1,$1,$1,'starter','INV01',CURRENT_DATE,CURRENT_DATE,'INR',12500,12500,'open',CURRENT_DATE,'test')",
+    );
+    await query(
+      "INSERT INTO guests(id,organization_id,primary_property_id,first_name,full_name,email,email_normalized) VALUES($1,$1,$1,'Example','Example Guest','guest@example.test','guest@example.test')",
+    );
+    await query(
+      "INSERT INTO guest_consents(organization_id,property_id,guest_id,consent_type,granted) VALUES($1,$1,$1,'privacy_policy',true),($1,$1,$1,'booking_terms',true)",
+    );
+    await query(
+      "INSERT INTO reservations(id,organization_id,property_id,confirmation_code,primary_guest_id,booking_source,status,check_in_date,check_out_date,currency_code,idempotency_key,business_date_created) VALUES($1,$1,$1,'HOTEL01',$1,'direct_web','confirmed',current_date+7,current_date+9,'INR','test',current_date)",
+    );
+    await query(
+      "INSERT INTO reservation_status_history(property_id,reservation_id,event_type,to_status) VALUES($1,$1,'created','confirmed'),($1,$1,'modify','confirmed')",
+    );
+    await db.query("COMMIT");
+    assert.equal(
+      (
+        await db.query(
+          "SELECT count(*)::int n FROM email_outbox WHERE subject='pre_arrival'",
+        )
+      ).rows[0].n,
+      1,
+    );
+    for (let i = 0; i < 6; i++) assert.ok(await send());
+    assert.equal(await send(), false);
+    const sent = [...sink.messages.values()];
+    assert.deepEqual(sent.map((m) => m.mailbox).sort(), [
+      "billing",
+      "billing",
+      "bookings",
+      "bookings",
+      "demo",
+      "notifications",
+      "support",
+    ]);
+    assert.ok(sent.some((m) => m.text.includes("INR 125.00")));
+    assert.ok(!JSON.stringify(sent).includes("Private content"));
+    for (const m of sent.filter((m) => m.mailbox === "bookings")) {
+      assert.equal(m.replyTo, id + "@example.test");
+      assert.equal(m.brand, "Fern Hotel");
+      assert.equal(m.to, "guest@example.test");
+    }
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "UPDATE saas_subscription_invoices SET status='paid',paid_at=now() WHERE id=$1",
+    );
+    await query("UPDATE reservations SET status='cancelled' WHERE id=$1");
+    await query(
+      "INSERT INTO reservation_status_history(property_id,reservation_id,event_type,to_status) VALUES($1,$1,'status_change','cancelled')",
+    );
+    await db.query("COMMIT");
+    await send();
+    await send();
+    assert.ok(
+      [...sink.messages.values()].some((m) => m.subject.includes("cancelled")),
+    );
+    assert.ok(
+      [...sink.messages.values()].some((m) =>
+        m.subject.includes("Subscription payment received"),
+      ),
+    );
+    await query("UPDATE reservations SET status='confirmed' WHERE id=$1");
+    const reminder = async () => {
+      await db.query(
+        "UPDATE email_outbox SET status='queued',next_attempt_at=now() WHERE subject='pre_arrival'",
+      );
+      assert.ok(await send());
+    };
+    await query(
+      "UPDATE properties SET email='unverified@example.test' WHERE id=$1",
+    );
+    await reminder();
+    await query(
+      "UPDATE properties SET email=$1::uuid||'@example.test' WHERE id=$1",
+    );
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "INSERT INTO reservations(organization_id,property_id,confirmation_code,primary_guest_id,booking_source,status,check_in_date,check_out_date,currency_code,idempotency_key,business_date_created) VALUES($1,$1,'OTA01',$1,'ota','confirmed',current_date+7,current_date+9,'INR','ota',current_date)",
+    );
+    await query(
+      "INSERT INTO reservation_status_history(property_id,reservation_id,event_type,to_status) SELECT property_id,id,'created','confirmed' FROM reservations WHERE property_id=$1 AND booking_source='ota'",
+    );
+    await db.query("COMMIT");
+    assert.equal(await send(), false);
+    await reminder();
+    assert.equal(sink.messages.size, 10);
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query(
+      "INSERT INTO folios(id,organization_id,property_id,reservation_id,folio_number,currency_code,settlement_currency_code) VALUES($1,$1,$1,$1,'FOL01','INR','INR')",
+    );
+    await query(
+      "INSERT INTO payment_intents(id,property_id,reservation_id,folio_id,provider,payment_method_type,intent_type,amount_minor,currency_code,display_currency_code,display_amount_minor,status,captured_minor,idempotency_key) VALUES($1,$1,$1,$1,'manual_property','cash','full_payment',10000,'INR','INR',10000,'captured',10000,'pay')",
+    );
+    await query(
+      "INSERT INTO refunds(property_id,reservation_id,folio_id,payment_intent_id,amount_minor,currency_code,reason,status,idempotency_key) VALUES($1,$1,$1,$1,2000,'INR','test','succeeded','refund')",
+    );
+    await db.query("COMMIT");
+    await send();
+    await send();
+    assert.ok(
+      [...sink.messages.values()].some(
+        (m) =>
+          m.mailbox === "billing" &&
+          m.text.includes("INR 100.00") &&
+          m.to === "guest@example.test",
+      ),
+    );
+    assert.ok(
+      [...sink.messages.values()].some(
+        (m) => m.mailbox === "billing" && m.text.includes("INR 20.00"),
+      ),
+    );
+    await db.query("BEGIN; SET LOCAL app.mail_events='on'");
+    await query("UPDATE reservations SET status='checked_out' WHERE id=$1");
+    await query(
+      "INSERT INTO reservation_status_history(property_id,reservation_id,event_type,to_status) VALUES($1,$1,'status_change','checked_out')",
+    );
+    await db.query("COMMIT");
+    assert.equal(await send(), false);
+    await db.query(
+      "UPDATE email_outbox SET next_attempt_at=now() WHERE subject='post_stay'",
+    );
+    assert.ok(await send());
+    assert.equal(sink.messages.size, 12);
+    await query(
+      "INSERT INTO guest_consents(organization_id,property_id,guest_id,consent_type,granted) VALUES($1,$1,$1,'marketing_email',true)",
+    );
+    await db.query(
+      "UPDATE email_outbox SET status='queued' WHERE subject='post_stay'",
+    );
+    assert.ok(await send());
+    assert.equal(sink.messages.size, 13);
+    await query("UPDATE reservations SET status='confirmed' WHERE id=$1");
+    await query(
+      "INSERT INTO guest_consents(organization_id,property_id,guest_id,consent_type,granted) VALUES($1,$1,$1,'booking_terms',false)",
+    );
+    await reminder();
+    assert.equal(sink.messages.size, 13);
+    await assert.rejects(
+      app.query("SELECT stay_private.mail_context($1)", [id]),
+    );
+    await assert.rejects(mailer.query("SELECT * FROM guests"));
+  } finally {
+    await db.query("ROLLBACK");
+    db.release();
+  }
+});

@@ -94,12 +94,17 @@ export function smtpProvider(
         /[\r\n]/.test(message.to) ||
         /[\r\n]/.test(message.subject) ||
         message.subject.length > 200 ||
+        (message.replyTo !== undefined &&
+          !address.safeParse(message.replyTo).success) ||
+        (message.brand !== undefined &&
+          (/[\r\n]/.test(message.brand) || !message.replyTo)) ||
         message.text.length > 20000
       )
         throw new DeliveryError("INVALID_MESSAGE", true);
       try {
         const info = await transport.sendMail({
-          from: { name: "StayPunch360", address: sender },
+          from: { name: message.brand ?? "StayPunch360", address: sender },
+          replyTo: message.replyTo,
           to: message.to,
           envelope: { from: sender, to: [message.to] },
           subject: message.subject,

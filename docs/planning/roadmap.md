@@ -1,5 +1,9 @@
 # Dependency-based implementation roadmap
 
+## J-02 · Hostinger email review
+
+After code review, validate five authenticated senders, approve the database change, check test inbox headers and verify background processing on Hostinger. Keep production dispatch disabled until approved. [Setup and approval gates](hostinger-mail.md)
+
 ## A-08 · Owner operations dashboard
 
 Operational property dashboard in review. Retain separate configuration and portfolio access. No consolidated FX totals, external bank balance claims or native Android work.

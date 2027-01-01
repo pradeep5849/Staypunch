@@ -1,5 +1,8 @@
 export type DeliveryMessage = {
   id: string;
+  mailbox?: import("./routing").Mailbox;
+  brand?: string;
+  replyTo?: string;
   to: string;
   subject: string;
   text: string;

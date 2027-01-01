@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Brand } from "../../components/ui";
 import { Form } from "../../components/forms";
+export const metadata = {
+  title: "Verify your email | StayPunch360",
+  robots: { index: false, follow: false },
+};
 export default async function VerifyEmail({
   searchParams,
 }: {

@@ -2,11 +2,16 @@ import Link from "next/link";
 import { Brand, PublicFonts } from "../../components/ui";
 import { Form, Field } from "../../components/forms";
 
+export const metadata = {
+  title: "Register your property | StayPunch360",
+  description:
+    "Create a hotel, resort or homestay account. No payment details required.",
+};
 export default function Register() {
   return (
     <>
       <PublicFonts />
-      <main className="auth-layout">
+      <main className="auth-layout hotel-access">
         <div className="auth-story">
           <Brand />
           <p className="eyebrow">GET STARTED</p>
@@ -17,7 +22,7 @@ export default function Register() {
           </p>
           <p>
             Set up your property profile, rooms, occupancy pricing, direct
-            booking engine, and daily operations in minutes.
+            booking engine, and team access.
           </p>
           <span>No payment details required to get started.</span>
         </div>
@@ -52,6 +57,9 @@ export default function Register() {
             </p>
             <Link className="muted small" href="/">
               ← Back to website
+            </Link>
+            <Link className="text-link" href="/request-demo">
+              Request demo
             </Link>
           </div>
         </div>

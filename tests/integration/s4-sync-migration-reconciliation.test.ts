@@ -266,7 +266,12 @@ test("Stage S4-3: 365-day ARI sync, retry backoff & DLQ replay, inbound webhook 
 
   // 3. Outbox fault resilience: transient 503 -> retry_scheduled + health alert -> recovery; permanent 422 -> DLQ -> replay (E-05, E-07, E-09).
   mockPrimary.setFaultProfile(routeOldId, { failAriMode: "transient_503" });
-  const t0 = new Date("2027-01-01T00:00:00Z");
+  // Start after the committed outbox rows become due, using the database clock.
+  const t0 = (
+    await ownerPool.query<{ now: Date }>(
+      "SELECT clock_timestamp() + interval '1 millisecond' AS now",
+    )
+  ).rows[0].now;
   await transaction(tA.userId, async (db) => {
     const p1 = await processChannelSyncOutbox(
       db,

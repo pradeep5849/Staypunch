@@ -1,5 +1,9 @@
 # Testing register
 
+## A-08 · Owner operations dashboard
+
+Disposable PostgreSQL checks cover a four-adult pooled cottage, exclusive villa and suite, checkout, cancellation, holds, blocks, recorded receipts and expenses, staff visibility and tenant isolation. Chromium at 1440 and 390 CSS pixels exercised 7, 14 and 30 days, date change and category navigation without page overflow. Mobile was emulated. No physical Android or production testing. The existing outbox test uses the database clock instead of a fixed January 1 timestamp.
+
 ## Channex staging · BP-T15
 
 [Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.

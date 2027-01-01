@@ -1,3 +1,9 @@
+import { ownerOverview } from "../../lib/owner-overview";
+import { createGuestProfile } from "../../lib/s2/guest-crm";
+import {
+  createReservation,
+  cancelReservation,
+} from "../../lib/s2/reservation-service";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -265,6 +271,14 @@ test("parallel whole-villa vs child-suite exclusivity contention yields exactly 
     "Exclusive parent and child unit cannot both be held",
   );
   assert.equal(losers.length, 1);
+  for (const category of [catVilla.id, catSuite.id]) {
+    const m = await withActorTx(ownerId, (db) =>
+      ownerOverview(db, actor, propId, { date: "2026-08-02", category }),
+    );
+    assert.equal(m.shared, true);
+    assert.equal(m.category, category);
+    assert.equal(m.calendar[0]?.open, 0);
+  }
 });
 
 test("concurrent expiry and cancellation release hold capacity exactly once (no double-release inflation)", async () => {
@@ -691,4 +705,120 @@ test("simultaneous multi-OTA category-level holds (unitId=null) across coupled E
   );
   assert.equal(villaRestored.days[0].sellableAvailable, 1);
   assert.equal(suiteRestored.days[0].sellableAvailable, 2);
+});
+
+test("owner overview follows pooled cottage nights, cancellation, access and cash entries", async () => {
+  const { ownerId, actor, propId, rival, rivalId, managerId, manager } =
+    await seedTenant();
+  const date = "2027-04-10";
+  const show = (day = date, days = "7") =>
+    withActorTx(ownerId, (db) =>
+      ownerOverview(db, actor, propId, { date: day, days }),
+    );
+  assert.equal((await show()).calendar[0], null);
+  const { id, booking } = await withActorTx(ownerId, async (db) => {
+    const { id } = await createRoomCategory(db, actor, "owner", propId, {
+      name: "Cottage",
+      categoryKind: "villa",
+      inventoryMode: "pooled",
+      units: 5,
+      capacity: 4,
+      maxAdults: 4,
+    });
+    await setCalendarCapacity(db, actor, propId, {
+      roomTypeId: id,
+      startDate: date,
+      endDate: "2027-04-15",
+      totalCapacity: 5,
+    });
+    const guest = await createGuestProfile(db, actor, propId, {
+      firstName: "Test",
+      lastName: "Guest",
+      email: "test@example.invalid",
+    });
+    const booking = await createReservation(db, actor, propId, {
+      primaryGuestId: guest.id,
+      bookingSource: "phone",
+      idempotencyKey: randomUUID(),
+      confirmImmediately: true,
+      rooms: [
+        {
+          roomTypeId: id,
+          checkInDate: date,
+          checkOutDate: "2027-04-12",
+          adults: 4,
+        },
+      ],
+    });
+    await createInventoryBlock(db, actor, propId, {
+      roomTypeId: id,
+      blockType: "ooo",
+      startDate: date,
+      endDate: date,
+      quantity: 1,
+      reason: "Maintenance",
+    });
+    await createAvailabilityHold(db, actor, propId, {
+      roomTypeId: id,
+      idempotencyKey: randomUUID(),
+      checkInDate: date,
+      checkOutDate: "2027-04-11",
+      quantity: 1,
+    });
+    return { id, booking };
+  });
+  const m = await show();
+  assert.equal(m.rows[0].roomTypeId, id);
+  assert.deepEqual(m.calendar[0], {
+    total: 5,
+    booked: 1,
+    blocked: 1,
+    held: 1,
+    open: 2,
+    allotted: 0,
+    extra: 0,
+    occupancy: 25,
+  });
+  assert.equal(m.movements.arrivals, 1);
+  assert.equal(m.money.receipts, null);
+  const departure = await show("2027-04-12", "30");
+  assert.equal(departure.calendar.length, 30);
+  assert.equal(departure.calendar[0]?.booked, 0);
+  assert.equal(departure.movements.departures, 1);
+  await withActorTx(ownerId, (db) =>
+    cancelReservation(
+      db,
+      actor,
+      propId,
+      booking.reservation.id,
+      "Guest plans changed",
+    ),
+  );
+  await owner.query(
+    "INSERT INTO cash_bank_ledger_entries(property_id,business_date,account_bucket,entry_direction,category,amount_minor,currency_code,description,idempotency_key) VALUES($1,$2,'cash_drawer','inflow','guest_payment',1200,'USD','Receipt','receipt'),($1,$2,'cash_drawer','outflow','petty_cash_expense',200,'USD','Expense','expense')",
+    [propId, date],
+  );
+  const after = await show(date, "14");
+  assert.equal(after.calendar.length, 14);
+  assert.equal(after.calendar[0]?.open, 3);
+  assert.equal(after.movements.arrivals, 0);
+  assert.equal(after.money.cash, "1000");
+  assert.equal(after.money.expenses, "200");
+  assert.equal(after.money.receipts, "1200");
+  await owner.query(
+    "UPDATE memberships SET role='staff' WHERE property_id=$1 AND user_id=$2",
+    [propId, managerId],
+  );
+  assert.equal(
+    (
+      await withActorTx(managerId, (db) =>
+        ownerOverview(db, manager, propId, { date }),
+      )
+    ).money,
+    null,
+  );
+  await assert.rejects(
+    withActorTx(rivalId, (db) => ownerOverview(db, rival, propId, { date })),
+    /access unavailable/i,
+  );
 });

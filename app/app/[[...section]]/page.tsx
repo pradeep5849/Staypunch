@@ -1,3 +1,5 @@
+import { ownerOverview } from "../../../lib/owner-overview";
+import { OwnerOverview } from "../../../components/owner-overview";
 import {
   AccountSecurity,
   VerificationNotice,
@@ -91,7 +93,12 @@ export default async function Customer({
   searchParams,
 }: {
   params: Promise<{ section?: string[] }>;
-  searchParams: Promise<{ property?: string }>;
+  searchParams: Promise<{
+    property?: string;
+    date?: string;
+    days?: string;
+    category?: string;
+  }>;
 }) {
   const u = await actor();
   if (!u) redirect("/login");
@@ -126,7 +133,8 @@ export default async function Customer({
     ].includes(section)
   )
     notFound();
-  const selected = (await searchParams).property;
+  const query = await searchParams;
+  const selected = query.property;
   const data = await transaction(u.id, async (db) => {
     const memberProperties = (
       await db.query(
@@ -932,6 +940,10 @@ export default async function Customer({
       )
     ).rows;
     return {
+      overview:
+        section === "dashboard"
+          ? await ownerOverview(db, u, p.id, query)
+          : null,
       p,
       properties,
       rooms,
@@ -1154,8 +1166,8 @@ export default async function Customer({
     ).allowed;
   const intro: Record<string, [string, string]> = {
     dashboard: [
-      `Welcome back, ${u.name.split(" ")[0]}.`,
-      "A clear view of your multi-property hospitality operations.",
+      "Operations overview",
+      "Room availability, guest movements and daily accounts.",
     ],
     property: [
       "Every detail, in one place.",
@@ -1293,7 +1305,7 @@ export default async function Customer({
             <Link
               className="button outline small-button"
               key={q.id}
-              href={`/app/${section}?property=${q.id}`}
+              href={`/app/${section}?property=${q.id}${data.overview ? "&date=" + data.overview.date + "&days=" + data.overview.days : ""}`}
             >
               {q.name}
             </Link>
@@ -1302,130 +1314,66 @@ export default async function Customer({
       )}
       {section === "dashboard" && (
         <>
-          <div className="stats-grid">
-            <div className="stat-card">
-              <span>PROPERTY STATUS</span>
-              <strong>{p.status}</strong>
-              <small>Foundation workspace</small>
-            </div>
-            <div className="stat-card">
-              <span>ROOM TYPES</span>
-              <strong>{rooms.length}</strong>
-              <small>Configured for your property</small>
-            </div>
-            <div className="stat-card">
-              <span>TEAM MEMBERS</span>
-              <strong>{staff.length}</strong>
-              <small>Scoped property access</small>
-            </div>
-            <div className="stat-card">
-              <span>SUBSCRIPTION</span>
-              <strong>{subscription?.name ?? "Unassigned"}</strong>
-              <small>{subscription?.status ?? "No subscription"}</small>
-            </div>
-          </div>
-          <div className="dashboard-grid">
-            <Panel title="A strong start for your property">
-              <div className="onboarding-list">
-                {[
-                  [
-                    "01",
-                    "Complete your property profile",
-                    "Contacts, amenities and address",
-                    "property",
-                  ],
-                  [
-                    "02",
-                    "Define your room types",
-                    "Room categories, capacity and units",
-                    "rooms",
-                  ],
-                  [
-                    "03",
-                    "Bring your team together",
-                    "Invite your managers and staff",
-                    "staff",
-                  ],
-                ].map(([n, t, d, to]) => (
-                  <Link href={`/app/${to}?property=${p.id}`} key={n}>
-                    <span>{n}</span>
-                    <div>
-                      <b>{t}</b>
-                      <p>{d}</p>
-                    </div>
-                    <span>›</span>
-                  </Link>
-                ))}
+          {data.overview && <OwnerOverview model={data.overview} />}
+          <details>
+            <summary>Property portfolio &amp; setup</summary>
+            <Panel title="Multi-property portfolio overview">
+              <div className="property-summary">
+                <span className="large-icon">⌂</span>
+                <div>
+                  <h3>{p.name}</h3>
+                  <p>
+                    {p.type} · {p.country_code || "Location unconfirmed"} ·{" "}
+                    {p.timezone || "Timezone unconfirmed"} ·{" "}
+                    {p.currency_code || "Currency unconfirmed"}
+                  </p>
+                </div>
+                <Link href="/app/property" className="button outline">
+                  Manage profile
+                </Link>
               </div>
-            </Panel>
-            <Panel title="Coming into view">
-              <span className="large-icon">◇</span>
-              <h3>Everything ahead, clearly marked.</h3>
-              <p className="muted">
-                Reservations, distribution and operations are planned. No
-                bookings, payments or OTA updates can run.
-              </p>
-              <Link href="/app/modules" className="text-link">
-                Explore {modules.length} planned modules ›
-              </Link>
-            </Panel>
-          </div>
-          <Panel title="Multi-property portfolio overview">
-            <div className="property-summary">
-              <span className="large-icon">⌂</span>
-              <div>
-                <h3>{p.name}</h3>
-                <p>
-                  {p.type} · {p.country_code || "Location unconfirmed"} ·{" "}
-                  {p.timezone || "Timezone unconfirmed"} ·{" "}
-                  {p.currency_code || "Currency unconfirmed"}
-                </p>
-              </div>
-              <Link href="/app/property" className="button outline">
-                Manage profile
-              </Link>
-            </div>
-            <div className="table-wrap" style={{ marginTop: 16 }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Property</th>
-                    <th>Country</th>
-                    <th>IANA Timezone</th>
-                    <th>Currency</th>
-                    <th>Business Date</th>
-                    <th>Role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {properties.map((q) => (
-                    <tr key={q.id}>
-                      <td>
-                        <Link href={`/app/dashboard?property=${q.id}`}>
-                          {q.name}
-                        </Link>
-                      </td>
-                      <td>{q.country_code || "Pending"}</td>
-                      <td>{q.timezone || "Pending"}</td>
-                      <td>
-                        {q.currency_code
-                          ? `${q.currency_code} (${q.currency_minor_units ?? 2}d)`
-                          : "Pending"}
-                      </td>
-                      <td>
-                        {q.current_business_date
-                          ? String(q.current_business_date).slice(0, 10)
-                          : "Pending"}
-                      </td>
-                      <td>
-                        <Badge tone="teal">{q.role}</Badge>
-                      </td>
+              <div className="table-wrap" style={{ marginTop: 16 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Country</th>
+                      <th>IANA Timezone</th>
+                      <th>Currency</th>
+                      <th>Business Date</th>
+                      <th>Role</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
+                  </thead>
+                  <tbody>
+                    {properties.map((q) => (
+                      <tr key={q.id}>
+                        <td>
+                          <Link href={`/app/dashboard?property=${q.id}`}>
+                            {q.name}
+                          </Link>
+                        </td>
+                        <td>{q.country_code || "Pending"}</td>
+                        <td>{q.timezone || "Pending"}</td>
+                        <td>
+                          {q.currency_code
+                            ? `${q.currency_code} (${q.currency_minor_units ?? 2}d)`
+                            : "Pending"}
+                        </td>
+                        <td>
+                          {q.current_business_date
+                            ? String(q.current_business_date).slice(0, 10)
+                            : "Pending"}
+                        </td>
+                        <td>
+                          <Badge tone="teal">{q.role}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          </details>
         </>
       )}
       {section === "property" && (

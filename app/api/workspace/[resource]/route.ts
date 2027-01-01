@@ -6,7 +6,7 @@ import { enqueueEmail, accountLink } from "../../../../lib/email/messages";
 import { z } from "zod";
 import { transaction, audit } from "../../../../lib/db";
 import { suggestPropertyLocationDefaults } from "../../../../lib/global/suggestions";
-import { addCalendarDays } from "../../../../lib/global/time";
+
 import {
   createAdditionalProperty,
   createBrand,
@@ -30,6 +30,7 @@ import {
   createInventoryAllotment,
   createInventoryBlock,
   expireStaleHolds,
+  inventoryGrid,
   queryAvailabilitySnapshot,
   releaseAvailabilityHold,
   releaseDueAllotments,
@@ -358,29 +359,7 @@ export async function GET(
           31,
           Math.max(1, Number(url.searchParams.get("days") ?? 14) || 14),
         );
-        const endDate = addCalendarDays(startDate, days);
-        const roomTypes = (
-          await db.query(
-            "SELECT id, name FROM room_types WHERE property_id=$1 ORDER BY name",
-            [pid],
-          )
-        ).rows;
-        const rows = [];
-        for (const rt of roomTypes) {
-          const snap = await queryAvailabilitySnapshot(
-            db,
-            pid,
-            String(rt.id),
-            startDate,
-            endDate,
-          );
-          rows.push({
-            roomTypeId: String(rt.id),
-            roomTypeName: String(rt.name),
-            days: snap.days,
-          });
-        }
-        return { startDate, days, rows };
+        return inventoryGrid(db, pid, startDate, days);
       }
       if (resource === "inventory-movements") {
         const rows = (

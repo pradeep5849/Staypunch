@@ -1,5 +1,9 @@
 # Integration register
 
+## A-08 · Owner operations dashboard
+
+Dashboard reads the shared inventory-grid service, daily manager operations, channel health, cash/bank entries and current city-ledger receivables. Occupancy is committed units divided by capacity less blocked units. Zero denominator is unavailable. No outbound calls.
+
 ## Channex staging · D-013 · BP-T15 · incomplete
 
 [Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.

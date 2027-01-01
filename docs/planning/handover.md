@@ -1,5 +1,11 @@
 # Codex / Antigravity handover
 
+## J-02 · Production activation · 2027-01-01
+
+Both private flags are now true. Credential provisioning will allow the next tick to process due messages. No owner sign-in was available. No new verification token was generated. The registered inbox differs from the connected Gmail account.
+
+Do not dispatch the migration or create a second cron job. The five-minute cron uses an absolute path. The private runtime and mode-600 environment template are installed. Provision secrets privately and verify SMTP before claiming live delivery. Use Settings in the authenticated owner session for a fresh verification message. No manual verification. [Hostinger operations record](hostinger-mail.md)
+
 ## J-02 · Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.

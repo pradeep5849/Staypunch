@@ -1,6 +1,16 @@
 # Hostinger transactional email · J-02
 
-Review branch only. Keep live sending off. No paid service or extra host is required.
+## Production record · 2027-01-01
+
+At 16:10 UTC the scheduled job reached the worker in disabled mode. Both cron flags were then enabled with the credential entries still blank. The five preflights could not authenticate without passwords. To stage credentials without immediate sending, temporarily disable EMAIL_CRON_ENABLED before filling the file and re-enable it after verification. The next scheduled job can send once the settings are complete.
+
+Owner approved sending. PR #81 merged at 4e02243. Main CI and migration succeeded. One five-minute cron entry invokes the wrapper with an explicit account home. Hostinger prefixes cron commands with timeout. Use an executable first. Shell variable assignment alone failed under that wrapper. Do not add another schedule.
+
+Hostinger packages the live app in hbuilds/current/nodejs without the repository scripts, lib/email or tsx. The hbuilds/last-source tree contains the scripts but lacks installed dependencies. Neither directory alone is a valid APP_ROOT. The private mail runtime was installed on the same account in `$HOME/.config/staypunch360/release-4e02243`. Source and lockfile checksums matched the merged commit before and after copying. npm ci with development dependencies and lifecycle scripts omitted succeeded. The app link selects that pinned release. The host disallowed a symlink to the system Node executable, so an owner-only launcher runs Node 22.24.0. Refresh the pinned release explicitly for future worker changes. No second website was provisioned.
+
+Use Hostinger SSH and edit `$HOME/.config/staypunch360/cron.env` in place. The directory is mode 700 and the file mode 600. Fill the five SMTP password entries, the existing stay_mailer password and SUPABASE_POOLER_HOST from the Supabase Session pooler connection screen. GitHub environment secrets are write-only. Do not reset passwords or supply them in chat. The web flag was absent at inspection.
+
+Use the individual hPanel web setting for EMAIL_EVENTS_ENABLED. The API replaces the entire variable set and existing values are masked. Never overwrite the set with masked values. The disabled values below describe safe provisioning defaults. Activation has owner approval but has not been verified.
 
 ## Server configuration
 
@@ -14,7 +24,7 @@ Keep mailbox and mailer credentials out of the web app. Use only approved privat
 | bookings@staypunch360.com      | SMTP_BOOKINGS_PASSWORD      | Direct confirmations, changes, cancellations, pre-arrival and post-stay                            |
 | billing@staypunch360.com       | SMTP_BILLING_PASSWORD       | Subscription invoices, receipts, renewals, manual property payment receipts and successful refunds |
 
-In the web application keep EMAIL_EVENTS_ENABLED=false during review and preserve APP_URL=https://staypunch360.com. The following settings belong to the separate cron environment.
+Enable EMAIL_EVENTS_ENABLED=true in the web application and preserve APP_URL=https://staypunch360.com. The following settings are safe provisioning defaults in the separate cron environment.
 
 ```dotenv
 APP_URL=https://staypunch360.com
@@ -46,10 +56,10 @@ ln -s "$(command -v node)" "$base/node"
 ```
 
 3. Provision `$HOME/.config/staypunch360/cron.env` through approved private storage, owned by the cron user with mode 600, no symlink. Use Node dotenv quoting for special characters. The wrapper clears inherited settings and forces production mode. Missing permissions or unavailable secure storage block activation. With both flags false run the command below once. It must report disabled without opening database or SMTP connections.
-4. In hPanel for staypunch360.com, under Cron Jobs choose Custom. Check for previous dispatcher entries and remove any duplicate schedule before enabling this one. Use every five minutes (`*/5 * * * *`) and this exact command, without the schedule prefix.
+4. In hPanel for staypunch360.com, under Cron Jobs choose Custom. Check for previous dispatcher entries and remove any duplicate schedule before enabling this one. Use every five minutes (`*/5 * * * *`). Substitute the hosting account’s actual home directory for both occurrences of /home/ACCOUNT in the deployed command.
 
 ```sh
-/bin/sh "$HOME/.config/staypunch360/app/scripts/hostinger-mail.sh"
+/usr/bin/env HOME=/home/ACCOUNT /bin/sh /home/ACCOUNT/.config/staypunch360/app/scripts/hostinger-mail.sh
 ```
 
 5. With sending still off check role permissions and mailbox authentication from the authorized runtime. From the hosting account shell use the following commands. They do not send messages.
@@ -61,7 +71,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-fi
 env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-file="$base/cron.env" --import tsx scripts/verify-mailboxes.ts
 ```
 
-6. Obtain separate approval for controlled delivery from all five identities and inspect actual From, envelope sender, hotel Reply-To, links, inbox receipt and SPF, DKIM and DMARC alignment. Reconcile pending legacy messages before activation. After approval enable EMAIL_EVENTS_ENABLED on the web app for new events. Enable EMAIL_CRON_ENABLED and EMAIL_SENDING_ENABLED together only in cron.env. To pause, set EMAIL_CRON_ENABLED=false before the next run. Review queue progress after a quiet period and an app restart. The web process has no mail timer and GitHub Actions has no dispatch workflow.
+6. The owner approved production sending. Verify controlled delivery from all five identities and inspect actual From, envelope sender, hotel Reply-To, links, inbox receipt and SPF, DKIM and DMARC alignment. Reconcile pending legacy messages before activation. After approval enable EMAIL_EVENTS_ENABLED on the web app for new events. Enable EMAIL_CRON_ENABLED and EMAIL_SENDING_ENABLED together only in cron.env. To pause, set EMAIL_CRON_ENABLED=false before the next run. Review queue progress after a quiet period and an app restart. The web process has no mail timer and GitHub Actions has no dispatch workflow.
 
 Each invocation exits on an empty queue, an overlapping session lock, the batch limit or rate limit. It stops taking work after 35 seconds. The wrapper sends TERM at 110 seconds and KILL five seconds later if necessary. Inspect ambiguous outcomes before replaying a timeout. A continuously due failed login halts the batch before spending a retry. Correct the affected mailbox credential and verify it before resuming. No public endpoint is involved.
 

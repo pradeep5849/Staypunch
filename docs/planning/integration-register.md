@@ -1,5 +1,11 @@
 # Integration register
 
+## J-02 · Production activation · 2027-01-01
+
+The final custom cron starts with /usr/bin/env because Hostinger prepends timeout. One scheduled disabled run reached the worker. EMAIL_CRON_ENABLED and EMAIL_SENDING_ENABLED are now true. No web flag was changed. The next tick can send once credentials are provisioned.
+
+Hostinger reports five active mailboxes with inbound and outbound SMTP enabled. One five-minute cron entry is installed. The private release on the existing account is pinned to 4e02243 with locked production dependencies. The cron environment lacks mailbox and database credentials. The web environment did not list EMAIL_EVENTS_ENABLED. No password reset or bulk environment replacement. [Hostinger operations record](hostinger-mail.md)
+
 ## J-02 · Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.

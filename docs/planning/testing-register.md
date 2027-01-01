@@ -1,5 +1,11 @@
 # Testing register
 
+## J-02 · Production activation · 2027-01-01
+
+The 16:10 UTC Hostinger scheduled run reached the worker with flags off and reported no database or SMTP connection opened. Both private activation flags were subsequently set to true and read back. All five mailbox preflights failed configuration with empty passwords. No SMTP login, acceptance or inbox delivery was demonstrated.
+
+[Main validation](https://github.com/pradeep5849/Staypunch/actions/runs/53160875369) and [production migration](https://github.com/pradeep5849/Staypunch/actions/runs/53161510758) succeeded at 4e02243. Production schema_migrations recorded 20270101130000_mail_events.sql at 15:51:31 UTC. Read-only privilege verification confirmed stay_mailer has the ten expected SELECT and six UPDATE columns, access to stay_private.mail_context(uuid), zero other public tables with column SELECT, INSERT or UPDATE privileges, no superuser and no RLS bypass. stay_app cannot execute the mailer function. The demo owner is unverified. One expired December 30 verification was queued with zero attempts. No token or recipient address recorded. [Hostinger operations record](hostinger-mail.md)
+
 ## J-02 · Hostinger email review
 
 Four focused cron checks passed. Separate CLI processes verified idle exit, overlap exclusion, failed authentication without consuming an attempt, temporary rejection, retry with a stable Message-ID and one local TLS acceptance. The wrapper rejected mode 0644 and the disabled command exited without connections.

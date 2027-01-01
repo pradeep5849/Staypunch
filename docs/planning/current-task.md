@@ -1,5 +1,9 @@
 # Current task — agent entry point
 
+## J-02 · Production activation · 2027-01-01
+
+Owner approved activation. #81 is merged. Production migration and restricted grants passed. Complete private runtime provisioning and individual web flag configuration before claiming delivery. [Hostinger operations record](hostinger-mail.md)
+
 ## J-02 · Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.

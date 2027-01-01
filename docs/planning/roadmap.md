@@ -1,5 +1,9 @@
 # Dependency-based implementation roadmap
 
+## J-02 · Production activation · 2027-01-01
+
+Database release complete. Operational milestones still open include authenticated sending from each mailbox, one successful scheduled dispatch and actual inbox receipt. [Hostinger operations record](hostinger-mail.md)
+
 ## J-02 · Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.

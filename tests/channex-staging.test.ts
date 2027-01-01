@@ -445,7 +445,7 @@ test("dispatch preserves Retry-After delay without response bodies", async (t) =
   assert.equal(res.retryable, true);
 });
 
-test("only masked nonvirtual revision guarantees are discarded before the card check", async (t) => {
+test("only documented masked revision guarantees are discarded before the card check", async (t) => {
   const masked = {
     card_number: "411111******1111",
     card_type: "MC",
@@ -491,9 +491,29 @@ test("only masked nonvirtual revision guarantees are discarded before the card c
       virtual_card_expiration_date: "2021-09-12",
     },
   };
-  for (const bad of [
+  for (const guarantee of [
     documentedVirtual,
     { ...masked, is_virtual: true },
+  ]) {
+    response = { data: { type: row.type, attributes: { guarantee } } };
+    assert.deepEqual(await client.request(detail), {
+      data: { type: row.type, attributes: {} },
+    });
+  }
+  for (const bad of [
+    { ...documentedVirtual, token: "usable" },
+    { ...documentedVirtual, cvv: "123" },
+    { ...documentedVirtual, card_number: "4111111111111111" },
+    {
+      ...documentedVirtual,
+      meta: { ...documentedVirtual.meta, token: "usable" },
+    },
+    {
+      ...documentedVirtual,
+      meta: { virtual_card_current_balance: "4111111111111111" },
+    },
+    { ...documentedVirtual, meta: { virtual_card_effective_date: "invalid" } },
+    { ...documentedVirtual, meta: { unexpected: true } },
     { ...masked, card_number: "4111111111111111" },
     { ...masked, cvv: "123" },
     { ...masked, meta: { virtual_card_currency_code: "EUR" } },
@@ -515,6 +535,9 @@ test("only masked nonvirtual revision guarantees are discarded before the card c
     { notes: masked.card_number },
     { nested: { cvv: "123" } },
     { unrelated: masked },
+    { token: "usable" },
+    { nested: { virtual_card_current_balance: "6755" } },
+    { card_extra: "unexpected" },
   ]) {
     response = {
       data: { ...row, attributes: { ...row.attributes, ...extra } },

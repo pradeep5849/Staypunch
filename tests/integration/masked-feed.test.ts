@@ -12,7 +12,7 @@ import {
 import { resort } from "../../lib/s4/channex-staging";
 import fixtures from "../../scripts/channex-fixtures.json";
 
-test("offline mixed feed commits two clean reservations before revision ACKs", async (t) => {
+test("offline mixed feed commits three clean reservations before revision ACKs", async (t) => {
   const db = new Pool(databaseConfig("migration"));
   t.after(async () => {
     await db.end();
@@ -57,7 +57,18 @@ test("offline mixed feed commits two clean reservations before revision ACKs", a
     expiration_date: "10/2020",
     cardholder_name: "Channex User",
   };
-  const entries = [0, 1].map((i) => ({
+  const virtual = {
+    ...guarantee,
+    is_virtual: true,
+    meta: {
+      virtual_card_currency_code: "EUR",
+      virtual_card_current_balance: "6755",
+      virtual_card_decimal_places: "2",
+      virtual_card_effective_date: "2020-09-12",
+      virtual_card_expiration_date: "2021-09-12",
+    },
+  };
+  const entries = [0, 1, 2].map((i) => ({
     id: randomUUID(),
     type: "booking_revision",
     attributes: {
@@ -82,7 +93,7 @@ test("offline mixed feed commits two clean reservations before revision ACKs", a
           occupancy: { adults: 2, children: 0, infants: 0 },
         },
       ],
-      ...(i ? {} : { guarantee }),
+      ...(i === 1 ? {} : { guarantee: i === 0 ? guarantee : virtual }),
     },
   }));
   const logs: unknown[] = [];
@@ -105,11 +116,11 @@ test("offline mixed feed commits two clean reservations before revision ACKs", a
     transaction(actor.id, (c) => pollRouteReservations(c, actor, pid, route));
   assert.deepEqual(
     (await poll()).outcomes.map((o) => o.outcome),
-    ["applied", "applied"],
+    entries.map(() => "applied"),
   );
   assert.deepEqual(
     (await poll()).outcomes.map((o) => o.outcome),
-    ["duplicate_ignored", "duplicate_ignored"],
+    entries.map(() => "duplicate_ignored"),
   );
   assert.equal(acks.length, 0);
   const ids = entries.map((e) => e.id).sort();
@@ -120,7 +131,7 @@ test("offline mixed feed commits two clean reservations before revision ACKs", a
         [pid],
       )
     ).rowCount,
-    2,
+    entries.length,
   );
   assert.deepEqual(
     (
@@ -138,11 +149,11 @@ test("offline mixed feed commits two clean reservations before revision ACKs", a
   );
   assert.deepEqual(
     result.items.map((i) => i.status),
-    ["succeeded", "succeeded"],
+    entries.map(() => "succeeded"),
   );
   assert.deepEqual(acks.sort(), ids);
   const markers =
-    /Channex User|411111\*|10\/2020|card_number|cardholder_name|\bcvv\b|expiration_date|is_virtual|\*\*\*/i;
+    /guarantee|virtual_card_|card_type|2020-09-12|2021-09-12|Channex User|411111\*|10\/2020|card_number|cardholder_name|\bcvv\b|expiration_date|is_virtual|\*\*\*/i;
   for (const table of [
     "guests",
     "reservations",

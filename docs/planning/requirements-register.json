@@ -4930,7 +4930,7 @@
     "owner": "Connectivity & Finance engineering",
     "auditStatus": "implemented_and_verified",
     "auditEvidence": "PR #71 (aaf3e7b): ChannexSandboxAdapter enforces wake-up -> fetch -> persist -> explicit ACK, ordered 15-20 min booking_revisions/feed fallback, collectedTaxesMinor isolation (lib/s4/adapter-interface.ts), and strict zero-PAN PCI rejection.",
-    "externalDependency": "Hotel websites use hotel-owned gateway accounts and direct bank settlement. OTA payments follow OTA terms. No guest funds handled by StayPunch360. SaaS billing is separate. No raw cards, CVV or VCC retrieval. Channex confirmed January 1, 2027 that masked cards may arrive and no Service Provider SAQ D AOC is required for this scope. No certification or exemption claimed. See testing-register.md Section 14.",
+    "externalDependency": "Hotel websites use hotel-owned gateway accounts and direct bank settlement. OTA payments follow OTA terms. No guest funds handled by StayPunch360. SaaS billing is separate. No raw cards, CVV or VCC retrieval. Channex confirmed January 1, 2027 that masked guarantees including virtual flags and metadata may be ignored and no Service Provider SAQ D AOC is required for this scope. No certification or exemption claimed. See testing-register.md Section 14.",
     "acceptance": "Prove inbound OTA events preserve collectedTaxesMinor separately from property taxable revenue and reject payloads containing raw PAN/CVV card fields.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",

@@ -2,6 +2,8 @@
 
 ## J-02 · Hostinger email review
 
+One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
+
 After code review, validate five authenticated senders, approve the database change, check test inbox headers and verify background processing on Hostinger. Keep production dispatch disabled until approved. [Setup and approval gates](hostinger-mail.md)
 
 ## A-08 · Owner operations dashboard

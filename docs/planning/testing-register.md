@@ -2,6 +2,8 @@
 
 ## J-02 · Hostinger email review
 
+Four focused cron checks passed. Separate CLI processes verified idle exit, overlap exclusion, failed authentication without consuming an attempt, temporary rejection, retry with a stable Message-ID and one local TLS acceptance. The wrapper rejected mode 0644 and the disabled command exited without connections.
+
 32 local checks passed across email, SMTP and readiness tests on disposable PostgreSQL and isolated TLS. The mobile demo flow returned HTTP 201, retained one linked lead and delivered one message to the local SMTP sink. Its decoded admin link matched the lead and redirected an unauthenticated visitor to login. No live SMTP delivery or production migration. [Setup and approval gates](hostinger-mail.md)
 
 ## A-08 · Owner operations dashboard

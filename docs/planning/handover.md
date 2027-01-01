@@ -2,6 +2,8 @@
 
 ## J-02 · Hostinger email review
 
+One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
+
 Dashboard #78 is deployed. The email branch uses a new migration and a scoped mailer function. Obtain separate migration and release approval. No live inbox verification or automatic dispatch has been authorized. [Setup and approval gates](hostinger-mail.md)
 
 ## A-08 · Owner operations dashboard

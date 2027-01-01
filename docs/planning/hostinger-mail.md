@@ -4,7 +4,7 @@ Review branch only. Keep live sending off. No paid service or extra host is requ
 
 ## Server configuration
 
-Store passwords only as private Hostinger Node.js application secrets. Preserve unrelated variables. Use the password for the corresponding full mailbox login. The worker pins SMTP login, envelope sender and From to that address and does not use legacy SMTP_USER, SMTP_FROM or SMTP_PASSWORD.
+Keep mailbox and mailer credentials out of the web app. Use only approved private Hostinger secret storage. The cron process reads a dedicated owner-only runtime file outside the repository and web root. Obtain approval for that location before provisioning any real secret. Preserve unrelated variables. Use the password for the corresponding full mailbox login. The worker pins SMTP login, envelope sender and From to that address and does not use legacy SMTP_USER, SMTP_FROM or SMTP_PASSWORD.
 
 | Address                        | Secret                      | Events                                                                                             |
 | ------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Store passwords only as private Hostinger Node.js application secrets. Preserve 
 | bookings@staypunch360.com      | SMTP_BOOKINGS_PASSWORD      | Direct confirmations, changes, cancellations, pre-arrival and post-stay                            |
 | billing@staypunch360.com       | SMTP_BILLING_PASSWORD       | Subscription invoices, receipts, renewals, manual property payment receipts and successful refunds |
 
-Use these server settings during review. The existing APP_URL must match the canonical HTTPS origin.
+In the web application keep EMAIL_EVENTS_ENABLED=false during review and preserve APP_URL=https://staypunch360.com. The following settings belong to the separate cron environment.
 
 ```dotenv
 APP_URL=https://staypunch360.com
@@ -24,19 +24,46 @@ SMTP_PORT=465
 SMTP_SECURE=true
 EMAIL_BATCH_SIZE=10
 EMAIL_MAX_PER_MINUTE=5
-EMAIL_EVENTS_ENABLED=false
-EMAIL_WORKER_ENABLED=false
+EMAIL_CRON_ENABLED=false
 EMAIL_SENDING_ENABLED=false
 ```
 
-Use the restricted stay_mailer login through either EMAIL_DATABASE_URL (private connection string) or STAYPUNCH_MAILER_DATABASE_PASSWORD with SUPABASE_PROJECT_REF and SUPABASE_POOLER_HOST (verified Supabase session pooler on 5432). Never use web or migration-owner credentials for dispatch. No NEXT_PUBLIC secrets. Do not copy masked values between environments.
+Include the five password keys above and STAYPUNCH_MAILER_DATABASE_PASSWORD, SUPABASE_PROJECT_REF and SUPABASE_POOLER_HOST. Use the restricted stay_mailer login with the verified Supabase session pooler hostname on port 5432. Use DATABASE_CA_CERT_FILE with an absolute path to a trusted PEM if required. Never provide DATABASE_URL, MIGRATION_DATABASE_URL, EMAIL_DATABASE_URL, legacy SMTP credentials, Node options or NEXT_PUBLIC secrets to cron. Keep credentials out of source control, logs, hPanel command fields and shell history.
 
-## Release gates
+## One Hostinger custom cron job
 
-1. Review and approve the code and the database change separately. Apply db/migrations/20270101130000_mail_events.sql and db/email-worker-grants.sql using the approved migration workflow before enabling producers or the worker. Confirm stay_mailer has only the required queue permissions and access to the scoped mail_context function. Run npm run db:check:mailer. No backfill is performed.
-2. With sending off, run npm run email:verify-mailboxes inside the authorized runtime. Each login must authenticate over verified TLS. This opens no queue and sends no message. The script requires the repository's tsx tooling. Do not publish output containing SMTP replies.
-3. Obtain separate approval for controlled deliveries from all five identities. Inspect actual From, envelope, hotel Reply-To, SPF, DKIM, DMARC alignment, inbox receipt and destination links. SMTP authentication alone cannot prove inbox delivery. Review pending legacy messages and suppress stale content before activation. Avoid running the old manual workflow alongside automatic dispatch.
-4. After approval, enable EMAIL_EVENTS_ENABLED for new events. Enable EMAIL_WORKER_ENABLED and EMAIL_SENDING_ENABLED together only after delivery review. Restart the Hostinger Node process and verify queue progress after a restart and an idle period. Automatic polling requires a running Node process. To pause dispatch turn off EMAIL_WORKER_ENABLED and restart. Pause event creation separately if necessary.
+1. Obtain review, merge and deployment approval. Separately approve and apply db/migrations/20270101130000_mail_events.sql and db/email-worker-grants.sql before enabling production. No backfill occurs. Confirm the queue-only grants and access to stay_private.mail_context. Confirm hPanel custom cron, GNU timeout, stat, a working Node 22 executable and access to the deployed repository with production dependencies including tsx. Do not use an alternate checkout or copy the app.
+2. In the hosting account shell, set APP_ROOT to the absolute, stable deployed project directory containing package.json, scripts and node_modules. From that directory run the following once. Verify that the Node path works in a clean shell and both links still resolve after deployments.
+
+```sh
+umask 077
+APP_ROOT="$PWD"
+base="$HOME/.config/staypunch360"
+mkdir -p "$base"
+chmod 700 "$base"
+ln -s "$APP_ROOT" "$base/app"
+ln -s "$(command -v node)" "$base/node"
+```
+
+3. Provision `$HOME/.config/staypunch360/cron.env` through approved private storage, owned by the cron user with mode 600, no symlink. Use Node dotenv quoting for special characters. The wrapper clears inherited settings and forces production mode. Missing permissions or unavailable secure storage block activation. With both flags false run the command below once. It must report disabled without opening database or SMTP connections.
+4. In hPanel for staypunch360.com, under Cron Jobs choose Custom. Check for previous dispatcher entries and remove any duplicate schedule before enabling this one. Use every five minutes (`*/5 * * * *`) and this exact command, without the schedule prefix.
+
+```sh
+/bin/sh "$HOME/.config/staypunch360/app/scripts/hostinger-mail.sh"
+```
+
+5. With sending still off check role permissions and mailbox authentication from the authorized runtime. From the hosting account shell use the following commands. They do not send messages.
+
+```sh
+base="$HOME/.config/staypunch360"
+cd "$base/app" || exit 1
+env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-file="$base/cron.env" --import tsx scripts/check-mailer-database.ts
+env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-file="$base/cron.env" --import tsx scripts/verify-mailboxes.ts
+```
+
+6. Obtain separate approval for controlled delivery from all five identities and inspect actual From, envelope sender, hotel Reply-To, links, inbox receipt and SPF, DKIM and DMARC alignment. Reconcile pending legacy messages before activation. After approval enable EMAIL_EVENTS_ENABLED on the web app for new events. Enable EMAIL_CRON_ENABLED and EMAIL_SENDING_ENABLED together only in cron.env. To pause, set EMAIL_CRON_ENABLED=false before the next run. Review queue progress after a quiet period and an app restart. The web process has no mail timer and GitHub Actions has no dispatch workflow.
+
+Each invocation exits on an empty queue, an overlapping session lock, the batch limit or rate limit. It stops taking work after 35 seconds. The wrapper sends TERM at 110 seconds and KILL five seconds later if necessary. Inspect ambiguous outcomes before replaying a timeout. A continuously due failed login halts the batch before spending a retry. Correct the affected mailbox credential and verify it before resuming. No public endpoint is involved.
 
 ## Delivery safeguards
 
@@ -46,4 +73,4 @@ Event keys deduplicate committed business events. The restricted worker serializ
 
 ## Evidence and limits
 
-On January 1, 2027 the Hostinger zone showed two MX records, SPF including _spf.mail.hostinger.com, and three DKIM CNAMEs. Public lookup returned a key for hostingermail-a and empty keys for b and c. DMARC was p=none (monitoring). Verify the actual signing selector and authentication results on approved mail. No DNS changes made. Real mailbox authentication, recipient inboxes, sender alignment and continuous worker operation remain unverified.
+On January 1, 2027 the Hostinger zone showed two MX records, SPF including _spf.mail.hostinger.com, and three DKIM CNAMEs. Public lookup returned a key for hostingermail-a and empty keys for b and c. DMARC was p=none (monitoring). Verify the actual signing selector and authentication results on approved mail. No DNS changes made. Real mailbox authentication, recipient inboxes, sender alignment and Hostinger cron execution remain unverified.

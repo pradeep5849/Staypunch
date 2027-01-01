@@ -37,7 +37,16 @@ export function routedProvider(
   const providers = new Map(
     mailboxes.map((box) => [box, mailboxProvider(box, env, ca)]),
   );
+  const verified = new Set<Mailbox>();
   return {
+    async prepare({ mailbox }) {
+      if (!mailbox) throw new DeliveryError("INVALID_MESSAGE", true);
+      if (verified.has(mailbox)) return;
+      const provider = providers.get(mailbox);
+      if (!provider) throw new DeliveryError("INVALID_MESSAGE", true);
+      await provider.verify?.();
+      verified.add(mailbox);
+    },
     async verify() {
       for (const provider of providers.values()) await provider.verify?.();
     },

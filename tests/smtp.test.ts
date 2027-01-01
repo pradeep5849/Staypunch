@@ -356,33 +356,29 @@ test("trusted certificate still fails if SMTP hostname does not match", async ()
     await server.close();
   }
 });
-test("worker SMTP preflight stops on bad credentials without opening the database", async () => {
-  const server = await mock({ badAuth: true });
-  try {
-    await assert.rejects(
-      run(process.execPath, ["--import", "tsx", "scripts/deliver-email.ts"], {
-        env: {
-          ...process.env,
-          ...server.env,
-          NODE_EXTRA_CA_CERTS: join(folder, "cert.pem"),
-          EMAIL_PROVIDER: "smtp",
-          EMAIL_SENDING_ENABLED: "true",
-          EMAIL_DATABASE_URL: "invalid",
-        },
-      }),
-      (error) => {
-        const e = error as { stderr: string };
-        return (
-          e.stderr.includes("Email worker failed") &&
-          !e.stderr.includes("synthetic-mailbox-password")
-        );
+test("cron refuses legacy-only settings without exposing credentials", async () => {
+  await assert.rejects(
+    run(process.execPath, ["--import", "tsx", "scripts/deliver-email.ts"], {
+      env: {
+        NODE_ENV: "production",
+        APP_URL: "https://staypunch360.com",
+        EMAIL_SENDING_ENABLED: "true",
+        EMAIL_CRON_ENABLED: "true",
+        EMAIL_PROVIDER: "smtp",
+        SMTP_PASSWORD: "synthetic-private-marker",
+        SMTP_USER: "legacy@example.test",
       },
-    );
-    assert.equal(server.messages.length, 0);
-  } finally {
-    await server.close();
-  }
+    }),
+    (err) => {
+      const e = err as { stderr: string };
+      return (
+        e.stderr.includes("Email worker failed") &&
+        !e.stderr.includes("synthetic-private-marker")
+      );
+    },
+  );
 });
+
 test("explicitly confirmed test sends only one token-free mock message while general sending stays disabled", async () => {
   const server = await mock();
   try {
@@ -423,24 +419,18 @@ test("controlled SMTP workflow stays manual and cannot drain the outbox", async 
   );
 });
 
-test("delivery workflow requires separate enablement and derives stay_mailer without STAYPUNCH_EMAIL_DATABASE_URL or owner credentials", async () => {
-  const workflow = await readFile(
-    ".github/workflows/manual-email-delivery.yml",
-    "utf8",
+test("only the Hostinger cron CLI dispatches mail", async () => {
+  await assert.rejects(
+    readFile(".github/workflows/manual-email-delivery.yml"),
+    { code: "ENOENT" },
   );
-  assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
-  assert.match(workflow, /test "\$EMAIL_SENDING_ENABLED" = "true"/);
-  assert.match(workflow, /vars.EMAIL_SENDING_ENABLED \|\| 'false'/);
-  assert.match(workflow, /DELIVER-STAYPUNCH-AUTH-EMAILS/);
-  assert.match(workflow, /STAYPUNCH_MAILER_DATABASE_PASSWORD/);
-  assert.match(workflow, /SUPABASE_PROJECT_REF: urprqbipwzzezwaodriy/);
-  assert.match(workflow, /vars.SUPABASE_POOLER_HOST/);
-  assert.match(workflow, /STAYPUNCH_DATABASE_CA_CERT/);
   assert.doesNotMatch(
-    workflow,
-    /schedule:|STAYPUNCH_EMAIL_DATABASE_URL|MIGRATION_DATABASE_URL|STAYPUNCH_MIGRATION_DATABASE_URL|STAYPUNCH_APP_DATABASE_PASSWORD|BOOTSTRAP_ADMIN/,
+    await readFile("instrumentation.ts", "utf8"),
+    /startMailWorker|email\/background/,
   );
+  const cli = await readFile("scripts/deliver-email.ts", "utf8");
+  assert.match(cli, /routedProvider/);
+  assert.doesNotMatch(cli, /configuredProvider|setInterval|smtpProvider/);
 });
 
 test("mailer database check workflow stays manual, main-only, read-only and isolated from STAYPUNCH_EMAIL_DATABASE_URL, SMTP or owner secrets", async () => {

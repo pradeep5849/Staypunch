@@ -14,6 +14,7 @@ export type DeliveryReceipt = {
 export interface EmailProvider {
   send(message: DeliveryMessage): Promise<DeliveryReceipt>;
   verify?(): Promise<void>;
+  prepare?(message: DeliveryMessage): Promise<void>;
   close?(): void;
 }
 export class DeliveryError extends Error {

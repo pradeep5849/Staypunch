@@ -1,16 +1,16 @@
 import { accountMessage, eventMessage } from "./routing";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { DeliveryError, type EmailProvider } from "./provider";
 import { emailPolicy } from "./policy";
 export async function deliverOne(
-  pool: Pool,
+  pool: Pool | PoolClient,
   provider: EmailProvider,
   maxPerMinute = 5,
   origin?: string,
 ) {
   if (!Number.isInteger(maxPerMinute) || maxPerMinute < 1 || maxPerMinute > 30)
     throw new Error("Invalid email rate limit");
-  const db = await pool.connect();
+  const db = "release" in pool ? pool : await pool.connect();
   let committed = false;
   try {
     await db.query("BEGIN");
@@ -101,6 +101,8 @@ export async function deliverOne(
       committed = true;
       return false;
     }
+    // Failed mailbox preflight rolls back without spending a message retry.
+    await provider.prepare?.(message);
     await db.query(
       "UPDATE email_outbox SET last_attempt_at=clock_timestamp() WHERE id=$1",
       [mail.id],
@@ -145,6 +147,6 @@ export async function deliverOne(
     if (!committed) await db.query("ROLLBACK");
     throw error;
   } finally {
-    db.release();
+    if (db !== pool) db.release();
   }
 }

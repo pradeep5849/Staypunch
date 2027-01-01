@@ -2,6 +2,8 @@
 
 ## J-02 · Hostinger email review
 
+One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
+
 Five pinned Hostinger SMTP identities share the restricted stay_mailer queue. Local TLS validation passed. Live sender authentication, alignment and inbox placement remain open. See the setup guide for DNS observations and credentials. [Setup and approval gates](hostinger-mail.md)
 
 ## A-08 · Owner operations dashboard

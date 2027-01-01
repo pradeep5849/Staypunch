@@ -1,3 +1,11 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { AddressInfo } from "node:net";
+import { SMTPServer } from "smtp-server";
+import { mailboxes } from "../../lib/email/routing";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -560,4 +568,131 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
     await db.query("ROLLBACK");
     db.release();
   }
+});
+
+test("cron exits idle, skips overlap and resumes a delayed SMTP retry in a fresh process", async (t) => {
+  const run = promisify(execFile);
+  const dir = await mkdtemp(join(tmpdir(), "cron-mail-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const key = join(dir, "key.pem"),
+    cert = join(dir, "cert.pem");
+  await run("openssl", [
+    "req",
+    "-x509",
+    "-newkey",
+    "rsa:2048",
+    "-nodes",
+    "-keyout",
+    key,
+    "-out",
+    cert,
+    "-days",
+    "1",
+    "-subj",
+    "/CN=localhost",
+    "-addext",
+    "subjectAltName=IP:127.0.0.1",
+  ]);
+  const pass = randomUUID();
+  let denied = true,
+    logins = 0;
+  const ids: string[] = [];
+  const server = new SMTPServer({
+    secure: true,
+    key: await readFile(key),
+    cert: await readFile(cert),
+    logger: false,
+    onAuth(auth, session, done) {
+      logins++;
+      if (
+        denied ||
+        !session.secure ||
+        auth.username !== "demo@staypunch360.com" ||
+        auth.password !== pass
+      )
+        return done(new Error("Denied"));
+      done(null, { user: "demo" });
+    },
+    onData(stream, session, done) {
+      let body = "";
+      stream.on("data", (chunk) => (body += chunk));
+      stream.on("end", () => {
+        assert.equal(
+          session.envelope.rcptTo[0].address,
+          "demo@staypunch360.com",
+        );
+        assert.match(body, /From: StayPunch360 <demo@staypunch360.com>/);
+        ids.push(body.match(/Message-ID: <([^>]+)>/)![1]);
+        if (ids.length === 1)
+          return done(Object.assign(new Error("Retry"), { responseCode: 451 }));
+        done();
+      });
+    },
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const env = {
+    NODE_ENV: "test" as const,
+    EMAIL_PROVIDER: "smtp",
+    APP_URL: "https://staypunch360.com",
+    EMAIL_CRON_ENABLED: "true",
+    EMAIL_SENDING_ENABLED: "true",
+    SMTP_HOST: "127.0.0.1",
+    SMTP_SECURE: "true",
+    SMTP_PORT: String((server.server.address() as AddressInfo).port),
+    EMAIL_DATABASE_URL: process.env.TEST_EMAIL_DATABASE_URL,
+    NODE_EXTRA_CA_CERTS: cert,
+    ...Object.fromEntries(
+      mailboxes.map((box) => ["SMTP_" + box.toUpperCase() + "_PASSWORD", pass]),
+    ),
+  };
+  const cron = () =>
+    run(process.execPath, ["--import", "tsx", "scripts/deliver-email.ts"], {
+      env,
+      timeout: 20000,
+    });
+  await owner.query("TRUNCATE email_outbox");
+  assert.match((await cron()).stdout, /processed: 0/);
+  const lock = await mailer.connect();
+  try {
+    await lock.query("SELECT pg_advisory_lock(360466)");
+    assert.match((await cron()).stdout, /already running/);
+  } finally {
+    await lock.query("SELECT pg_advisory_unlock(360466)");
+    lock.release();
+  }
+  assert.equal(logins, 0);
+  await owner.query(
+    "BEGIN; SET LOCAL app.mail_events='on'; INSERT INTO leads(kind,name,email) VALUES('demo','Cron Test','cron@example.test'); COMMIT",
+  );
+  const row = async () =>
+    (
+      await owner.query(
+        "SELECT id,status,attempts,next_attempt_at>now() delayed FROM email_outbox WHERE subject='enquiry'",
+      )
+    ).rows[0];
+  await assert.rejects(cron(), (err) => {
+    const e = err as { stderr: string };
+    return e.stderr.includes("Email worker failed") && !e.stderr.includes(pass);
+  });
+  assert.ok(logins > 0);
+  assert.equal((await row()).attempts, 0);
+  denied = false;
+  await cron();
+  const saved = await row();
+  assert.equal(saved.status, "queued");
+  assert.equal(saved.delayed, true);
+  assert.equal(saved.attempts, 1);
+  await cron();
+  assert.equal(ids.length, 1);
+  await owner.query(
+    "UPDATE email_outbox SET next_attempt_at=now() WHERE id=$1",
+    [saved.id],
+  );
+  await Promise.all([cron(), cron()]);
+  assert.equal((await row()).status, "sent");
+  assert.equal((await row()).attempts, 2);
+  assert.deepEqual(ids, Array(2).fill(saved.id + "@staypunch360.com"));
+  assert.match((await cron()).stdout, /processed: 0/);
+  assert.equal(ids.length, 2);
 });

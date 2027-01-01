@@ -1,5 +1,3 @@
-import { webhookProvider, type EmailProvider } from "./provider";
-import { smtpProvider } from "./smtp";
 export function sendingEnabled(
   env: Record<string, string | undefined> = process.env,
 ) {
@@ -23,11 +21,4 @@ export function emailLimits(
     batchSize: bounded(env.EMAIL_BATCH_SIZE, 10, 50),
     maxPerMinute: bounded(env.EMAIL_MAX_PER_MINUTE, 5, 30),
   };
-}
-export function configuredProvider(
-  env: Record<string, string | undefined> = process.env,
-): EmailProvider {
-  if (env.EMAIL_PROVIDER === "smtp") return smtpProvider(env);
-  if (env.EMAIL_PROVIDER === "webhook") return webhookProvider(env);
-  throw new Error("Explicit email provider selection is required");
 }

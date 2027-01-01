@@ -20,9 +20,8 @@
     "db:restore-drill": "tsx scripts/restore-drill.ts",
     "db:grants": "tsx scripts/apply-grants.ts",
     "db:verify-migration": "tsx scripts/verify-migration-security.ts",
-    "email:verify": "tsx scripts/check-smtp.ts",
-    "email:verify-mailboxes": "tsx scripts/verify-mailboxes.ts",
-    "email:test": "tsx scripts/check-smtp.ts --send-test"
+    "email:verify": "tsx scripts/verify-mailboxes.ts",
+    "email:verify-mailboxes": "tsx scripts/verify-mailboxes.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

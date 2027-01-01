@@ -1,6 +1,10 @@
 # Integration register
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+Only the private Hostinger dispatcher handles production email. All five pinned identities authenticated and reached the internal demo inbox. GitHub SMTP verification uses local TLS fixtures. See hostinger-mail.md for the retirement inventory.
+
+## J-02 · Historical Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
 

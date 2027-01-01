@@ -1,6 +1,12 @@
 # Testing register
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+127 unit tests passed locally, including five-account TLS, legacy credential rejection and registration/MFA guards. Type checking passed. Hostinger authenticated all five logins. A token-free internal probe per identity through the deployed SMTP provider returned five acceptances. Read-only IMAP counts for unique subjects went from 0/0/0/0/0 to 1/1/1/1/1 in the demo inbox. This bypassed the queue and does not establish external deliverability.
+
+Direct and pooled login previously returned 28P01 with verified TLS. After reported reconciliation the private readiness check and [GitHub read-only check](https://github.com/pradeep5849/Staypunch/actions/runs/53182344257) still failed authentication. One Dec 30 verification queued with zero attempts. No fresh owner link, migration, history deletion or password change.
+
+## J-02 · Historical Hostinger email review
 
 Four focused cron checks passed. Separate CLI processes verified idle exit, overlap exclusion, failed authentication without consuming an attempt, temporary rejection, retry with a stable Message-ID and one local TLS acceptance. The wrapper rejected mode 0644 and the disabled command exited without connections.
 

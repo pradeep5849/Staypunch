@@ -243,7 +243,11 @@ export default async function PublicPage({
 
         {slug === "pricing" && (
           <>
-            <div className="pricing-grid">
+            <div
+              className="pricing-grid plan-picker"
+              role="group"
+              aria-label="Select a plan"
+            >
               {(
                 (await publicPlans()) ??
                 ["Starter", "Premium", "Enterprise"].map((name) => ({
@@ -254,11 +258,14 @@ export default async function PublicPage({
                   trial_days: null,
                   features: [],
                 }))
-              ).map((p, idx) => (
-                <article
-                  className={idx === 1 ? "price-card featured" : "price-card"}
-                  key={p.id}
-                >
+              ).map((p) => (
+                <article className="price-card featured" key={p.id}>
+                  <input
+                    type="radio"
+                    name="pricing-plan"
+                    value={p.id}
+                    aria-label={p.name}
+                  />
                   <h2>{p.name}</h2>
                   <strong>
                     {p.price_minor === null
@@ -301,10 +308,7 @@ export default async function PublicPage({
                         ))}
                     </ul>
                   )}
-                  <Link
-                    className={idx === 1 ? "button" : "button outline"}
-                    href="/request-demo"
-                  >
+                  <Link className="button" href="/request-demo">
                     Discuss this plan ›
                   </Link>
                 </article>

@@ -2,7 +2,7 @@
 // rejected value, key or object in a diagnostic. Provider-side suppression
 // remains essential because rejection happens after transport.
 const forbidden =
-  /^(?:raw)?(?:card|carddata|carddetails|cardholder(?:name)?|cardnumber|creditcard(?:number|details)?|debitcard(?:number)?|pan|primaryaccountnumber|cvv2?|cvc2?|cidcode|securitycode|cardsecuritycode|cardverification(?:value|code)|cardexpiry|expirydate|expirationdate|expirationmonth|expirationyear|track[12](?:data)?|pinblock|cardpin|vcc(?:number|details)?|virtual(?:credit)?card(?:number|details)?|isvirtualcard|isvirtual|isvcc|pcicardtokenref|cardtoken|cardtokenref)$/;
+  /^(?:raw)?(?:card|cardtype|cardbrand|carddata|carddetails|cardholder(?:name)?|cardnumber|creditcard(?:number|details)?|debitcard(?:number)?|pan|primaryaccountnumber|cvv2?|cvc2?|cidcode|securitycode|cardsecuritycode|cardverification(?:value|code)|cardexpiry|expirydate|expirationdate|expirationmonth|expirationyear|track[12](?:data)?|pinblock|cardpin|vcc(?:number|details)?|virtual(?:credit)?card(?:number|details)?|isvirtualcard|isvirtual|isvcc|pcicardtokenref|cardtoken|cardtokenref)$/;
 const numberPattern =
   /(?:^|[^a-zA-Z0-9])(?:[0-9][ -]?){12,18}[0-9](?![a-zA-Z0-9])/;
 const labels =
@@ -17,7 +17,11 @@ export function containsCardData(value: unknown, depth = 0): boolean {
     const text = String(value)
       .normalize("NFKC")
       .replace(/[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}/gi, "");
-    return numberPattern.test(text) || labels.test(text);
+    return (
+      numberPattern.test(text) ||
+      labels.test(text) ||
+      /\d{6}\*{6}\d{4}/.test(text)
+    );
   }
   if (!value || typeof value !== "object") return false;
   return Object.entries(value).some(([key, item]) => {
@@ -31,7 +35,7 @@ export function containsCardData(value: unknown, depth = 0): boolean {
     if (item == null || item === "" || item === false) return false;
     if (
       forbidden.test(normalized) ||
-      /(?:cvv2?|cvc2?|cardnumber|virtualcard|vccnumber|cardtoken|cardpan|cardsecuritycode)$/.test(
+      /(?:cvv2?|cvc2?|cardnumber|virtualcard|vccnumber|cardtype|cardbrand|cardtoken|cardpan|cardsecuritycode)$/.test(
         normalized,
       ) ||
       numberPattern.test(key)

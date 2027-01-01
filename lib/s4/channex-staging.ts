@@ -86,6 +86,56 @@ const page = z.object({
   data: z.array(resource),
   meta: z.object({ total: z.number() }),
 });
+// Only feed/detail guarantee metadata from the non-PCI revision contract.
+// Never relax the common payment, webhook or workspace boundary.
+const maskedGuarantee = z.union([
+  z.strictObject({
+    card_number: z.string().regex(/^\d{6}\*{6}\d{4}$/),
+    card_type: z.enum([
+      "unknown",
+      "AX",
+      "BC",
+      "BL",
+      "CU",
+      "DN",
+      "DS",
+      "EL",
+      "JC",
+      "MA",
+      "MC",
+      "MI",
+      "VI",
+    ]),
+    cardholder_name: z
+      .string()
+      .max(128)
+      .regex(/^[\p{L}\p{M} .’'-]+$/u)
+      .refine((v) => !containsCardData(v)),
+    cvv: z.literal("***").nullish(),
+    expiration_date: z.string().regex(/^(0[1-9]|1[0-2])\/\d{4}$/),
+    is_virtual: z.literal(false).optional(),
+    meta: z.strictObject({}).nullish(),
+  }),
+  z.strictObject({
+    token: z.null(),
+    card_number: z.literal("***"),
+    card_type: z.literal("***"),
+    cardholder_name: z.literal("***"),
+    cvv: z.null(),
+    expiration_date: z.literal("***"),
+    is_virtual: z.literal(false),
+  }),
+]);
+function discardMaskedGuarantees(value: unknown) {
+  if (!value || typeof value !== "object" || !("data" in value)) return;
+  for (const row of Array.isArray(value.data) ? value.data : [value.data]) {
+    if (row?.type !== "booking_revision" || row.attributes?.guarantee == null)
+      continue;
+    if (!maskedGuarantee.safeParse(row.attributes.guarantee).success)
+      throw new Failure(422);
+    delete row.attributes.guarantee;
+  }
+}
 export class StagingClient {
   #key: () => string;
   constructor(
@@ -145,6 +195,12 @@ export class StagingClient {
         throw new Failure(r.status, seconds);
       }
       const result: unknown = await r.json();
+      if (
+        !body &&
+        endpoint.startsWith("booking_revisions/") &&
+        !endpoint.endsWith("/ack")
+      )
+        discardMaskedGuarantees(result);
       if (endpoint.startsWith("booking") && containsCardData(result))
         throw new Failure(422);
       return result;

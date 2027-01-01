@@ -2,7 +2,7 @@
 
 ## Before requesting the call
 
-- [ ] Owner confirms contact details, property naming exception and Channex acceptance of the separate INR resort and CRS API method. Obtain the no-card answer. No provider approval assumed.
+- [ ] Owner confirms contact details, property naming exception and Channex acceptance of the separate INR resort and CRS API method. Section 14 response recorded January 1, 2027. No formal approval assumed.
 - [x] Verified parent Booking ID 5fe8810b-254e-4c7d-87e9-86edca3f55fd. Only if requested, recheck it as follows. In the authorized staging account locate the cancelled INR cottage stay by the three §11 revision IDs. If needed use an approved read-only, server-side GET /api/v1/booking_revisions/{revision_id} for each ID after confirming card suppression. Compare data.attributes.booking_id across all three and verify the property. Copy only the common ID. If archived, ask Channex to resolve those revisions. Never recreate, re-ACK or substitute the webhook booking.
 - [ ] Engineering closes the retry, cooldown, endpoint and worker findings in Review.md. Run targeted offline regressions and CI on any revised head. Verify role access and an ordinary staff session. No production credentials.
 - [ ] Arrange an isolated interactive PMS with disposable PostgreSQL and the existing mapped fixtures. Previous CI databases and callback are gone. Arrange a temporary signed HTTPS callback limited to the booking route if requested. Verify the staging host and property before every action. Disable recording of secrets, guest data and network headers.

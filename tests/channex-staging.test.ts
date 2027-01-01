@@ -161,7 +161,7 @@ test("offline staging contract: feed strips extra data and does not acknowledge 
         mail: "sample@example.invalid",
         phone: "0000000000",
       },
-      guarantee: { secret: key },
+      unrelatedMetadata: { secret: key },
       rooms: [
         {
           room_type_id: room,
@@ -443,4 +443,82 @@ test("dispatch preserves Retry-After delay without response bodies", async (t) =
   const res = await adapter.pushAriUpdate(ctx, batch);
   assert.equal(res.retryAfterSeconds, 188);
   assert.equal(res.retryable, true);
+});
+
+test("only masked nonvirtual revision guarantees are discarded before the card check", async (t) => {
+  const masked = {
+    card_number: "411111******1111",
+    card_type: "MC",
+    cardholder_name: "Bookingcom Agent",
+    cvv: "***",
+    expiration_date: "12/2021",
+    is_virtual: false,
+  };
+  const row = { type: "booking_revision", attributes: { guarantee: masked } };
+  let response: unknown = { data: row };
+  t.mock.method(globalThis, "fetch", async () => Response.json(response));
+  const detail = "booking_revisions/" + randomUUID();
+  assert.deepEqual(await client.request(detail), {
+    data: { type: row.type, attributes: {} },
+  });
+  response = {
+    data: {
+      type: row.type,
+      attributes: {
+        guarantee: {
+          token: null,
+          card_number: "***",
+          card_type: "***",
+          cardholder_name: "***",
+          cvv: null,
+          expiration_date: "***",
+          is_virtual: false,
+        },
+      },
+    },
+  };
+  assert.deepEqual(await client.request(detail), {
+    data: { type: row.type, attributes: {} },
+  });
+  const documentedVirtual = {
+    ...masked,
+    is_virtual: true,
+    meta: {
+      virtual_card_currency_code: "EUR",
+      virtual_card_current_balance: "6755",
+      virtual_card_decimal_places: "2",
+      virtual_card_effective_date: "2020-09-12",
+      virtual_card_expiration_date: "2021-09-12",
+    },
+  };
+  for (const bad of [
+    documentedVirtual,
+    { ...masked, is_virtual: true },
+    { ...masked, card_number: "4111111111111111" },
+    { ...masked, cvv: "123" },
+    { ...masked, meta: { virtual_card_currency_code: "EUR" } },
+    { ...masked, cardholder_name: "CVV 123" },
+    { ...masked, unexpected: true },
+    { secret: key },
+    { ...masked, is_virtual: "false" },
+  ]) {
+    response = {
+      data: [row, { type: row.type, attributes: { guarantee: bad } }],
+    };
+    await assert.rejects(client.request("booking_revisions/feed"), {
+      status: 422,
+      message: "Channex staging request failed",
+    });
+  }
+  for (const extra of [
+    { card_type: "MC" },
+    { notes: masked.card_number },
+    { nested: { cvv: "123" } },
+    { unrelated: masked },
+  ]) {
+    response = {
+      data: { ...row, attributes: { ...row.attributes, ...extra } },
+    };
+    await assert.rejects(client.request(detail), { status: 422 });
+  }
 });

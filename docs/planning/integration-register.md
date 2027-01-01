@@ -14,7 +14,7 @@ The simulator remains the default Channex test implementation. The staging adapt
 
 ### Payment boundary · BP-T09
 
-[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Hotels use their own websites and gateway accounts, such as Cashfree, with direct settlement to the hotel. OTA arrangements remain with the OTA. StayPunch360 records business events without custody or movement of guest funds. SaaS invoices and dunning are separate. Disable raw card delivery, PCI proxy and VCC retrieval. Written Channex confirmation remains pending. No certification or exemption claimed.
+[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Hotels use their own websites and gateway accounts, such as Cashfree, with direct settlement to the hotel. OTA arrangements remain with the OTA. StayPunch360 records business events without custody or movement of guest funds. SaaS invoices and dunning are separate. Disable raw card delivery, PCI proxy and VCC retrieval. Channex confirmed on January 1, 2027 that masked cards may arrive and this scope needs no Service Provider SAQ D AOC from its perspective. Prefer omission and discard only documented masked nonvirtual guarantees. No certification or exemption claimed.
 
 ### Branch-only verification
 

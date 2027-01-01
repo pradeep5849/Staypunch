@@ -1,5 +1,9 @@
 # Dependency-based implementation roadmap
 
+## A-08 · Owner operations dashboard
+
+Operational property dashboard in review. Retain separate configuration and portfolio access. No consolidated FX totals, external bank balance claims or native Android work.
+
 ## S8b public website review · 2027-01-01
 
 The public site follows #75. Owner review, working connections and provider approval precede marketing. No activation, infrastructure or schema change accompanies the website.

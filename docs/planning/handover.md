@@ -1,5 +1,9 @@
 # Codex / Antigravity handover
 
+## A-08 · Owner operations dashboard
+
+Review /app/dashboard with property, date, days and category parameters. The category selection applies to inventory only. Shared layouts show one category at a time. Owner accounts use posted ledger movements, not reservation value. Preserve SP-001 through SP-003 and deferred Firebase OTP.
+
 ## S8b public website review · 2027-01-01
 
 Review the public calendar filters, department anchors, integration categories and mobile menu. Use disposable data for registration and enquiries. The catalogue describes intended use. Authenticated release states and partner approval checks remain authoritative. Obtain operational evidence and owner approval before marketing.

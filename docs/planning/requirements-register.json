@@ -226,7 +226,7 @@
     "modules": ["property-setup", "staff-roles", "multi-property", "settings"],
     "owner": "Platform engineering",
     "auditStatus": "partially_implemented",
-    "auditEvidence": "Membership-based property switching exists; operational group management absent.",
+    "auditEvidence": "Per-property operational dashboard in review. See lib/owner-overview.ts and tests/integration/s1b-inventory-ledger.test.ts. Shared layouts are category-specific. Group operations remain separate.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate A-08: central owner dashboard and per-property operational access; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1B": {

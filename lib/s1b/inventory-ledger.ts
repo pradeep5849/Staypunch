@@ -1850,3 +1850,44 @@ export async function moveCommittedUnitAssignment(
 
   return { moved: true, fromUnitId: hold.unit_id, toUnitId: targetUnitId };
 }
+
+export async function inventoryGrid(
+  db: PoolClient,
+  pid: string,
+  startDate: string,
+  days: number,
+) {
+  const endDate = addCalendarDays(startDate, days);
+  const roomTypes = (
+    await db.query(
+      "SELECT id, name FROM room_types WHERE property_id=$1 ORDER BY name",
+      [pid],
+    )
+  ).rows;
+  const rows = [];
+  for (const rt of roomTypes) {
+    const snap = await queryAvailabilitySnapshot(
+      db,
+      pid,
+      String(rt.id),
+      startDate,
+      endDate,
+    );
+    rows.push({
+      roomTypeId: String(rt.id),
+      roomTypeName: String(rt.name),
+      days: snap.days,
+    });
+  }
+  return { startDate, days, rows };
+}
+export async function hasSharedInventory(db: PoolClient, pid: string) {
+  return Boolean(
+    (
+      await db.query(
+        "SELECT 1 FROM inventory_unit_links WHERE property_id=$1 AND link_type=ANY($2::text[]) LIMIT 1",
+        [pid, Array.from(EXCLUSIVITY_LINK_TYPES)],
+      )
+    ).rowCount,
+  );
+}

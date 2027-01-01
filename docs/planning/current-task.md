@@ -1,5 +1,9 @@
 # Current task — agent entry point
 
+## A-08 · Owner operations dashboard
+
+Review the operational dashboard on feat/owner-operations. Keep the PR unmerged. No schema changes or external channel activity. The illustration was unavailable, so the design follows the current workspace.
+
 ## S8b public website review · 2027-01-01
 
 Review the public website on `feat/public-launch` from main after #75. The #78 owner calendar informed the synthetic example. Leave #77 and #78 independent. No merge, deployment or marketing until separately approved.

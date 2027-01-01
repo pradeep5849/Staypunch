@@ -1,5 +1,9 @@
 # Integration register
 
+## A-08 · Owner operations dashboard
+
+Dashboard reads the shared inventory-grid service, daily manager operations, channel health, cash/bank entries and current city-ledger receivables. Occupancy is committed units divided by capacity less blocked units. Zero denominator is unavailable. No outbound calls.
+
 ## S8b public website review · 2027-01-01
 
 The public catalogue in `lib/catalogue.ts` covers 34 entries across seven groups including distribution, wholesale, hotel-owned payment gateways, metasearch and messaging. Names describe use cases and do not establish partnerships or certification. Keep existing activation locks. Verify required providers operationally before marketing.

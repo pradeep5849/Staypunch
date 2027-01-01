@@ -1,5 +1,9 @@
 # Testing register
 
+## A-08 · Owner operations dashboard
+
+Disposable PostgreSQL checks cover a four-adult pooled cottage, exclusive villa and suite, checkout, cancellation, holds, blocks, recorded receipts and expenses, staff visibility and tenant isolation. Chromium at 1440 and 390 CSS pixels exercised 7, 14 and 30 days, date change and category navigation without page overflow. Mobile was emulated. No physical Android or production testing. The existing outbox test uses the database clock instead of a fixed January 1 timestamp.
+
 ## S8b public website review · 2027-01-01
 
 On disposable PostgreSQL, a Chromium Pixel 5 registration returned 200 and reached `/app/property`. The demo form returned 201 and one lead in the admin inbox table. Honeypot and cross-origin submissions returned 400 and 403. The foundation suite checks the desktop and mobile layouts, synthetic availability by category, 39 module cards, 34 integration entries and admin follow-up. The offline outbox regression uses database time so newly committed test rows are due even after 1 January 2027. No production traffic or provider testing.

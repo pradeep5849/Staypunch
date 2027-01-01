@@ -1,3 +1,4 @@
+import { ownerOverview } from "../../lib/owner-overview";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -530,6 +531,20 @@ test(
       );
       assert.equal(movedRoom.assigned_unit_id, uSuite.id);
 
+      // Checkout day is sellable even while the guest is still physically present.
+      const departureDashboard = () =>
+        withActor(pool, owner.id, (db) =>
+          ownerOverview(db, owner, propA, {
+            date: "2026-12-17",
+            category: rtSuiteA.id,
+          }),
+        );
+      const beforeCheckout = await departureDashboard();
+      assert.equal(beforeCheckout.movements.departures, 1);
+      assert.equal(beforeCheckout.movements.staying, 1);
+      assert.equal(beforeCheckout.calendar[0]?.booked, 0);
+      assert.equal(beforeCheckout.calendar[0]?.open, 1);
+
       // Check-out marks suite dirty and records late checkout fee.
       const checkedOut = await withActor(pool, owner.id, (db) =>
         checkOutReservation(db, owner, propA, {
@@ -538,6 +553,11 @@ test(
         }),
       );
       assert.equal(checkedOut.status, "checked_out");
+      const afterCheckout = await departureDashboard();
+      assert.equal(afterCheckout.movements.staying, 0);
+      assert.equal(afterCheckout.movements.departures, 0);
+      assert.equal(afterCheckout.calendar[0]?.booked, 0);
+      assert.equal(afterCheckout.calendar[0]?.open, 1);
       assert.equal(checkedOut.late_checkout_fee_minor, "3000");
 
       // 2. Verify booking_source and reservation_status_history immutability!

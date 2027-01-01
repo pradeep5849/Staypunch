@@ -219,7 +219,7 @@ export function OwnerOverview({ model: m }: { model: Model }) {
             [
               ["Arrivals due", v?.arrivals, "reservations"],
               ["Departures due", v?.departures, "front-desk"],
-              ["In-house rooms", v?.staying, "front-desk"],
+              ["In-house rooms now", v?.staying, "front-desk"],
               [
                 "Housekeeping remaining",
                 o && o.housekeepingTotalTasks - o.housekeepingCompletedTasks,

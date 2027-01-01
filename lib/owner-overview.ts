@@ -85,7 +85,7 @@ export async function ownerOverview(
           `SELECT
 count(*) FILTER(WHERE rr.check_in_date=$2 AND r.status='confirmed' AND rr.status='reserved')::int arrivals,
 count(*) FILTER(WHERE rr.check_out_date=$2 AND r.status IN ('confirmed','in_house'))::int departures,
-count(*) FILTER(WHERE r.status='in_house' AND rr.status='checked_in' AND rr.check_in_date<=$2 AND rr.check_out_date>$2)::int staying
+count(*) FILTER(WHERE r.status='in_house' AND rr.status='checked_in')::int staying
 FROM reservation_rooms rr JOIN reservations r ON r.id=rr.reservation_id AND r.property_id=rr.property_id
 WHERE rr.property_id=$1 AND rr.status NOT IN ('moved','cancelled','checked_out')`,
           [id, date],

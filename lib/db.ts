@@ -12,6 +12,8 @@ export async function transaction<T>(
   try {
     await db.query("BEGIN");
     await db.query("SELECT set_config('app.user_id',$1,true)", [actor ?? ""]);
+    if (process.env.EMAIL_EVENTS_ENABLED === "true")
+      await db.query("SET LOCAL app.mail_events='on'");
     const result = await fn(db);
     await db.query("COMMIT");
     return result;

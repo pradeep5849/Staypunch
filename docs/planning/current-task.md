@@ -1,5 +1,11 @@
 # Current task — agent entry point
 
+## J-02 · Hostinger email review
+
+One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
+
+The dashboard merged in #78 after 189 tests and GitGuardian passed. Hostinger automatically completed commit d84a4b2. Review the separate email branch. Keep event capture and automatic sending off pending approval. [Setup and approval gates](hostinger-mail.md)
+
 ## A-08 · Owner operations dashboard
 
 Review the operational dashboard on feat/owner-operations. Keep the PR unmerged. No schema changes or external channel activity. The illustration was unavailable, so the design follows the current workspace.

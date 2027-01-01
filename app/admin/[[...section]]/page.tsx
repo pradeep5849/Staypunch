@@ -77,13 +77,14 @@ export default async function Admin({
     ).rows;
     const leads = (
       await db.query(
-        "SELECT * FROM leads WHERE (name ILIKE $1 OR email ILIKE $1) AND ($2='' OR status=$2) ORDER BY created_at DESC LIMIT 100",
+        "SELECT * FROM leads WHERE (name ILIKE $1 OR email ILIKE $1 OR id::text ILIKE $1) AND ($2='' OR status=$2) ORDER BY created_at DESC LIMIT 100",
         [`%${q}%`, section === "leads" ? status : ""],
       )
     ).rows;
     const tickets = (
       await db.query(
-        "SELECT t.*,p.name property_name FROM support_tickets t JOIN properties p ON p.id=t.property_id ORDER BY created_at DESC LIMIT 100",
+        "SELECT t.*,p.name property_name FROM support_tickets t JOIN properties p ON p.id=t.property_id WHERE ($1='' OR t.id::text=$1) ORDER BY t.created_at DESC LIMIT 100",
+        [section === "support" ? q : ""],
       )
     ).rows;
     const messages = (

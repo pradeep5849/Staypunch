@@ -4,7 +4,7 @@ Review branch only. Keep live sending off. No paid service or extra host is requ
 
 ## Server configuration
 
-Keep mailbox and mailer credentials out of the web app. Use only approved private Hostinger secret storage. The cron process reads a dedicated owner-only runtime file outside the repository and web root. Obtain approval for that location before provisioning any real secret. Preserve unrelated variables. Use the password for the corresponding full mailbox login. The worker pins SMTP login, envelope sender and From to that address and does not use legacy SMTP_USER, SMTP_FROM or SMTP_PASSWORD.
+Mailer settings are hPanel environment variables for the staypunch360.com Node.js website. Hostinger writes them to the documented file `/home/u239006360/domains/staypunch360.com/hbuilds/config/.env`. The owner enters real values directly in hPanel (Node.js website, Settings and redeploy, Environment variables). Never paste credentials in chat, GitHub, logs or cron command fields. The cron launcher does not rely on `--env-file`. It reads that file itself, keeps only the allowlisted names below and starts the worker with nothing else, so DATABASE_URL, MIGRATION_DATABASE_URL, EMAIL_DATABASE_URL, session keys and every unlisted variable never reach the email worker. The worker additionally refuses to run if any database URL is present. Use the password for the corresponding full mailbox login. The worker pins SMTP login, envelope sender and From to that address and does not use legacy SMTP_USER, SMTP_FROM or SMTP_PASSWORD.
 
 | Address                        | Secret                      | Events                                                                                             |
 | ------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,9 @@ Keep mailbox and mailer credentials out of the web app. Use only approved privat
 | bookings@staypunch360.com      | SMTP_BOOKINGS_PASSWORD      | Direct confirmations, changes, cancellations, pre-arrival and post-stay                            |
 | billing@staypunch360.com       | SMTP_BILLING_PASSWORD       | Subscription invoices, receipts, renewals, manual property payment receipts and successful refunds |
 
-In the web application keep EMAIL_EVENTS_ENABLED=false during review and preserve APP_URL=https://staypunch360.com. The following settings belong to the separate cron environment.
+Because hPanel shares one environment between the website and cron, the website process also holds these mailer values. It does not read them for sending: the web app only queues messages. Keep the file owner-only as Hostinger provisions it.
+
+Variables read by the launcher (all others are ignored):
 
 ```dotenv
 APP_URL=https://staypunch360.com
@@ -26,42 +28,42 @@ EMAIL_BATCH_SIZE=10
 EMAIL_MAX_PER_MINUTE=5
 EMAIL_CRON_ENABLED=false
 EMAIL_SENDING_ENABLED=false
+SMTP_DEMO_PASSWORD=<owner enters in hPanel>
+SMTP_SUPPORT_PASSWORD=<owner enters in hPanel>
+SMTP_NOTIFICATIONS_PASSWORD=<owner enters in hPanel>
+SMTP_BOOKINGS_PASSWORD=<owner enters in hPanel>
+SMTP_BILLING_PASSWORD=<owner enters in hPanel>
+STAYPUNCH_MAILER_DATABASE_PASSWORD=<owner enters in hPanel>
+SUPABASE_PROJECT_REF=<project ref>
+SUPABASE_POOLER_HOST=<verified aws-*.pooler.supabase.com host>
 ```
 
-Include the five password keys above and STAYPUNCH_MAILER_DATABASE_PASSWORD, SUPABASE_PROJECT_REF and SUPABASE_POOLER_HOST. Use the restricted stay_mailer login with the verified Supabase session pooler hostname on port 5432. Use DATABASE_CA_CERT_FILE with an absolute path to a trusted PEM if required. Never provide DATABASE_URL, MIGRATION_DATABASE_URL, EMAIL_DATABASE_URL, legacy SMTP credentials, Node options or NEXT_PUBLIC secrets to cron. Keep credentials out of source control, logs, hPanel command fields and shell history.
+Optional: DATABASE_CA_CERT_FILE (absolute PEM path). The stay_mailer login uses the Supabase session pooler on port 5432. SMTP TLS verification stays mandatory (SMTP_SECURE=true).
+
+The website also needs `EMAIL_EVENTS_ENABLED` (false until activation, then true for new events only). Preserve every existing variable when editing.
 
 ## One Hostinger custom cron job
 
-1. Obtain review, merge and deployment approval. Separately approve and apply db/migrations/20270101130000_mail_events.sql and db/email-worker-grants.sql before enabling production. No backfill occurs. Confirm the queue-only grants and access to stay_private.mail_context. Confirm hPanel custom cron, GNU timeout, stat, a working Node 22 executable and access to the deployed repository with production dependencies including tsx. Do not use an alternate checkout or copy the app.
-2. In the hosting account shell, set APP_ROOT to the absolute, stable deployed project directory containing package.json, scripts and node_modules. From that directory run the following once. Verify that the Node path works in a clean shell and both links still resolve after deployments.
+1. Separately approve and apply db/migrations/20270101130000_mail_events.sql and db/email-worker-grants.sql before enabling production (already done for production). No backfill occurs. Redeploy once after changing variables so hbuilds/config/.env is refreshed. Confirm node_modules (including tsx) exists under hbuilds/current/nodejs; if the deployment prunes it, stop and report.
+2. Until the hPanel variables are set, leave EMAIL_CRON_ENABLED=false and EMAIL_SENDING_ENABLED=false.
+3. In hPanel under Advanced, Cron Jobs, keep exactly one entry (remove any older dispatcher, create none new). Schedule `*/5 * * * *` (UTC). Command (under 255 characters, no percent sign):
 
 ```sh
-umask 077
-APP_ROOT="$PWD"
-base="$HOME/.config/staypunch360"
-mkdir -p "$base"
-chmod 700 "$base"
-ln -s "$APP_ROOT" "$base/app"
-ln -s "$(command -v node)" "$base/node"
+/opt/alt/alt-nodejs22/root/bin/node /home/u239006360/domains/staypunch360.com/hbuilds/current/nodejs/scripts/hostinger-mail.mjs
 ```
 
-3. Provision `$HOME/.config/staypunch360/cron.env` through approved private storage, owned by the cron user with mode 600, no symlink. Use Node dotenv quoting for special characters. The wrapper clears inherited settings and forces production mode. Missing permissions or unavailable secure storage block activation. With both flags false run the command below once. It must report disabled without opening database or SMTP connections.
-4. In hPanel for staypunch360.com, under Cron Jobs choose Custom. Check for previous dispatcher entries and remove any duplicate schedule before enabling this one. Use every five minutes (`*/5 * * * *`) and this exact command, without the schedule prefix.
+Use the Node version selected for the website (22 assumed). If the layout differs, append the absolute env file path as the last argument.
+
+4. With sending still off, run the disabled path once. It must print `Email sending disabled. No database or SMTP connection opened.` Then check role permissions and mailbox authentication. These do not send messages and can be run as a temporary output-only cron entry or shell, then removed:
 
 ```sh
-/bin/sh "$HOME/.config/staypunch360/app/scripts/hostinger-mail.sh"
+/opt/alt/alt-nodejs22/root/bin/node /home/u239006360/domains/staypunch360.com/hbuilds/current/nodejs/scripts/hostinger-mail.mjs --check-database
+/opt/alt/alt-nodejs22/root/bin/node /home/u239006360/domains/staypunch360.com/hbuilds/current/nodejs/scripts/hostinger-mail.mjs --verify-mailboxes
 ```
 
-5. With sending still off check role permissions and mailbox authentication from the authorized runtime. From the hosting account shell use the following commands. They do not send messages.
+5. Obtain approval for controlled delivery from all five identities and inspect actual From, envelope sender, hotel Reply-To, links, inbox receipt and SPF, DKIM and DMARC alignment. Reconcile pending legacy messages before activation. Then set EMAIL_EVENTS_ENABLED=true on the website, and set EMAIL_CRON_ENABLED=true and EMAIL_SENDING_ENABLED=true together, then redeploy. To pause, set EMAIL_CRON_ENABLED=false and redeploy. The web process has no mail timer and GitHub Actions has no dispatch workflow.
 
-```sh
-base="$HOME/.config/staypunch360"
-cd "$base/app" || exit 1
-env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-file="$base/cron.env" --import tsx scripts/check-mailer-database.ts
-env -i HOME="$HOME" PATH=/usr/bin:/bin NODE_ENV=production "$base/node" --env-file="$base/cron.env" --import tsx scripts/verify-mailboxes.ts
-```
-
-6. Obtain separate approval for controlled delivery from all five identities and inspect actual From, envelope sender, hotel Reply-To, links, inbox receipt and SPF, DKIM and DMARC alignment. Reconcile pending legacy messages before activation. After approval enable EMAIL_EVENTS_ENABLED on the web app for new events. Enable EMAIL_CRON_ENABLED and EMAIL_SENDING_ENABLED together only in cron.env. To pause, set EMAIL_CRON_ENABLED=false before the next run. Review queue progress after a quiet period and an app restart. The web process has no mail timer and GitHub Actions has no dispatch workflow.
+Launcher rules: the env file must be a regular file owned by the cron user and not group or world writable. The launcher sends TERM at 110 seconds and KILL five seconds later.
 
 Each invocation exits on an empty queue, an overlapping session lock, the batch limit or rate limit. It stops taking work after 35 seconds. The wrapper sends TERM at 110 seconds and KILL five seconds later if necessary. Inspect ambiguous outcomes before replaying a timeout. A continuously due failed login halts the batch before spending a retry. Correct the affected mailbox credential and verify it before resuming. No public endpoint is involved.
 

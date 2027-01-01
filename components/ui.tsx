@@ -30,20 +30,32 @@ export function PublicFonts() {
   );
 }
 
+function PublicNav() {
+  return (
+    <nav aria-label="Main navigation">
+      <Link href="/features">Features</Link>
+      <Link href="/property-management-system">PMS</Link>
+      <Link href="/channel-manager">Channels</Link>
+      <Link href="/integrations">Integrations</Link>
+      <Link href="/pricing">Pricing</Link>
+      <Link href="/about">About</Link>
+      <Link href="/faq">FAQ</Link>
+    </nav>
+  );
+}
 export function PublicHeader() {
   return (
     <>
       <PublicFonts />
       <header className="public-header">
         <Brand />
-        <nav aria-label="Main navigation">
-          <Link href="/features">Platform</Link>
-          <Link href="/property-management-system">PMS</Link>
-          <Link href="/booking-engine">Booking Engine</Link>
-          <Link href="/integrations">Integrations</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/about">Company</Link>
-        </nav>
+        <div className="wide-menu">
+          <PublicNav />
+        </div>
+        <details className="phone-menu">
+          <summary>Menu</summary>
+          <PublicNav />
+        </details>{" "}
         <div className="header-actions">
           <Link href="/login" className="header-login">
             Log in
@@ -98,7 +110,7 @@ export async function Footer() {
           ["request-demo", "Request a Demo"],
           ["contact", "Contact Us"],
           ["faq", "FAQs"],
-          ["blog", "Journal"],
+          ["free-trial", "Getting started"],
         ].map(([s, label]) => (
           <Link key={s} href={`/${s}`}>
             {label}

@@ -1,5 +1,9 @@
 # Testing register
 
+## S8b public website review · 2027-01-01
+
+On disposable PostgreSQL, a Chromium Pixel 5 registration returned 200 and reached `/app/property`. The demo form returned 201 and one lead in the admin inbox table. Honeypot and cross-origin submissions returned 400 and 403. The foundation suite checks the desktop and mobile layouts, synthetic availability by category, 39 module cards, 34 integration entries and admin follow-up. The offline outbox regression uses database time so newly committed test rows are due even after 1 January 2027. No production traffic or provider testing.
+
 ## Channex staging · BP-T15
 
 [Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.

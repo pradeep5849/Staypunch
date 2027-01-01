@@ -5,7 +5,6 @@ export interface PublicPageEntry {
   eyebrow: string;
   intro: string;
   points: Array<{ title: string; description: string }>;
-  upcomingIntegrationsNote?: string;
 }
 
 export interface CoreCapability {
@@ -13,7 +12,6 @@ export interface CoreCapability {
   description: string;
   icon: PublicIconName;
   href: string;
-  upcomingPartnerNote?: string;
 }
 
 export const coreCapabilities: CoreCapability[] = [
@@ -30,8 +28,6 @@ export const coreCapabilities: CoreCapability[] = [
       "Organize room mappings, channel rate plans, markup rules, and reconciliation in one distribution hub.",
     icon: "channel",
     href: "/channel-manager",
-    upcomingPartnerNote:
-      "Live OTA connections rolling out with partner onboarding",
   },
   {
     title: "Direct Booking Engine",
@@ -39,8 +35,6 @@ export const coreCapabilities: CoreCapability[] = [
       "Turn website visitors into direct guests with real-time availability, occupancy pricing, promo codes, and embeddable checkout.",
     icon: "booking",
     href: "/booking-engine",
-    upcomingPartnerNote:
-      "Pay-at-property active; online payment gateways upcoming",
   },
   {
     title: "Central Reservations",
@@ -129,7 +123,7 @@ export const propertyTypes: Array<{
   {
     title: "Independent Hotels",
     description:
-      "Streamline front desk, housekeeping, GST billing, and direct bookings without paying for oversized legacy systems.",
+      "Streamline front desk, housekeeping, GST billing, and direct bookings from a single property calendar.",
     icon: "hotel",
   },
   {
@@ -152,115 +146,179 @@ export const propertyTypes: Array<{
   },
 ];
 
-export const integrationGroups: Array<{
-  title: string;
-  subtitle: string;
-  items: Array<{ name: string; detail: string; status: string }>;
-}> = [
+export const integrationGroups = [
   {
-    title: "OTA & Distribution Channels",
-    subtitle:
-      "Prepare your canonical room mappings, rate plans, and channel rules now while partner connections roll out.",
+    title: "Online travel agencies",
+    subtitle: "Match each listing to its room types, inventory and rates.",
     items: [
       {
         name: "Booking.com",
-        detail:
-          "Two-way rates, availability, restrictions, and reservation sync.",
-        status: "Upcoming partner integration",
+        detail: "Availability, restrictions and reservation changes.",
       },
       {
         name: "Expedia Group",
-        detail:
-          "Multi-room rate plans, availability updates, and reservation delivery.",
-        status: "Upcoming partner integration",
+        detail: "Room inventory and rate plans across Expedia listings.",
       },
       {
         name: "Airbnb",
-        detail:
-          "Listing availability, occupancy pricing, and stay rules synchronization.",
-        status: "Upcoming partner integration",
+        detail: "Nightly prices, availability and stay rules.",
+      },
+      { name: "Agoda", detail: "Room allocations and occupancy prices." },
+      {
+        name: "MakeMyTrip",
+        detail: "Listing rates, meal plans and reservation updates.",
+      },
+      { name: "Goibibo", detail: "Room mapping, bookings and cancellations." },
+      {
+        name: "Trip.com",
+        detail: "Room types, nightly rates and cancellation terms.",
       },
       {
-        name: "Agoda, MakeMyTrip & Goibibo",
-        detail:
-          "Regional and global OTA distribution through a provider-independent hub.",
-        status: "Upcoming partner integration",
+        name: "Yatra",
+        detail: "Availability and booking changes across dates.",
       },
+      { name: "TravelPunch360", detail: "Direct distribution of room offers." },
     ],
   },
   {
-    title: "Online Payments & Metasearch",
-    subtitle:
-      "Record pay-at-property, bank transfers, and folios today while online gateway and metasearch partners onboard.",
+    title: "Channel connectivity",
+    subtitle: "Choose a distribution route for your existing accounts.",
     items: [
       {
-        name: "Online Payment Gateways",
-        detail:
-          "Automated advance deposit links, card/UPI capture, and refund reconciliation.",
-        status: "Upcoming partner integration",
+        name: "Channex",
+        detail: "Channel mappings, inventory and booking revisions.",
       },
       {
-        name: "Google Hotel Ads",
-        detail:
-          "Direct rate feeds and parity monitoring for Google Travel visibility.",
-        status: "Upcoming partner integration",
+        name: "Su by STAAH",
+        detail: "Room and rate distribution across channels.",
+      },
+      {
+        name: "AxisRooms",
+        detail: "Channel inventory and reservation exchange.",
       },
       {
         name: "GDS & Wholesalers",
-        detail:
-          "Contracted B2B allotments and negotiated corporate distribution feeds.",
-        status: "Upcoming partner integration",
-      },
-      {
-        name: "Recurring Billing Rails",
-        detail:
-          "Automated subscription invoicing and recurring mandate collection.",
-        status: "Upcoming partner integration",
+        detail: "Corporate rates and contracted allotments.",
       },
     ],
   },
   {
-    title: "Guest Messaging & Connected Property",
+    title: "Wholesale distribution",
     subtitle:
-      "Manage templates, consent records, API keys, and property knowledge bases today with partner channels rolling out.",
+      "Set negotiated rates, allotments and restrictions for travel sellers.",
     items: [
       {
-        name: "WhatsApp Business Messaging",
+        name: "Amadeus",
+        detail: "Agency distribution through the global distribution system.",
+      },
+      { name: "TBO", detail: "Contracted room offers for travel agents." },
+      { name: "WebBeds", detail: "Wholesale rates and inventory allocations." },
+      { name: "HyperGuest", detail: "Direct offers to travel trade buyers." },
+      {
+        name: "TravelgateX",
+        detail: "Availability and rate exchange with travel distributors.",
+      },
+      {
+        name: "OpenGDS",
+        detail: "Room and rate distribution to travel sellers.",
+      },
+    ],
+  },
+  {
+    title: "Online payment gateways",
+    subtitle:
+      "Hotels collect direct payments through their own gateway accounts. StayPunch360 records references, amounts and payment status. OTA payments follow the channel’s terms.",
+    items: [
+      {
+        name: "Cashfree",
         detail:
-          "Consent-based pre-arrival reminders, check-in details, and guest journeys.",
-        status: "Upcoming partner integration",
+          "Hotel website payments via Cashfree and payment reconciliation.",
+      },
+      {
+        name: "Razorpay",
+        detail:
+          "Hotel website payments via Razorpay and payment reconciliation.",
+      },
+      {
+        name: "Stripe",
+        detail: "Hotel website payments via Stripe and payment reconciliation.",
+      },
+      {
+        name: "Adyen",
+        detail: "Hotel website payments via Adyen and payment reconciliation.",
+      },
+    ],
+  },
+  {
+    title: "Metasearch & market data",
+    subtitle: "Compare rates and guide travellers to your direct booking page.",
+    items: [
+      {
+        name: "Google Hotel Ads",
+        detail: "Hotel Center room prices and booking links.",
+      },
+      {
+        name: "Rate shopping",
+        detail: "Licensed competitor prices and rate comparisons.",
+      },
+    ],
+  },
+  {
+    title: "Guest messaging",
+    subtitle: "Respect guest preferences from confirmation through checkout.",
+    items: [
+      {
+        name: "WhatsApp Business",
+        detail: "Opt-in arrival reminders and guest conversations.",
+      },
+      {
+        name: "Email & SMS",
+        detail: "Booking confirmations and stay updates.",
       },
       {
         name: "AI Guest Concierge",
-        detail:
-          "Property-grounded guest Q&A with instant staff handoff when needed.",
-        status: "Upcoming partner integration",
+        detail: "Answers from property information with staff handoff.",
       },
       {
-        name: "Smart Locks & IoT",
-        detail:
-          "Automated keycard and room-access workflows tied to reservation check-in.",
-        status: "Upcoming partner integration",
+        name: "Review platforms",
+        detail: "Guest feedback and reputation tracking.",
+      },
+    ],
+  },
+  {
+    title: "Property & business tools",
+    subtitle: "Coordinate room access, finance and administration.",
+    items: [
+      {
+        name: "Smart locks & IoT",
+        detail: "Room access linked to check-in and departure.",
       },
       {
-        name: "Public API & Webhooks",
+        name: "Accounting & fiscal reporting",
+        detail: "Ledger exports and regional invoice requirements.",
+      },
+      {
+        name: "Public API & webhooks",
+        detail: "Custom websites, marketplace tools and event notifications.",
+      },
+      {
+        name: "Enterprise identity",
+        detail: "Staff access through your organization’s identity provider.",
+      },
+      {
+        name: "Subscription billing",
         detail:
-          "Connect accounting tools, custom websites, and enterprise identity providers.",
-        status: "Upcoming partner integration",
+          "UPI AutoPay and e-NACH mandates for software invoices, separate from guest payments.",
       },
     ],
   },
 ];
-
 /**
  * Clean, customer-facing descriptions for all 39 StayPunch360 modules displayed on
  * public marketing pages (such as /features). Keeps internal operational/sandbox
  * annotations strictly inside the authenticated application and admin console.
  */
-export const publicModuleDescriptions: Record<
-  string,
-  { summary: string; upcomingIntegration?: boolean }
-> = {
+export const publicModuleDescriptions: Record<string, { summary: string }> = {
   dashboard: {
     summary:
       "Live daily command center for arrivals, departures, occupancy, and priority property tasks.",
@@ -280,7 +338,6 @@ export const publicModuleDescriptions: Record<
   "booking-engine": {
     summary:
       "Direct guest booking journey with live availability, occupancy pricing, promo codes, and website embed.",
-    upcomingIntegration: true,
   },
   "pms-front-desk": {
     summary:
@@ -305,12 +362,10 @@ export const publicModuleDescriptions: Record<
   "channel-manager": {
     summary:
       "Centralize OTA distribution settings, channel rules, and availability synchronization readiness.",
-    upcomingIntegration: true,
   },
   "ota-mapping": {
     summary:
-      "Map canonical room categories and rate plans cleanly to external booking channels.",
-    upcomingIntegration: true,
+      "Map room categories and rate plans cleanly to external booking channels.",
   },
   "revenue-management": {
     summary:
@@ -319,7 +374,6 @@ export const publicModuleDescriptions: Record<
   "rate-shopping": {
     summary:
       "Log competitor rate snapshots by channel, device surface, and tax basis to protect parity.",
-    upcomingIntegration: true,
   },
   "rate-management": {
     summary:
@@ -332,12 +386,10 @@ export const publicModuleDescriptions: Record<
   "google-hotel-ads": {
     summary:
       "Configure direct rate feed settings and parity checks for Google Hotel Center visibility.",
-    upcomingIntegration: true,
   },
   "gds-wholesalers": {
     summary:
       "Organize contracted partner rates, allotments, and corporate wholesale distribution rules.",
-    upcomingIntegration: true,
   },
   housekeeping: {
     summary:
@@ -366,7 +418,6 @@ export const publicModuleDescriptions: Record<
   "payments-refunds": {
     summary:
       "Track guest folios, advance deposits, pay-at-property collections, refunds, and payment links.",
-    upcomingIntegration: true,
   },
   "accounting-gst": {
     summary:
@@ -375,7 +426,6 @@ export const publicModuleDescriptions: Record<
   "ota-reconciliation": {
     summary:
       "Compare expected channel payouts, commissions, and taxes against actual settlements.",
-    upcomingIntegration: true,
   },
   "corporate-ledger": {
     summary:
@@ -384,22 +434,18 @@ export const publicModuleDescriptions: Record<
   "whatsapp-messaging": {
     summary:
       "Centralize guest message templates, opt-in consent logs, and unified conversation threads.",
-    upcomingIntegration: true,
   },
   "whatsapp-automation": {
     summary:
       "Design automated pre-arrival, check-in, and post-stay guest communication journeys.",
-    upcomingIntegration: true,
   },
   "ai-automation": {
     summary:
       "Assist staff with human-reviewed message drafting and transparent revenue explanations.",
-    upcomingIntegration: true,
   },
   "ai-chatbot": {
     summary:
       "Answer common property questions from your published guide with seamless staff handoff.",
-    upcomingIntegration: true,
   },
   "loyalty-promotions": {
     summary:
@@ -416,7 +462,6 @@ export const publicModuleDescriptions: Record<
   "integrations-api": {
     summary:
       "Manage API keys, webhook configurations, and partner ecosystem connectivity settings.",
-    upcomingIntegration: true,
   },
   "security-audit": {
     summary:
@@ -425,7 +470,6 @@ export const publicModuleDescriptions: Record<
   "subscription-billing": {
     summary:
       "Review active organization plans, module entitlements, and billing invoices in one place.",
-    upcomingIntegration: true,
   },
   settings: {
     summary:
@@ -463,13 +507,13 @@ export const pages: Record<string, PublicPageEntry> = {
     ],
   },
   "channel-manager": {
-    title: "Distribution, organized from one source of truth.",
+    title: "One room calendar for your sales channels.",
     eyebrow: "CHANNEL MANAGER",
     intro:
-      "Maintain canonical room categories, rate plans, markup rules, and reconciliation inside StayPunch360 so your property stays ready for multi-channel distribution.",
+      "Match your existing listings to rooms and rate plans, set channel markups and compare expected payouts. Confirm channel eligibility with our team before connecting.",
     points: [
       {
-        title: "Canonical room & rate mapping",
+        title: "Room & rate mapping",
         description:
           "Map your property’s rooms and rate plans cleanly without duplicating inventory across channels.",
       },
@@ -481,7 +525,7 @@ export const pages: Record<string, PublicPageEntry> = {
       {
         title: "Shared-inventory overbooking guard",
         description:
-          "Protect linked rooms and whole-villa bookings atomically whenever inventory changes.",
+          "Protect linked rooms and whole-villa bookings together whenever inventory changes.",
       },
       {
         title: "Commission & payout reconciliation",
@@ -489,8 +533,6 @@ export const pages: Record<string, PublicPageEntry> = {
           "Track gross booking value, channel commissions, collected taxes, and expected net payouts.",
       },
     ],
-    upcomingIntegrationsNote:
-      "Live two-way OTA channel connections (including Booking.com, Expedia, Airbnb, Agoda, MakeMyTrip, and Goibibo) are rolling out progressively with partner onboarding.",
   },
   "property-management-system": {
     title: "Calm, reliable operations for every stay.",
@@ -527,7 +569,7 @@ export const pages: Record<string, PublicPageEntry> = {
       "Offer guests a fast, mobile-friendly booking experience connected directly to your live availability, occupancy pricing, and promotional offers.",
     points: [
       {
-        title: "Live availability & atomic holds",
+        title: "Live availability & temporary holds",
         description:
           "Show accurate room availability with configurable 15-minute checkout holds to prevent double bookings.",
       },
@@ -547,8 +589,6 @@ export const pages: Record<string, PublicPageEntry> = {
           "Share your dedicated booking link or embed the responsive booking flow directly inside your property website.",
       },
     ],
-    upcomingIntegrationsNote:
-      "Pay-at-property direct reservations and instant confirmations are active today; integrated online payment gateways are part of our upcoming partner rollout.",
   },
   "revenue-management": {
     title: "Price every night with confidence.",
@@ -607,34 +647,11 @@ export const pages: Record<string, PublicPageEntry> = {
     ],
   },
   integrations: {
-    title: "Built for open, flexible hospitality connectivity.",
-    eyebrow: "INTEGRATIONS & ECOSYSTEM",
+    title: "Explore your integration options.",
+    eyebrow: "INTEGRATIONS",
     intro:
-      "StayPunch360 is engineered around a provider-independent connectivity architecture so properties avoid vendor lock-in as third-party integrations roll out.",
-    points: [
-      {
-        title: "Provider-independent OTA architecture",
-        description:
-          "Keep StayPunch360 as your single source of truth for inventory, rates, and reservations across channels.",
-      },
-      {
-        title: "Controlled partner rollout",
-        description:
-          "Live OTA, payment gateway, WhatsApp, metasearch, and IoT connections activate only after partner onboarding.",
-      },
-      {
-        title: "Clean migration & reconciliation",
-        description:
-          "Avoid duplicate bookings and rate drift with structured room/rate mappings and payout reconciliation.",
-      },
-      {
-        title: "Enterprise API readiness",
-        description:
-          "Manage scoped API keys, webhook endpoints, and role-governed access for external hospitality tools.",
-      },
-    ],
-    upcomingIntegrationsNote:
-      "External third-party integrations listed below are upcoming partner rollouts and are not yet active for live transmission. Core property, booking, front desk, POS, and accounting operations are ready to use.",
+      "Find the tools your property uses. Availability depends on provider approval, region and account eligibility. Ask us to confirm support before choosing a connection.",
+    points: [],
   },
   about: {
     title: "Thoughtful software for the teams behind every stay.",
@@ -645,7 +662,7 @@ export const pages: Record<string, PublicPageEntry> = {
       {
         title: "Global by design",
         description:
-          "Every property independently configures its country, IANA timezone, ISO currency, locale, and tax rules.",
+          "Every property independently configures its country, time zone, currency, locale, and tax rules.",
       },
       {
         title: "Built for real hospitality teams",
@@ -660,20 +677,7 @@ export const pages: Record<string, PublicPageEntry> = {
       {
         title: "Transparent partnership",
         description:
-          "Clear communication about active capabilities and upcoming external partner integrations—no hidden surprises.",
-      },
-    ],
-  },
-  blog: {
-    title: "Hospitality insights & product updates.",
-    eyebrow: "THE STAY JOURNAL",
-    intro:
-      "Practical guides on direct bookings, revenue strategy, multi-property operations, and StayPunch360 updates will be published here.",
-    points: [
-      {
-        title: "New stories coming soon",
-        description:
-          "Have a topic you would like us to cover or want product updates? Reach out through our contact form.",
+          "During your walkthrough, we’ll check the channels, payment arrangements and guest services your team needs.",
       },
     ],
   },
@@ -746,7 +750,7 @@ export const faqs: Array<[string, string]> = [
   ],
   [
     "How do OTA channels, online payments, and WhatsApp integrations work?",
-    "You can configure your room mappings, channel pricing rules, payment settings, and guest messaging templates inside StayPunch360 today. Live third-party OTA synchronization, online payment gateways, and WhatsApp Business API delivery are upcoming partner integrations rolling out progressively.",
+    "Share your existing listings, gateway and messaging accounts during your demo. Each connection requires separate approval and setup. Registering alone does not connect accounts or publish rates.",
   ],
   [
     "Can I manage multiple properties and invite my staff?",
@@ -760,4 +764,34 @@ export const faqs: Array<[string, string]> = [
     "Does StayPunch360 support flexible occupancy and GST billing?",
     "Yes. You can configure per-room or per-person pricing, adult and child age bands, extra beds, seasonal and weekend rates, meal plans, worldwide tax rules, and printable GST tax invoices.",
   ],
+];
+export const planSummaries = [
+  {
+    name: "Starter",
+    tagline: "For independent hotels & homestays",
+    highlights: [
+      "Property setup, rooms & occupancy pricing",
+      "Front desk, reservations & Guest CRM",
+      "Direct booking engine & GST invoicing",
+    ],
+  },
+  {
+    name: "Premium",
+    tagline: "For resorts & growing hospitality teams",
+    featured: true,
+    highlights: [
+      "Everything in Starter plus housekeeping & maintenance",
+      "Restaurant POS, QR dining, activities & banquets",
+      "Revenue management, dynamic pricing & reports",
+    ],
+  },
+  {
+    name: "Enterprise",
+    tagline: "For multi-property groups & portfolios",
+    highlights: [
+      "Multi-property management across countries & currencies",
+      "Custom role permissions, MFA & audit history",
+      "Central reservations & multi-currency owner rollups",
+    ],
+  },
 ];

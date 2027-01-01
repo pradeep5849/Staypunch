@@ -1,5 +1,9 @@
 import { Brand } from "../../components/ui";
 import { Form, Field } from "../../components/forms";
+export const metadata = {
+  title: "Reset your password | StayPunch360",
+  robots: { index: false, follow: false },
+};
 export default async function Reset({
   searchParams,
 }: {

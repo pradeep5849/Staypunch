@@ -2,6 +2,10 @@ import Link from "next/link";
 import { actor } from "../../lib/security";
 import { Form, Field } from "../../components/forms";
 import { Brand } from "../../components/ui";
+export const metadata = {
+  title: "Join your property team | StayPunch360",
+  robots: { index: false, follow: false },
+};
 export default async function Invite({
   searchParams,
 }: {

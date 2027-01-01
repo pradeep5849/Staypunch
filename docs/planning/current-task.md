@@ -4,13 +4,17 @@
 
 Review the operational dashboard on feat/owner-operations. Keep the PR unmerged. No schema changes or external channel activity. The illustration was unavailable, so the design follows the current workspace.
 
+## S8b public website review · 2027-01-01
+
+Review the public website on `feat/public-launch` from main after #75. The #78 owner calendar informed the synthetic example. Leave #77 and #78 independent. No merge, deployment or marketing until separately approved.
+
 ## Channex staging checkpoint · D-013 · BP-T15
 
 [Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.
 
 PR #76 serializes staging calendar edits and dispatches in route order. Independent audit receipts survive transaction rollback. Unknown outcomes require reconciliation before any resend. The Next.js Node worker drains one due item every 15 seconds while running with staging enabled, binding and verified actor configured. PostgreSQL coordinates rolling quotas and Retry-After across workers sharing the database. No production activation, new services or schema changes. Disposable PostgreSQL tests with mocked HTTP cover partial failure, retry ordering and independent revision ACK. The legacy booking list GET was removed.
 
-Pradeep Raj M J is the authorized contact. Track separately the Section 11 CRS API exception, Section 14 upstream suppression and PCI clarification, and formal Channex approval. None confirmed. No form submission. Do not repeat the full sync or create bookings. Hostinger is the production runtime. Actions is for testing only.
+Pradeep Raj M J is the authorized contact. Section 11 CRS acceptance and formal certification remain open. Channex confirmed the Section 14 scope on January 1, 2027, including discarding masked virtual metadata. See the testing register. No form submission. Do not repeat the full sync or create bookings. Hostinger is the production runtime. Actions is for testing only.
 
 Release requires passing checks and verified Hostinger health. See [certification worksheet](channex-submission.md) and [demonstration checklist](channex-demo.md).
 

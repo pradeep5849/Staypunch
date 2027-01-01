@@ -4,13 +4,17 @@
 
 Dashboard reads the shared inventory-grid service, daily manager operations, channel health, cash/bank entries and current city-ledger receivables. Occupancy is committed units divided by capacity less blocked units. Zero denominator is unavailable. No outbound calls.
 
+## S8b public website review · 2027-01-01
+
+The public catalogue in `lib/catalogue.ts` covers 34 entries across seven groups including distribution, wholesale, hotel-owned payment gateways, metasearch and messaging. Names describe use cases and do not establish partnerships or certification. Keep existing activation locks. Verify required providers operationally before marketing.
+
 ## Channex staging · D-013 · BP-T15 · incomplete
 
 [Section 1](https://github.com/pradeep5849/Staypunch/actions/runs/53006907988) matched 3,000 days across two rooms and four plans. Sections 2–10 retain their original evidence. [Three revision GETs](https://github.com/pradeep5849/Staypunch/actions/runs/53014679448) verified Booking ID `5fe8810b-254e-4c7d-87e9-86edca3f55fd` on the INR resort. [Availability-only probe](https://github.com/pradeep5849/Staypunch/actions/runs/53014798421) on November 25, 2027 showed Double BAR and BB both open at four, closed at zero (task `a61230dc-d808-4a3c-9de1-f9bd2ea0ce78`) and open again at four (task `2a3ece97-96b7-4170-9e41-a2a9a8b3da65`). Twin stayed open at eight. No stuck closure observed. Preserve explicit flags and investigate differences at positive inventory.
 
 PR #76 serializes staging calendar edits and dispatches in route order. Independent audit receipts survive transaction rollback. Unknown outcomes require reconciliation before any resend. The Next.js Node worker drains one due item every 15 seconds while running with staging enabled, binding and verified actor configured. PostgreSQL coordinates rolling quotas and Retry-After across workers sharing the database. No production activation, new services or schema changes. Disposable PostgreSQL tests with mocked HTTP cover partial failure, retry ordering and independent revision ACK. The legacy booking list GET was removed.
 
-Pradeep Raj M J is the authorized contact. Track separately the Section 11 CRS API exception, Section 14 upstream suppression and PCI clarification, and formal Channex approval. None confirmed. No form submission. Do not repeat the full sync or create bookings. Hostinger is the production runtime. Actions is for testing only.
+Pradeep Raj M J is the authorized contact. Section 11 CRS acceptance and formal certification remain open. Channex confirmed the Section 14 scope on January 1, 2027, including discarding masked virtual metadata. See the testing register. No form submission. Do not repeat the full sync or create bookings. Hostinger is the production runtime. Actions is for testing only.
 
 [Integration guide](https://docs.channex.io/guides/pms-integration-guide) · [Certification](https://docs.channex.io/api-v.1-documentation/pms-certification-tests) · [Test record](testing-register.md)
 
@@ -18,7 +22,7 @@ The simulator remains the default Channex test implementation. The staging adapt
 
 ### Payment boundary · BP-T09
 
-[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Hotels use their own websites and gateway accounts, such as Cashfree, with direct settlement to the hotel. OTA arrangements remain with the OTA. StayPunch360 records business events without custody or movement of guest funds. SaaS invoices and dunning are separate. Disable raw card delivery, PCI proxy and VCC retrieval. Written Channex confirmation remains pending. No certification or exemption claimed.
+[Section 14](testing-register.md#section-14-payment-architecture-and-pci-evidence) records the [Channex no-card option](https://docs.channex.io/guides/guide-to-pci). Hotels use their own websites and gateway accounts, such as Cashfree, with direct settlement to the hotel. OTA arrangements remain with the OTA. StayPunch360 records business events without custody or movement of guest funds. SaaS invoices and dunning are separate. Disable raw card delivery, PCI proxy and VCC retrieval. Channex confirmed on January 1, 2027 that masked cards may arrive and this scope needs no Service Provider SAQ D AOC from its perspective. Prefer omission. The written follow-up confirms that masked virtual indicators and metadata may be ignored. Discard both documented masked guarantee forms before mapping. No certification or exemption claimed.
 
 ### Branch-only verification
 

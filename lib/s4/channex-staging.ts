@@ -86,6 +86,90 @@ const page = z.object({
   data: z.array(resource),
   meta: z.object({ total: z.number() }),
 });
+// Only feed/detail guarantee metadata from the non-PCI revision contract.
+// Never relax the common payment, webhook or workspace boundary.
+const virtualMeta = z
+  .strictObject({
+    virtual_card_currency_code: z.string().regex(/^[A-Z]{3}$/),
+    virtual_card_current_balance: z.string().regex(/^\d{1,11}$/),
+    virtual_card_decimal_places: z.string().regex(/^[0-4]$/),
+    virtual_card_effective_date: date,
+    virtual_card_expiration_date: date,
+  })
+  .partial();
+const maskedCard = z.strictObject({
+  card_number: z.string().regex(/^\d{6}\*{6}\d{4}$/),
+  card_type: z.enum([
+    "unknown",
+    "AX",
+    "BC",
+    "BL",
+    "CU",
+    "DN",
+    "DS",
+    "EL",
+    "JC",
+    "MA",
+    "MC",
+    "MI",
+    "VI",
+  ]),
+  cardholder_name: z
+    .string()
+    .max(128)
+    .regex(/^[\p{L}\p{M} .’'-]+$/u)
+    .refine((v) => !containsCardData(v)),
+  cvv: z.literal("***").nullish(),
+  expiration_date: z.string().regex(/^(0[1-9]|1[0-2])\/\d{4}$/),
+  token: z.null().optional(),
+});
+const placeholder = z.strictObject({
+  token: z.null(),
+  card_number: z.literal("***"),
+  card_type: z.literal("***"),
+  cardholder_name: z.literal("***"),
+  cvv: z.null(),
+  expiration_date: z.literal("***"),
+});
+const ordinaryFields = {
+  is_virtual: z.literal(false).optional(),
+  meta: z.strictObject({}).nullish(),
+};
+const virtualFields = {
+  is_virtual: z.literal(true),
+  meta: virtualMeta.nullish(),
+};
+const maskedGuarantee = z.union([
+  maskedCard.extend(ordinaryFields),
+  maskedCard.extend(virtualFields),
+  placeholder.extend({ ...ordinaryFields, is_virtual: z.literal(false) }),
+  placeholder.extend(virtualFields),
+]);
+// A token or misplaced card field outside the discarded guarantee is never a reservation input.
+function unexpectedRevisionFields(value: unknown, depth = 0): boolean {
+  if (depth > 64) return true;
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, item]) => {
+    const field = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return (
+      (item != null &&
+        /^(?:.*token|guarantee|(?:virtual|credit|debit)?card.*|vcc.*)$/.test(
+          field,
+        )) ||
+      unexpectedRevisionFields(item, depth + 1)
+    );
+  });
+}
+function discardMaskedGuarantees(value: unknown) {
+  if (!value || typeof value !== "object" || !("data" in value)) return;
+  for (const row of Array.isArray(value.data) ? value.data : [value.data]) {
+    if (row?.type !== "booking_revision" || row.attributes?.guarantee == null)
+      continue;
+    if (!maskedGuarantee.safeParse(row.attributes.guarantee).success)
+      throw new Failure(422);
+    delete row.attributes.guarantee;
+  }
+}
 export class StagingClient {
   #key: () => string;
   constructor(
@@ -145,6 +229,14 @@ export class StagingClient {
         throw new Failure(r.status, seconds);
       }
       const result: unknown = await r.json();
+      if (
+        !body &&
+        endpoint.startsWith("booking_revisions/") &&
+        !endpoint.endsWith("/ack")
+      ) {
+        discardMaskedGuarantees(result);
+        if (unexpectedRevisionFields(result)) throw new Failure(422);
+      }
       if (endpoint.startsWith("booking") && containsCardData(result))
         throw new Failure(422);
       return result;

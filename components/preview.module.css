@@ -1,0 +1,143 @@
+.board {
+  background: white;
+  box-shadow:
+    0 22px 55px #153e3021,
+    0 0 0 7px #ffffff73;
+  border-radius: 19px;
+  overflow: hidden;
+  font-size: 13px;
+  min-width: 0;
+}
+.bar,
+.filters,
+.metrics {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  background: #113e30;
+  color: white;
+  justify-content: space-between;
+  padding: 18px 5%;
+}
+.bar strong {
+  font-size: 17px;
+  letter-spacing: -0.5px;
+}
+.bar span {
+  color: var(--lime);
+}
+.content {
+  padding: 4%;
+}
+.filters {
+  gap: 4px;
+}
+.filters button {
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 12px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 20px;
+}
+.filters button[aria-pressed="true"] {
+  background: #daef9b;
+}
+.metrics {
+  gap: 6px;
+  margin: 18px 0;
+}
+.metrics div {
+  flex: 1;
+  background: #f2f6f1;
+  padding: 12px 2%;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.metrics strong {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -1px;
+  margin-top: 6px;
+}
+.metrics div:nth-child(3) {
+  background: #17634d;
+  color: white;
+}
+.board table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 12px;
+  white-space: normal;
+}
+.board caption {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.board td,
+.board th {
+  padding: 7px 0;
+  text-align: center;
+  background: #f7f9f5;
+  border: 0;
+  border-radius: 5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #274b40;
+  font-size: inherit;
+}
+.board th:first-child {
+  text-align: left;
+  background: white;
+}
+.board tbody tr:first-child td {
+  background: #d8f1df;
+  font-weight: bold;
+}
+.board tbody tr:first-child td.full {
+  background: #ffe2ce;
+  color: #79391d;
+}
+.board small {
+  display: block;
+  color: #526357;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .bar strong {
+    font-size: 14px;
+  }
+  .board,
+  .board table,
+  .metrics div {
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  .metrics strong {
+    font-size: 21px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics div {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .filters button {
+    padding: 7px;
+    font-size: 11px;
+    min-height: 40px;
+  }
+  .board table {
+    border-spacing: 1px;
+  }
+  .board small {
+    font-size: 11px;
+  }
+}

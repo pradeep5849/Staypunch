@@ -126,7 +126,8 @@ export async function POST(req: Request) {
           ).rows[0];
       if (!mem) throw new HttpError(404, "No property membership found");
 
-      if (!(await hasRuthTables(db))) {
+      const tablesReady = await hasRuthTables(db);
+      if (!tablesReady) {
         return NextResponse.json({
           ok: true,
           operationSource: "ruth_ai",
@@ -136,6 +137,27 @@ export async function POST(req: Request) {
           reply:
             "Ruth AI workspace chat is ready (text-only). Apply migration 20270102160000 to activate credit metering.",
         });
+      }
+
+      // Enforce per-staff activation & Ruth AI permission even for existing sessions.
+      const flagRes = await db.query<{
+        is_active: boolean;
+        ruth_ai_enabled: boolean;
+      }>(
+        "SELECT is_active, ruth_ai_enabled FROM memberships WHERE user_id=$1 AND property_id=$2 LIMIT 1",
+        [user.id, mem.property_id],
+      );
+      if (flagRes.rows[0] && !flagRes.rows[0].is_active) {
+        throw new HttpError(
+          403,
+          "Your staff account is deactivated and cannot access Ruth AI.",
+        );
+      }
+      if (flagRes.rows[0] && !flagRes.rows[0].ruth_ai_enabled) {
+        throw new HttpError(
+          403,
+          "Ruth AI access is disabled for your staff profile.",
+        );
       }
 
       const creditRes = await consumeRuthAiCredit(db, {

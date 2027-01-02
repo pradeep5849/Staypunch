@@ -424,6 +424,11 @@ CREATE TABLE IF NOT EXISTS ruth_ai_provider_usage(
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Per-staff activation status & Ruth AI access toggle (no duplicate staff table).
+ALTER TABLE memberships
+  ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS ruth_ai_enabled boolean NOT NULL DEFAULT true;
+
 -- Append-only guard for ruth_ai_credit_ledger & billing_audit_events.
 CREATE OR REPLACE FUNCTION public.prevent_ruth_ledger_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -433,8 +438,17 @@ CREATE TRIGGER ruth_ai_credit_ledger_append_only
   BEFORE UPDATE OR DELETE ON ruth_ai_credit_ledger
   FOR EACH ROW EXECUTE FUNCTION public.prevent_ruth_ledger_mutation();
 
--- 17. Strict tenant RLS on property-scoped billing & Ruth AI tables.
+CREATE OR REPLACE FUNCTION public.prevent_billing_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'Billing audit events are append-only';
+END $$;
+CREATE TRIGGER billing_audit_events_append_only
+  BEFORE UPDATE OR DELETE ON billing_audit_events
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_billing_audit_mutation();
+
+-- 17. Strict RLS on ALL 14 new commercial billing & Ruth AI tables.
 DO $$ DECLARE t text; BEGIN
+  -- Property-scoped tenant tables (5)
   FOREACH t IN ARRAY ARRAY['property_addons','subscription_orders','coupon_redemptions','ruth_ai_credit_wallets','ruth_ai_credit_ledger'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format(
@@ -446,10 +460,31 @@ DO $$ DECLARE t text; BEGIN
       t
     );
   END LOOP;
-  -- ruth_ai_provider_usage is Super Admin only (internal provider cost separation).
-  ALTER TABLE public.ruth_ai_provider_usage ENABLE ROW LEVEL SECURITY;
-  CREATE POLICY admin_only_read ON public.ruth_ai_provider_usage FOR SELECT USING (stay_private.is_platform_admin());
-  CREATE POLICY admin_only_write ON public.ruth_ai_provider_usage FOR ALL USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin());
+
+  -- Public catalogue read / Super Admin write tables (3)
+  FOREACH t IN ARRAY ARRAY['plan_room_slabs','billing_addons','ruth_ai_plan_allowances'] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('CREATE POLICY catalogue_read ON public.%I FOR SELECT USING (true)', t);
+    EXECUTE format('CREATE POLICY admin_write ON public.%I FOR ALL USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin())', t);
+  END LOOP;
+
+  -- Coupon lookup (server checks eligibility inside tx) / Super Admin write (1)
+  ALTER TABLE public.billing_coupons ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY coupon_read ON public.billing_coupons FOR SELECT USING (stay_private.is_platform_admin() OR is_active = true);
+  CREATE POLICY coupon_write ON public.billing_coupons FOR ALL USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin());
+
+  -- Enterprise quotes (authenticated submit, Super Admin manage) (1)
+  ALTER TABLE public.enterprise_quotes ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY eq_admin_read ON public.enterprise_quotes FOR SELECT USING (stay_private.is_platform_admin());
+  CREATE POLICY eq_insert ON public.enterprise_quotes FOR INSERT WITH CHECK (true);
+  CREATE POLICY eq_admin_update ON public.enterprise_quotes FOR UPDATE USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin());
+
+  -- Strictly Super Admin only internal tables (4)
+  FOREACH t IN ARRAY ARRAY['plan_price_history','provider_cost_entries','billing_audit_events','ruth_ai_provider_usage'] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('CREATE POLICY admin_only_read ON public.%I FOR SELECT USING (stay_private.is_platform_admin())', t);
+    EXECUTE format('CREATE POLICY admin_only_write ON public.%I FOR ALL USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin())', t);
+  END LOOP;
 END $$;
 
 -- 18. Least-privilege runtime grants for stay_app.

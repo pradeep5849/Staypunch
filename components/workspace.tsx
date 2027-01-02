@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "./ui";
 import { Logout } from "./forms";
+import { RuthAiChatPanel } from "./ruth-ai-chat-panel";
 export function Workspace({
   admin = false,
   section,
@@ -131,6 +132,28 @@ export function Workspace({
           </div>
         </header>
         <main className="workspace-main">{children}</main>
+        {!admin && (
+          <details
+            style={{
+              margin: "0 1.25rem 0.75rem",
+              border: "1px solid #b9ce9d",
+              borderRadius: "10px",
+              background: "#edf2e3",
+              padding: "0.5rem 0.85rem",
+            }}
+          >
+            <summary
+              style={{
+                cursor: "pointer",
+                fontWeight: 600,
+                fontSize: "0.86rem",
+              }}
+            >
+              Ruth AI · Text-only hotel assistant
+            </summary>
+            <RuthAiChatPanel />
+          </details>
+        )}
         <footer className="workspace-footer">
           StayPunch360 <span>Hospitality Operating Platform</span>
         </footer>

@@ -76,3 +76,5 @@ Reconciled live GitHub & production status (PRs #19–#75; Issue #11 closed 2026
   4. Keep running on temporary Hostinger domain `ivory-goat-945051.hostingersite.com`; do NOT move to permanent production domain, make commercial provider selection, or purchase external services without explicit owner approval.
 
 **2026-12-30 security checkpoint** — Hostinger dependency fixes are tracked in the handover and M-07 evidence. Verify automatic deployment and the next scan after merge.
+
+**2027-01-02 security checkpoint** — The js-yaml lockfile update and local verification are recorded in the [testing register](testing-register.md).

@@ -151,3 +151,9 @@ Owner confirmation recorded December 31, 2026. This supersedes the earlier descr
 **Operational follow-up**
 
 - [ ] Review operational metadata retention and logging with the operator. Keep VCC retrieval disabled. Any proposed change requires separate owner approval and compliance review.
+
+## 2027-01-02 · Hostinger js-yaml advisories
+
+[GHSA-g2q5-q47w-mgwf](https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf) and [GHSA-crgq-37j7-w85h](https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h) affect 4.3.3. Both are fixed in 4.4.0 within the existing `^4.3.2` range.
+
+A clean install and `npm ls js-yaml --all` confirmed one development path through ESLint 9.39.5 and @eslint/eslintrc 3.3.7. Local checks passed for numeric keys, alias round-trip, multiple documents, malformed input rejection and loading a YAML rules file through ESLint's ConfigArrayFactory.

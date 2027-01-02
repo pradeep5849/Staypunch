@@ -112,7 +112,7 @@ export function Workspace({
           })}
         </nav>
         <details className="roadmap-navigation">
-          <summary>All 39 modules</summary>
+          <summary>Module directory</summary>
           <nav aria-label="Platform modules">
             {[...new Set(modules.map((module) => module.group))].map(
               (group) => (

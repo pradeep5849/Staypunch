@@ -89,7 +89,7 @@ export async function Footer() {
       <div>
         <h3>Platform</h3>
         {[
-          ["features", "All 39 modules"],
+          ["features", "Modules"],
           ["property-management-system", "Property Management (PMS)"],
           ["channel-manager", "Channel Manager"],
           ["booking-engine", "Direct Booking Engine"],

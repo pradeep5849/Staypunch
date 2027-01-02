@@ -3,6 +3,7 @@ import { Brand, PublicFonts } from "../../components/ui";
 import { Form, Field } from "../../components/forms";
 
 export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/register" },
   title: "Register your property | StayPunch360",
   description:
     "Create a hotel, resort or homestay account. No payment details required.",

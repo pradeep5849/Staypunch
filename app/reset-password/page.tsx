@@ -1,6 +1,7 @@
 import { Brand } from "../../components/ui";
 import { Form, Field } from "../../components/forms";
 export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/reset-password" },
   title: "Reset your password | StayPunch360",
   robots: { index: false, follow: false },
 };

@@ -51,25 +51,15 @@ test("admin sign-in, complete navigation, expiry, revocation and role enforcemen
   expect(cookie.httpOnly).toBe(true);
   expect(cookie.secure).toBe(true);
   expect(cookie.sameSite).toBe("Lax");
-  await page.locator(".roadmap-navigation > summary").click();
-  for (const group of new Set(modules.map((m) => m.group)))
-    await page
-      .getByRole("navigation", { name: "Platform modules" })
-      .getByText(group, { exact: true })
-      .click();
-  const planned = page.getByRole("navigation", { name: "Platform modules" });
-  await expect(planned.getByRole("link")).toHaveCount(39);
-  for (const plannedModule of modules)
-    await expect(
-      planned.getByRole("link", {
-        name: `${plannedModule.name} ${plannedModule.externalIntegrationDisabled ? "Config" : "Active"}`,
-        exact: true,
-      }),
-    ).toBeVisible();
-  await planned
-    .getByRole("link", { name: "Booking Engine Config", exact: true })
+  await expect(page.locator(".roadmap-navigation")).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Administration" })
+    .getByRole("link", { name: "Modules" })
     .click();
-  await expect(page).toHaveURL(`${base}/admin/modules#booking-engine`);
+  await page.waitForURL(/\/admin\/modules/);
+  for (const plannedModule of modules)
+    await expect(page.getByText(plannedModule.name).first()).toBeVisible();
+  await expect(page.locator("#booking-engine")).toBeVisible();
   await expect(page.locator("#booking-engine")).toContainText(
     "External Sync Disabled",
   );

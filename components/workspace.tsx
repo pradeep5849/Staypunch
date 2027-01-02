@@ -2,8 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "./ui";
 import { Logout } from "./forms";
-import { modules } from "../lib/modules";
-import { getModuleVisibility } from "../lib/module-visibility";
 export function Workspace({
   admin = false,
   section,
@@ -111,43 +109,6 @@ export function Workspace({
             );
           })}
         </nav>
-        <details className="roadmap-navigation">
-          <summary>Module directory</summary>
-          <nav aria-label="Platform modules">
-            {[...new Set(modules.map((module) => module.group))].map(
-              (group) => (
-                <details key={group}>
-                  <summary>{group}</summary>
-                  {modules
-                    .filter((module) => module.group === group)
-                    .map((module) => {
-                      const vis = getModuleVisibility(module.id);
-                      const href = admin
-                        ? `${base}/modules${querySuffix}#${module.id}`
-                        : `${vis.workspacePath}${querySuffix}`;
-                      return (
-                        <Link
-                          key={module.id}
-                          href={href}
-                          title={
-                            vis.externalIntegrationNote ??
-                            vis.implementedSummary
-                          }
-                        >
-                          <span>{module.name}</span>
-                          <small>
-                            {vis.externalIntegrationDisabled
-                              ? "Config"
-                              : "Active"}
-                          </small>
-                        </Link>
-                      );
-                    })}
-                </details>
-              ),
-            )}
-          </nav>
-        </details>
         <div className="sidebar-foot">
           <div className="avatar">{name.slice(0, 1).toUpperCase()}</div>
           <div>

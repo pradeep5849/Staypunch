@@ -72,15 +72,9 @@ test("Step 3 (Approval B): 39-module separated dev/commercial hub, authorized in
     posCard.getByRole("link", { name: "Open module →" }),
   ).toBeVisible();
 
-  // Verify sidebar "All 39 modules" links directly to working workspace modules (not /app/modules#id).
-  await page.locator(".roadmap-navigation > summary").click();
-  const sidebarModules = page.getByRole("navigation", {
-    name: "Platform modules",
-  });
-  await sidebarModules.getByText("Operations", { exact: true }).click();
-  await sidebarModules
-    .getByRole("link", { name: "Restaurant POS Active", exact: true })
-    .click();
+  // Verify single compact navigation (no duplicate sidebar "All 39 modules" block).
+  await expect(page.locator(".roadmap-navigation")).toHaveCount(0);
+  await posCard.getByRole("link", { name: "Open module →" }).click();
   await page.waitForURL(/\/app\/pos/);
 
   // Navigate back to /app/modules for responsive & WCAG 2.1 AA verification.

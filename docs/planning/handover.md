@@ -54,6 +54,10 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
   2. External credentials, sandbox certification, and separate explicit owner approval required before enabling live OTA, payment, WhatsApp, metasearch, GDS, external AI, or IoT integrations, moving off `ivory-goat-945051.hostingersite.com`, or setting commercial pricing.
 - Writer released: yes (after PR #75 merges on green CI + GitGuardian and live Hostinger deploy verification completes).
 
+## Security checkpoint — 2027-01-02 · js-yaml
+
+Branch `security/hostinger-js-yaml-20270102` from `41af792`. The development-only ESLint path now locks js-yaml 4.4.0. See the testing register for local evidence. Verify required checks, automatic deployment and the Hostinger report for staypunch360.com. Mailer recovery remains separate.
+
 ## Security checkpoint — 2026-12-30 · Hostinger dependencies (PR #74, `70eb508`)
 
 Base and deployed commit `651a362`. Branch `security/hostinger-deps-20261230`. The 28 entries cover 15 Nodemailer, eight Next.js, one js-yaml and four flatted advisories. GHSA-w3xw-5r53-33f3 concerns Go. The other three flatted entries affect JavaScript. Package ranges alone do not establish exploitability.

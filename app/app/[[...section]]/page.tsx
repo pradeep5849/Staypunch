@@ -72,6 +72,9 @@ import {
 } from "../../../components/s7-operations-tools";
 import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
 import { MfaSettingsCard } from "../../../components/mfa-settings-card";
+import { EmailBrandingPanel } from "../../../components/email-branding-panel";
+import { CommunicationStatusBadge } from "../../../components/communication-status-badge";
+import { evaluateCommunicationPolicy } from "../../../lib/email/source-policy";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
 import {
   getDailyManagerReport,
@@ -2183,6 +2186,41 @@ export default async function Customer({
       )}
       {section === "reservations" && (
         <div className="stack-lg">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px",
+              alignItems: "center",
+            }}
+          >
+            <CommunicationStatusBadge
+              label={
+                evaluateCommunicationPolicy({
+                  bookingSource: "direct_web",
+                  sourceChannel: "direct",
+                  sendingEnabled: process.env.EMAIL_SENDING_ENABLED === "true",
+                  guestEmail: p.email || undefined,
+                  replyToVerified: Boolean(p.email),
+                  hasBookingConsent: true,
+                }).statusLabel
+              }
+              reason="Direct website & manual reservations"
+            />
+            <CommunicationStatusBadge
+              label={
+                evaluateCommunicationPolicy({
+                  bookingSource: "ota",
+                  sourceChannel: "ota",
+                  sendingEnabled: process.env.EMAIL_SENDING_ENABLED === "true",
+                  guestEmail: p.email || undefined,
+                  replyToVerified: Boolean(p.email),
+                  hasBookingConsent: true,
+                }).statusLabel
+              }
+              reason="OTA guest emails suppressed; internal hotel alerts active"
+            />
+          </div>
           <S2ReservationWorkbench
             propertyId={p.id}
             propertyName={p.name}
@@ -2623,6 +2661,27 @@ export default async function Customer({
               />
             )}
           </Panel>
+        </div>
+      )}
+      {section === "settings" && p.role !== "platform_inspector" && (
+        <div style={{ marginTop: "20px" }}>
+          <EmailBrandingPanel
+            initialBranding={{
+              name: p.name,
+              email: p.email ?? "",
+              phone: p.phone ?? "",
+              address: p.address ?? "",
+              brandColor: "#1b4d3e",
+            }}
+            initialPreferences={{
+              direct_enabled: true,
+              manual_enabled: true,
+              whatsapp_enabled: true,
+              b2b_recipient_role: "guest",
+              ota_internal_alerts: true,
+            }}
+            sendingEnabled={process.env.EMAIL_SENDING_ENABLED === "true"}
+          />
         </div>
       )}
     </Workspace>

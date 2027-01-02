@@ -3374,7 +3374,7 @@
     ],
     "owner": "Reservations engineering",
     "auditStatus": "blocked_by_external_configuration",
-    "auditEvidence": "Transactional email producers and restricted dispatch tested offline. See hostinger-mail.md. SMS and WhatsApp remain separate.",
+    "auditEvidence": "Five Hostinger SMTP identities and internal inbox delivery verified. Restricted queue login and fresh owner verification remain blocked. See hostinger-mail.md. SMS and WhatsApp remain separate.",
     "externalDependency": "Production email/SMS/WhatsApp configuration and consent rules remain outstanding.",
     "acceptance": "Demonstrate J-02: email/SMS/WhatsApp booking, pre-arrival, during-stay, post-stay journeys; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS1A": {

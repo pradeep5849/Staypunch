@@ -1,6 +1,12 @@
 # Codex / Antigravity handover
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+Keep the sole five-minute shell dispatcher pinned to release-4e02243, mode 0600 cron.env and verified CA. The web and worker flags are enabled. Worker releases are independent of web builds. No other dispatcher. Login, unexpired role, restricted outbox grants, RLS and role separation previously verified. No change to permissions.
+
+Owner authorized only stay_mailer reconciliation to the private value. Use a trusted privileged PostgreSQL session and a hidden password prompt without SQL history or credential logging. Never use stay_app for administration. Check due messages before cutover because the next tick may send. Confirm readiness, then request one verification through authenticated Farmers Son Resort owner Settings. Check one new row, scheduled receipt and exactly one inbox arrival. Preserve expired records. Stop on ambiguous acceptance and reconcile before retrying. See testing-register.md and hostinger-mail.md.
+
+## J-02 · Historical Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
 
@@ -56,7 +62,7 @@ GitHub is the shared source of truth; chat history is not required. Read root AG
 
 ## Security checkpoint — 2027-01-02 · js-yaml
 
-Branch `security/hostinger-js-yaml-20270102` from `41af792`. The development-only ESLint path now locks js-yaml 4.4.0. See the testing register for local evidence. Verify required checks, automatic deployment and the Hostinger report for staypunch360.com. Mailer recovery remains separate.
+Branch `security/hostinger-js-yaml-20270102` updated to `95ede48`. The development-only ESLint path now locks js-yaml 4.4.0. See the testing register for local evidence. Verify required checks, automatic deployment and the Hostinger report for staypunch360.com. Mailer recovery remains separate.
 
 ## Security checkpoint — 2026-12-30 · Hostinger dependencies (PR #74, `70eb508`)
 

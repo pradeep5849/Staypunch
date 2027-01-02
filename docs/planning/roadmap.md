@@ -1,6 +1,10 @@
 # Dependency-based implementation roadmap
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+Five internal inbox deliveries confirmed. Release gate remains restricted queue access, authenticated owner verification and duplicate checks. SMS and WhatsApp remain separate.
+
+## J-02 · Historical Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
 

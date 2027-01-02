@@ -32,15 +32,24 @@ export function smtpFailure(error: unknown): DeliveryError {
     return new DeliveryError("SMTP_TEMPORARY");
   return new DeliveryError("SMTP_TRANSPORT", false, true);
 }
-export function smtpProvider(
+export const mailboxes = [
+  "demo",
+  "support",
+  "notifications",
+  "bookings",
+  "billing",
+] as const;
+export type Mailbox = (typeof mailboxes)[number];
+export function mailboxProvider(
+  box: Mailbox,
   env: Record<string, string | undefined> = process.env,
   testCa?: string,
 ): EmailProvider {
   const host = env.SMTP_HOST;
   const port = Number(env.SMTP_PORT);
-  const user = address.parse(env.SMTP_USER);
-  const sender = address.parse(env.SMTP_FROM);
-  const password = env.SMTP_PASSWORD;
+  if (!mailboxes.includes(box)) throw new Error("Unknown mailbox");
+  const sender = box + "@staypunch360.com";
+  const password = env["SMTP_" + box.toUpperCase() + "_PASSWORD"];
   const localTest =
     env.NODE_ENV === "test" &&
     ["localhost", "127.0.0.1", "::1"].includes(host ?? "");
@@ -51,8 +60,6 @@ export function smtpProvider(
     port > 65535 ||
     env.SMTP_SECURE !== "true" ||
     !password ||
-    sender !== user ||
-    /[\r\n]/.test(user) ||
     (!localTest && (host !== "smtp.hostinger.com" || port !== 465)) ||
     (testCa && !localTest)
   )
@@ -61,7 +68,7 @@ export function smtpProvider(
     host,
     port,
     secure: true,
-    auth: { user, pass: password },
+    auth: { user: sender, pass: password },
     tls: {
       rejectUnauthorized: true,
       minVersion: "TLSv1.2",

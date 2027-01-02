@@ -14,7 +14,7 @@ import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { SMTPServer } from "smtp-server";
 import type { AddressInfo } from "node:net";
-import { smtpProvider, smtpFailure } from "../lib/email/smtp";
+import { mailboxProvider, smtpFailure } from "../lib/email/smtp";
 import { DeliveryError } from "../lib/email/provider";
 import { sendingEnabled, emailLimits } from "../lib/email/config";
 import { renderEmail } from "../lib/email/messages";
@@ -76,7 +76,7 @@ async function mock(
           ? !mailboxes.some(
               (box) => auth.username === box + "@staypunch360.com",
             )
-          : auth.username !== "staypunch@salespunch360.com") ||
+          : auth.username !== "notifications@staypunch360.com") ||
         auth.password !== "synthetic-mailbox-password"
       )
         return callback(
@@ -111,9 +111,7 @@ async function mock(
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: String(port),
     SMTP_SECURE: "true",
-    SMTP_USER: "staypunch@salespunch360.com",
-    SMTP_FROM: "staypunch@salespunch360.com",
-    SMTP_PASSWORD: "synthetic-mailbox-password",
+    SMTP_NOTIFICATIONS_PASSWORD: "synthetic-mailbox-password",
   };
   return {
     messages,
@@ -124,7 +122,7 @@ async function mock(
 }
 test("mock implicit-TLS SMTP verifies auth and accepts reset, verification and invitation messages without real sending", async () => {
   const server = await mock(),
-    provider = smtpProvider(server.env, cert);
+    provider = mailboxProvider("notifications", server.env, cert);
   try {
     await provider.verify?.();
     assert.equal(server.messages.length, 0);
@@ -149,7 +147,7 @@ test("mock implicit-TLS SMTP verifies auth and accepts reset, verification and i
       assert.ok(
         server.messages
           .at(-1)
-          ?.includes(`Message-ID: <${id}@salespunch360.com>`),
+          ?.includes(`Message-ID: <${id}@staypunch360.com>`),
       );
     }
     assert.equal(server.messages.length, 3);
@@ -165,7 +163,7 @@ test("SMTP failures stay sanitized; transient, permanent and credential failures
     [550, true],
   ] as const) {
     const server = await mock({ reject }),
-      provider = smtpProvider(server.env, cert);
+      provider = mailboxProvider("notifications", server.env, cert);
     try {
       await assert.rejects(
         provider.send({
@@ -185,7 +183,7 @@ test("SMTP failures stay sanitized; transient, permanent and credential failures
     }
   }
   const server = await mock({ badAuth: true }),
-    provider = smtpProvider(server.env, cert);
+    provider = mailboxProvider("notifications", server.env, cert);
   try {
     await assert.rejects(
       provider.verify!(),
@@ -207,7 +205,7 @@ test("SMTP failures stay sanitized; transient, permanent and credential failures
 });
 test("SMTP never disables certificate validation and rejects header injection", async () => {
   const server = await mock(),
-    untrusted = smtpProvider(server.env);
+    untrusted = mailboxProvider("notifications", server.env);
   try {
     await assert.rejects(
       untrusted.verify!(),
@@ -217,7 +215,7 @@ test("SMTP never disables certificate validation and rejects header injection", 
   } finally {
     untrusted.close?.();
   }
-  const provider = smtpProvider(server.env, cert);
+  const provider = mailboxProvider("notifications", server.env, cert);
   try {
     await assert.rejects(
       provider.send({
@@ -231,13 +229,29 @@ test("SMTP never disables certificate validation and rejects header injection", 
     );
     assert.equal(server.messages.length, 0);
     assert.throws(() =>
-      smtpProvider({ ...server.env, NODE_ENV: "production" }, cert),
+      mailboxProvider(
+        "notifications",
+        { ...server.env, NODE_ENV: "production" },
+        cert,
+      ),
     );
     assert.throws(() =>
-      smtpProvider({ ...server.env, SMTP_SECURE: "false" }, cert),
+      mailboxProvider(
+        "notifications",
+        { ...server.env, SMTP_SECURE: "false" },
+        cert,
+      ),
     );
     assert.throws(() =>
-      smtpProvider({ ...server.env, SMTP_FROM: "other@example.test" }, cert),
+      mailboxProvider(
+        "notifications",
+        {
+          ...server.env,
+          SMTP_NOTIFICATIONS_PASSWORD: "",
+          SMTP_PASSWORD: "legacy",
+        },
+        cert,
+      ),
     );
   } finally {
     provider.close?.();
@@ -306,15 +320,13 @@ test("sending defaults off, validates bounded limits, and rejects expired, legac
     !`${result.stdout}${result.stderr}`.includes("synthetic-private-marker"),
   );
   await assert.rejects(
-    run(
-      process.execPath,
-      ["--import", "tsx", "scripts/check-smtp.ts", "--send-test"],
-      { env },
-    ),
+    run(process.execPath, ["--import", "tsx", "scripts/verify-mailboxes.ts"], {
+      env,
+    }),
     (error) => {
       const e = error as { stderr: string };
       return (
-        e.stderr.includes("SMTP check failed") &&
+        e.stderr.includes("SMTP configuration or authentication failed") &&
         !e.stderr.includes("synthetic-private-marker")
       );
     },
@@ -344,7 +356,7 @@ test("trusted certificate still fails if SMTP hostname does not match", async ()
     cert: await readFile(join(folder, "wrong-cert.pem"), "utf8"),
   };
   const server = await mock({ certificate: wrong }),
-    provider = smtpProvider(server.env, wrong.cert);
+    provider = mailboxProvider("notifications", server.env, wrong.cert);
   try {
     await assert.rejects(
       provider.verify!(),
@@ -379,27 +391,32 @@ test("cron refuses legacy-only settings without exposing credentials", async () 
   );
 });
 
-test("explicitly confirmed test sends only one token-free mock message while general sending stays disabled", async () => {
-  const server = await mock();
+test("verification authenticates every mailbox without sending or accepting legacy credentials", async () => {
+  const server = await mock({ routed: true });
   try {
     const env = {
-      ...process.env,
       ...server.env,
       NODE_EXTRA_CA_CERTS: join(folder, "cert.pem"),
-      EMAIL_SENDING_ENABLED: "false",
-      SMTP_TEST_CONFIRMATION: "SEND-STAYPUNCH-SMTP-TEST",
-      EMAIL_TEST_RECIPIENT: "approved@example.test",
+      ...Object.fromEntries(
+        mailboxes.map((box) => [
+          "SMTP_" + box.toUpperCase() + "_PASSWORD",
+          server.env.SMTP_NOTIFICATIONS_PASSWORD,
+        ]),
+      ),
     };
     const result = await run(
       process.execPath,
-      ["--import", "tsx", "scripts/check-smtp.ts", "--send-test"],
+      ["--import", "tsx", "scripts/verify-mailboxes.ts"],
       { env },
     );
-    assert.ok(result.stdout.includes("One controlled message accepted"));
-    assert.equal(server.messages.length, 1);
-    assert.ok(!server.messages[0].includes("token="));
-    assert.ok(!`${result.stdout}${result.stderr}`.includes(env.SMTP_PASSWORD));
-    assert.equal(env.EMAIL_SENDING_ENABLED, "false");
+    for (const box of mailboxes)
+      assert.ok(result.stdout.includes(box + " SMTP authentication passed"));
+    assert.equal(server.messages.length, 0);
+    assert.ok(!result.stdout.includes(server.env.SMTP_NOTIFICATIONS_PASSWORD));
+    assert.throws(() => mailboxProvider("unknown" as never, env));
+    assert.throws(() =>
+      mailboxProvider("demo", { ...server.env, SMTP_PASSWORD: "legacy" }),
+    );
   } finally {
     await server.close();
   }
@@ -412,7 +429,8 @@ test("controlled SMTP workflow stays manual and cannot drain the outbox", async 
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /EMAIL_SENDING_ENABLED: "false"/);
-  assert.match(workflow, /SEND-STAYPUNCH-SMTP-TEST/);
+  assert.match(workflow, /tests\/smtp.test.ts/);
+  assert.doesNotMatch(workflow, /secrets\.|send-test|email:test/);
   assert.doesNotMatch(
     workflow,
     /schedule:|email:deliver|MIGRATION_DATABASE_URL|EMAIL_DATABASE_URL/,
@@ -622,7 +640,7 @@ test("five authenticated TLS identities, verified reply and pinned account URLs"
     ...Object.fromEntries(
       mailboxes.map((box) => [
         "SMTP_" + box.toUpperCase() + "_PASSWORD",
-        server.env.SMTP_PASSWORD,
+        server.env.SMTP_NOTIFICATIONS_PASSWORD,
       ]),
     ),
   };

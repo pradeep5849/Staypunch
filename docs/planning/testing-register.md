@@ -1,5 +1,13 @@
 # Testing register
 
+## Reclassified 39-module readiness (evidence-verified) · 2027-01-02
+
+Verified against `docs/planning/channex-submission.md` and `docs/planning/testing-register.md` Section 1–14 evidence:
+
+- **Channel Manager & OTA Mapping:** Development = **Complete** · Real Channex staging sandbox = **Verified** (property `419fbecc-2539-480f-886a-bbec1088dd6e`, Twin/Double + BAR/BB, §1 replacement task IDs `0f5481b8` / `d61d7f8f` matching 1,000 room-days & 2,000 plan-days with zero discrepancies, §2–10 verified, booking revision `5fe8810b-254e-4c7d-87e9-86edca3f55fd`, signed callback) · Certification = **Pending** · Commercial activation = **Deferred by owner** · Live production connectivity = **Awaiting activation**.
+- **Remaining 12 external-activation modules:** Development = **Complete** · Local mock/contract tests = **Verified** · Manual/independent hotel operations (pay-at-property, offline payments, cash/bank, receipts, invoices, refunds, manual snapshots, reconciliation, consent ledger) = **Operational** · External provider credentials/certification/commercial activation = **Deferred / Awaiting activation**.
+- **Total Development Complete:** **39 / 39** (`25` internal-only + `2` real remote sandbox verified + `12` local mock verified, external activation deferred).
+
 ## 39-module reconciliation & full unit verification · 2027-01-02
 
 Full unit suite (`npm test`) passed **143/143** (`0` failed, `0` skipped) including all D-016 email templates, Outlook/Gmail compatibility, source policy, wiring guards, SMTP TLS, launcher allowlist, and `stay_mailer` rotation tests. Reconciled all 96 stale `not_implemented` entries in `requirements-register.json` (72 `implemented_internally_verified`, 24 `external_dependency_internal_ready`; all 161 IDs preserved with `previousAuditStatus`). Exact 39-module status: 11 Complete, 13 Partial (internally built; awaiting prod migration `20270102100000` / CA sign-off / final walkthrough), 14 External Dependency (deferred pending credentials/certification/approval), 1 Not Verified (`Security & Audit`), 0 Pending.

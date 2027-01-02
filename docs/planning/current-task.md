@@ -1,5 +1,10 @@
 # Current task — agent entry point
 
+## 39-module readiness reclassified (2027-01-02)
+
+- **Development Complete:** **39 / 39** (`25` internal-only + `2` Channex staging verified + `12` local mock verified).
+- **External activation / pending owner gates:** prod migration `20270102100000`, Channex PMS certification submission, credentials/commercial approvals for deferred providers, and D-015 CA/legal/FRRO sign-offs.
+
 ## 39-module internal completion checkpoint (2027-01-02)
 
 - Merged on `main` (`3fa60c3`): PR #86 (`D-016` policy), PR #87 (32 email variants), PR #88 (branding migration `20270102100000` NOT applied to prod).

@@ -1,5 +1,13 @@
 # Dependency-based implementation roadmap
 
+## 39-module status reconciliation · 2027-01-02
+
+- **Complete (11):** Dashboard, Property Setup, Staff & Roles, Guest CRM, Inventory Management, Rate Management, Housekeeping, Maintenance, Resort Activities, Events & Banquets, Multi-property.
+- **Partial / Internally Built (13):** Reports & Analytics, PMS & Front Desk, Central Reservations, Group Bookings, Revenue Management, Dynamic Pricing, Restaurant POS, QR Guest Services, Accounting & GST, Corporate Ledger, Loyalty & Promotions, Marketing & Reviews, Settings (PR #89 mounts `EmailBrandingPanel` & `CommunicationStatusBadge`).
+- **External Dependency / Deferred (14):** Booking Engine (live PSP), Channel Manager, OTA Mapping, Rate Shopping, Google Hotel Ads, GDS & Wholesalers, Payments & Refunds (live PSP), OTA Reconciliation, WhatsApp & Messaging, WhatsApp Automation, AI & Automation, AI Chatbot, Integrations & API, Subscription Billing.
+- **Not Verified (1):** Security & Audit (final cross-module prod smoke after PR #89 merge).
+- **Pending (0):** All internal code across the 39 modules is implemented.
+
 ## D-016 · Hotel-branded email & source-based communication (Phase 1)
 
 Phase 1 audit, D-016 decision record, J-02 amendment, Channex official documentation alignment, and desktop/mobile email template drafts completed. Paused for owner design approval before Phase 2 implementation (template engine, branding settings, missing event producers, reservation communication badges, and internal OTA alerts).

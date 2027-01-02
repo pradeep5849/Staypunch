@@ -1,5 +1,11 @@
 # Codex / Antigravity handover
 
+## 39-module reconciliation checkpoint (2027-01-02)
+
+- All internally achievable code across 39 modules is built (`0` Pending unbuilt). 14 external integrations remain safely fail-closed.
+- Stale `requirements-register.json` labels reconciled (72 internal verified, 24 external deferred; all 161 IDs preserved).
+- Production migration `20270102100000` has NOT been applied to production. No live OTAs, real transactions, or pilot onboarding started.
+
 ## D-016 Phase 1 checkpoint (2027-01-02)
 
 - Production email infrastructure from PRs #81–#84 remains untouched and active.

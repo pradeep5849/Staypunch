@@ -1,5 +1,12 @@
 # Current task — agent entry point
 
+## 39-module internal completion checkpoint (2027-01-02)
+
+- Merged on `main` (`3fa60c3`): PR #86 (`D-016` policy), PR #87 (32 email variants), PR #88 (branding migration `20270102100000` NOT applied to prod).
+- Open PR #89 (`feat/d016-email-wiring-and-ui`): mounts `EmailBrandingPanel` (`/app/settings`), `CommunicationStatusBadge` (`/app/reservations`), `/api/workspace/email-branding`, `lib/email/events.ts` (`143/143` unit tests pass).
+- Open PR (`docs/reconcile-39-modules`): reconciles all 96 stale `not_implemented` entries in `requirements-register.json` (zero IDs deleted).
+- **Owner decisions needed before any pilot onboarding:** approve merging PR #89 & register PR, approve prod migration `20270102100000`, confirm external integration deferrals & CA/legal/FRRO sign-offs.
+
 ## D-016 Phase 1 — Awaiting design approval (2027-01-02)
 
 - Branch: `docs/d016-communication-policy` (docs-only; no runtime changes, migrations, or merges).

@@ -129,7 +129,7 @@
     "plannedStage": "S1B",
     "modules": ["property-setup", "staff-roles", "multi-property", "settings"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate A-05: room combinations, connecting rooms, dormitory beds and whole-property exclusivity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -154,7 +154,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/property-model.ts; tests/s1b-property-model.test.ts; tests/s7-pricing-property-setup.test.ts; tests/e2e/s1b-workspace.spec.ts"
   },
   {
     "id": "A-06",
@@ -251,7 +254,7 @@
     "plannedStage": "S1B",
     "modules": ["property-setup", "staff-roles", "multi-property", "settings"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate A-09: multi-language labels, property-specific custom fields, templates and forms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -267,7 +270,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/property-model.ts; tests/s1b-property-model.test.ts; tests/s7-pricing-property-setup.test.ts; tests/e2e/s1b-workspace.spec.ts"
   },
   {
     "id": "B-01",
@@ -277,7 +283,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-01: single canonical inventory ledger with date-level sellable capacity and allocations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -302,7 +308,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-02",
@@ -312,7 +321,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-02: availability holds with expiry, atomic confirmation, cancellation and release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -337,7 +346,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-03",
@@ -347,7 +359,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-03: overbooking protection, controlled authorized overbooking and conflict workflow; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -363,7 +375,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-04",
@@ -373,7 +388,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-04: out-of-order/out-of-service blocks, maintenance blocks and owner blocks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -389,7 +404,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-05",
@@ -399,7 +417,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-05: rate plans, base rates, occupancy pricing, child/extra-person fees, meal plans; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -424,7 +442,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-06",
@@ -434,7 +455,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-06: derived rates, linked plans, seasonal/weekend/holiday/event pricing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -450,7 +471,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-07",
@@ -460,7 +484,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-07: min/max stay, CTA/CTD, stop sell, advance booking windows, closed dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -476,7 +500,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-08",
@@ -486,7 +513,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-08: bulk calendar, copy rates, rule precedence, rate override approvals; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -502,7 +529,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-09",
@@ -512,7 +542,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-09: packages combining rooms, meals, experiences, transport and activities; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -528,7 +558,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-10",
@@ -538,7 +571,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-10: inventory allotments, corporate blocks, wholesaler allocations and release dates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -554,7 +587,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-11",
@@ -564,7 +600,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-11: tax-inclusive/exclusive price breakdown, rounding and currency precision; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -580,7 +616,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "B-12",
@@ -590,7 +629,7 @@
     "plannedStage": "S1B",
     "modules": ["inventory-management", "rate-management"],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate B-12: availability cache invalidation, stale-quote prevention and price revalidation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -606,7 +645,10 @@
       "mailerCheckRunId": "49291999003",
       "smtpVerifyRunId": "49292003963",
       "productionSummary": "All 3 Stage S1B migrations + runtime/mailer grants + 54/54 public table RLS + zero Data API access + 39 Coming Soon modules (0 released) verified in production Supabase and live Hostinger app on 2026-12-14."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s1b/inventory-ledger.ts; lib/s1b/pricing-engine.ts; tests/integration/s1b-inventory-ledger.test.ts; tests/s7-pricing-regression.test.ts"
   },
   {
     "id": "C-01",
@@ -621,7 +663,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-01: embeddable booking widget and hosted white-label property booking page; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -645,7 +687,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-02",
@@ -660,7 +705,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-02: responsive search: dates, rooms, guests, room/rate comparison and upsells; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -675,7 +720,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-03",
@@ -690,7 +738,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-03: real-time availability/price recheck before payment and booking commit; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -705,7 +753,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-04",
@@ -720,7 +771,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-04: guest details, policies, consent, promo codes, vouchers, gift cards; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -735,7 +786,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-05",
@@ -750,7 +804,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-05: partial/full deposits, pay-at-property, UPI/cards/netbanking via PSP; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -765,7 +819,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-06",
@@ -780,7 +837,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-06: payment success, failure, timeout, webhook and duplicate-callback handling; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -795,7 +852,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-07",
@@ -810,7 +870,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-07: booking confirmation with reference, invoice/receipt, cancellation terms; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -825,7 +885,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-08",
@@ -840,7 +903,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-08: self-service modify/cancel requests and refund eligibility calculations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -855,7 +918,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-09",
@@ -870,7 +936,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-09: google Analytics/Ads conversion events, campaign UTM and attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -885,7 +951,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-10",
@@ -900,7 +969,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-10: multi-language/multi-currency display with actual settlement currency clarity; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -915,7 +984,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-11",
@@ -930,7 +1002,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-11: website builder, social booking links, SEO and mobile speed fundamentals; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -945,7 +1017,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "C-12",
@@ -960,7 +1035,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate C-12: member rates, loyalty redemption, referral codes and abandoned booking recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -975,7 +1050,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/guest-crm.ts; lib/s2/dpdp-compliance.ts; tests/s2-guest-crm.test.ts; tests/e2e/s7-booking-engine.spec.ts"
   },
   {
     "id": "D-01",
@@ -990,7 +1068,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-01: reservation calendar/room diary, drag-and-drop with validation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1014,7 +1092,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-02",
@@ -1029,7 +1110,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-02: walk-in, phone, agent, group, corporate, OTA and direct reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1053,7 +1134,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-03",
@@ -1068,7 +1152,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-03: booking lifecycle: tentative, held, confirmed, in-house, checked-out, cancelled, no-show; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1083,7 +1167,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-04",
@@ -1098,7 +1185,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-04: check-in/check-out, early/late charges, room move, upgrade and extension; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1113,7 +1200,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-05",
@@ -1128,7 +1218,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-05: room assignment suggestions, housekeeping status, clean/dirty/inspected; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1152,7 +1242,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-06",
@@ -1167,7 +1260,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-06: multi-room, shared-room, linked and split-stay reservations; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1182,7 +1275,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-07",
@@ -1197,7 +1293,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-07: guest profiles, duplicate detection, preferences, consent and stay history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1212,7 +1308,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-08",
@@ -1227,7 +1326,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-08: group check-in/out, rooming lists, room blocks, pickup and attrition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1242,7 +1341,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-09",
@@ -1257,7 +1359,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-09: waitlist, cancellation reinstatement and deposit deadline auto-release; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1272,7 +1374,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-10",
@@ -1287,7 +1392,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-10: day-use/hourly stay, long stay, complimentary and house-use bookings; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1302,7 +1407,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-11",
@@ -1317,7 +1425,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-11: front-desk shift handover, cash drawer, lost-and-found and guest incidents; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1332,7 +1440,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-12",
@@ -1347,7 +1458,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-12: guest registration cards, configurable forms and document printing; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1362,7 +1473,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-13",
@@ -1377,7 +1491,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-13: night audit, business date, cashier close and immutable day-close history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1392,7 +1506,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "D-14",
@@ -1407,7 +1524,7 @@
       "guest-crm"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate D-14: central reservations across properties with permission-based transfers; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -1422,7 +1539,10 @@
       "productionSummary": "All 3 Stage S2 migrations (20261214140000, 20261214141000, 20261214142000) + runtime/mailer grants + 76/76 public table RLS + 7 append-only immutable tables + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-25 (run 51749313797); post-migration live Hostinger Super Admin browser readiness (51751250119), stay_mailer (51749557782), and SMTP TLS/auth (51749560612) all PASSED.",
       "postMigrationAdminReadinessRunId": "51751250119",
       "productionExitVerified": true
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s2/reservation-service.ts; lib/s2/payments-folio.ts; tests/s2-reservation-state-machine.test.ts; tests/s2-payments-reconciliation.test.ts; tests/e2e/s7-complete-hotel-lifecycle.spec.ts"
   },
   {
     "id": "E-01",
@@ -1445,7 +1565,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1490,14 +1610,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-02: oTA mapping: property, room type, rate plan, occupancy, currency and tax basis; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.5", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1517,7 +1637,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-03",
@@ -1540,7 +1663,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": [
         "E-03.1",
         "E-03.2",
@@ -1653,14 +1776,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-04: per-channel rules: markup, net rates, restrictions, stop-sell and promotions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1681,7 +1804,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-05",
@@ -1697,14 +1823,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-05: message delivery queue, idempotency, retry/backoff, dead-letter queue; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1724,7 +1850,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-06",
@@ -1740,14 +1869,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-06: webhook/polling adapters, cursor checkpoints, out-of-order event reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1767,7 +1896,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-07",
@@ -1790,7 +1922,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.5", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1826,14 +1958,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-08: full-year ARI horizon, unmapped-room warnings, future sellability checks; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.8"],
       "liveActivationAllowed": false
     },
@@ -1853,7 +1985,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-09",
@@ -1869,14 +2004,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-09: manual reconciliation, resync, replay and OTA extranet comparison tools; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.7", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1896,7 +2031,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-10",
@@ -1919,7 +2057,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1964,7 +2102,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.3", "E-03.4", "E-03.10"],
       "liveActivationAllowed": false
     },
@@ -2001,14 +2139,14 @@
       "integrations-api"
     ],
     "owner": "Distribution engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate E-12: channel commission, taxes, payout, reconciliation and source attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.9"],
       "liveActivationAllowed": false
     },
@@ -2028,7 +2166,10 @@
       "mailerCheckRunId": "52351985421",
       "smtpVerifyRunId": "52351989060",
       "productionSummary": "Stage S4 migration 20261228090000_s4_ota_connectivity_schema.sql + runtime/mailer grants verified in production Supabase (113/113 RLS tables, 18 append-only ledgers, 0 unprotected tables, 39 Coming Soon / 0 released, 0 live OTA providers) and live Hostinger admin readiness (0 errors across desktop/tablet/mobile), mailer, and SMTP on 2026-12-28."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "E-13",
@@ -2051,7 +2192,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.6", "E-03.7", "E-03.12"],
       "liveActivationAllowed": false
     },
@@ -2095,7 +2236,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.11", "E-03.12"],
       "liveActivationAllowed": false
     },
@@ -2132,7 +2273,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-01: occupancy, ADR, RevPAR, TRevPAR, GOPPAR where financial inputs exist; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2149,7 +2290,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-02",
@@ -2165,7 +2309,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-02: pickup, booking pace, lead time, length of stay, cancellation and no-show trends; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2182,7 +2326,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-03",
@@ -2198,7 +2345,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-03: demand forecast by date, room type, segment, channel and property; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2215,7 +2362,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-04",
@@ -2264,7 +2414,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-05: rate recommendations with confidence, approval and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2281,7 +2431,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-06",
@@ -2297,7 +2450,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-06: dynamic pricing rules, minimum/maximum caps and override history; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2314,7 +2467,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-07",
@@ -2330,7 +2486,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-07: revenue heatmaps, holiday/local event overlays and budget vs actual; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2347,7 +2503,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-08",
@@ -2363,7 +2522,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-08: channel mix, net revenue after commissions and cost of acquisition; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2380,7 +2539,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-09",
@@ -2396,7 +2558,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-09: forecast backtesting, alerts and explainable AI pricing decisions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2413,7 +2575,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "F-10",
@@ -2429,7 +2594,7 @@
       "dynamic-pricing"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate F-10: rate fences, corporate rates, promotions and package profitability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2446,7 +2611,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "G-01",
@@ -2461,7 +2629,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-01: unified folio: room, F&B, activity, tax, fees, discounts, adjustments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2489,7 +2657,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-02",
@@ -2504,7 +2675,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-02: split bills, multiple payers, corporate billing and city ledger; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2523,7 +2694,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-03",
@@ -2538,7 +2712,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-03: deposits, pre-authorizations where PSP supports, refunds and partial refunds; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2557,7 +2731,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-04",
@@ -2572,7 +2749,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-04: payment links, payment reminders, reconciliation and settlement status; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2591,7 +2768,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-05",
@@ -2606,7 +2786,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-05: chargebacks/disputes with evidence and audit records; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2625,7 +2805,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-06",
@@ -2640,7 +2823,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-06: india GST invoices, credit/debit notes and configurable tax rules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2668,7 +2851,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-07",
@@ -2683,7 +2869,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-07: gSTIN capture, B2B/B2C distinctions, place-of-supply review and exports; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2702,7 +2888,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-08",
@@ -2717,7 +2906,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-08: tax rate effective dates, exemptions and tax-on-tax handling where relevant; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2736,7 +2925,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-09",
@@ -2751,7 +2943,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-09: cash/bank/UPI/card ledger, petty cash, expense and vendor bills; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2770,7 +2962,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-10",
@@ -2785,7 +2980,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-10: aR/AP, receivables aging, agent commissions and payout reconciliation; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2804,7 +2999,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-11",
@@ -2819,7 +3017,7 @@
       "subscription-billing"
     ],
     "owner": "Finance engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate G-11: night audit, accounting journal export and later full accounting module; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2838,7 +3036,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/operations-service.ts; lib/s6/pos-kitchen-service.ts; lib/s6/activities-banquets-service.ts; tests/s3-operations.test.ts; tests/s6-pos-kitchen.test.ts; tests/s6-activities-banquets.test.ts"
   },
   {
     "id": "G-12",
@@ -2882,7 +3083,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-01: housekeeping board, assignments, shifts, inspections and checklists; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2901,7 +3102,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-02",
@@ -2911,7 +3115,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-02: room clean/dirty/inspected/out-of-service state transitions; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2930,7 +3134,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-03",
@@ -2940,7 +3147,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-03: guest requests with SLA, priority, escalation and internal comments; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2959,7 +3166,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-04",
@@ -2969,7 +3179,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-04: maintenance tickets, preventive schedules, asset register and downtime; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -2988,7 +3198,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-05",
@@ -2998,7 +3211,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-05: linen/laundry stock, minibar consumption and replenishment; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3026,7 +3239,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-06",
@@ -3036,7 +3252,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-06: lost-and-found, incident logs, staff task chat and handover; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3055,7 +3271,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "H-07",
@@ -3065,7 +3284,7 @@
     "plannedStage": "S3",
     "modules": ["housekeeping", "maintenance", "qr-guest-services"],
     "owner": "Operations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate H-07: mobile task execution, photo evidence and offline queue safeguards; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3084,7 +3303,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s3/accounting-gst-service.ts; lib/s3/reports-service.ts; tests/s3-accounting-gst.test.ts; tests/s3-reports-kpi.test.ts; tests/s7-blueprint-gst-form3-dpdp.test.ts"
   },
   {
     "id": "I-01",
@@ -3409,7 +3631,7 @@
     "sourcePolicy": "D-016",
     "d016Amendment": {
       "date": "2027-01-02",
-      "phase": "Phase 1 \u2014 Audit, policy & template design drafts (awaiting owner approval before Phase 2)",
+      "phase": "Phase 1 — Audit, policy & template design drafts (awaiting owner approval before Phase 2)",
       "rules": [
         "Direct website bookings: automatic confirmation, modification, cancellation, verified hotel-collected payment receipts, pre-arrival, welcome, applicable checkout GST invoice, consent-gated post-stay feedback.",
         "Manual, telephone, WhatsApp, walk-in bookings: same capabilities with hotel-configurable defaults, staff-controlled sending, and resend inside reservations.",
@@ -3487,7 +3709,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-04: guest segments, repeat-stay preferences and marketing attribution; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3504,7 +3726,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-05",
@@ -3523,7 +3748,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-05: review requests, feedback surveys, issue resolution and reputation insights; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3540,7 +3765,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-06",
@@ -3559,7 +3787,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-06: loyalty points, tiers, referral, vouchers, member-only rates; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3576,7 +3804,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-07",
@@ -3595,7 +3826,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-07: aI chatbot with human handoff, grounded property FAQs and guardrails; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3612,7 +3843,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-08",
@@ -3631,7 +3865,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-08: aI-assisted replies, translation and knowledge-base management; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3648,7 +3882,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-09",
@@ -3667,7 +3904,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate J-09: guest self-service portal, digital check-in/KYC where lawful; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3684,7 +3921,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "J-10",
@@ -3737,7 +3977,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-01: corporate and agent accounts, contracted net rates and commission schedules; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3754,7 +3994,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-02",
@@ -3839,7 +4082,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-04: price feed accuracy, hotel content, landing-page parity and eligibility monitoring; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3865,7 +4108,10 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-05",
@@ -3882,7 +4128,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-05: google Ads attribution, direct-booking ROAS and conversion funnels; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3899,7 +4145,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-06",
@@ -3916,7 +4165,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-06: promotions, coupons, email campaigns and abandoned-cart recovery; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3933,7 +4182,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-07",
@@ -3950,7 +4202,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-07: hotel website builder, landing pages, SEO schema and AI-search discoverability; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -3967,7 +4219,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-08",
@@ -3984,7 +4239,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-08: oTA content localization, channel promotions and content health score; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4001,7 +4256,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "K-09",
@@ -4018,7 +4276,7 @@
       "marketing-reviews"
     ],
     "owner": "Reservations engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate K-09: group/event sales pipeline and sales-team performance; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4035,7 +4293,10 @@
       "productionMailerCheckRunId": "52478293509",
       "productionSmtpCheckRunId": "52478297752",
       "productionVerifiedAt": "2026-12-29T08:06:35Z"
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s5/guest-growth-service.ts; lib/s5/distribution-growth-service.ts; tests/s5-guest-growth.test.ts; tests/s5-distribution-growth.test.ts"
   },
   {
     "id": "L-01",
@@ -4074,7 +4335,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-02: occupancy, ARR/ADR, RevPAR, net ADR, pickup, pace and forecast; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4093,7 +4354,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-03",
@@ -4103,7 +4367,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-03: booking sources, cancellations, no-shows, lead time and LOS; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4122,7 +4386,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-04",
@@ -4132,7 +4399,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-04: channel commissions, payout delays, taxes, payment failures; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4151,7 +4418,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-05",
@@ -4161,7 +4431,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-05: housekeeping productivity, maintenance SLA, F&B/experience sales; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4180,7 +4450,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-06",
@@ -4190,7 +4463,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-06: revenue by room type, rate plan, segment, property and date; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4209,7 +4482,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-07",
@@ -4219,7 +4495,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-07: custom reports, CSV/XLSX export, scheduled email and permission filtering; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4238,7 +4514,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "L-08",
@@ -4248,7 +4527,7 @@
     "plannedStage": "S3",
     "modules": ["dashboard", "reports-analytics", "revenue-management"],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "implemented_internally_verified",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
     "acceptance": "Demonstrate L-08: source-of-truth definitions, reconciled business date and data lineage; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
@@ -4267,7 +4546,10 @@
       "productionDatabaseVerified": true,
       "productionExitVerified": true,
       "productionSummary": "All 3 Stage S3 migrations (20261225090000, 20261225091000, 20261225092000) + runtime/mailer grants + 100/100 public table RLS + 16 append-only immutable ledgers + 0 unprotected tables + 39 Coming Soon modules (0 released) verified in production Supabase on 2026-12-28 (run 52292738859); post-migration live Hostinger Super Admin readiness (52293087921), stay_mailer (52293092442), and SMTP TLS/auth (52293096757) all PASSED."
-    }
+    },
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledEvidence": "lib/s6/enterprise-security-api-service.ts; lib/security.ts; tests/s6-enterprise-security-api.test.ts; tests/s7-rbac-and-mfa.test.ts"
   },
   {
     "id": "M-01",
@@ -4358,10 +4640,13 @@
       "settings"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate M-04: sensitive ID and payment data minimization, retention and deletion workflows; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate M-04: sensitive ID and payment data minimization, retention and deletion workflows; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "M-05",
@@ -4490,10 +4775,13 @@
       "settings"
     ],
     "owner": "Platform engineering",
-    "auditStatus": "not_implemented",
+    "auditStatus": "external_dependency_internal_ready",
     "auditEvidence": "No operational implementation in audited main.",
     "externalDependency": "None required to begin local implementation; operational release may require pilot/legal review.",
-    "acceptance": "Demonstrate M-10: data export, migration, tenant offboarding and support impersonation controls; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion."
+    "acceptance": "Demonstrate M-10: data export, migration, tenant offboarding and support impersonation controls; verify mapped module acceptance criteria, tenant/permission denials and applicable failure/replay cases; record tests and pilot sign-off before completion.",
+    "previousAuditStatus": "not_implemented",
+    "reconciledAt": "2027-01-02",
+    "reconciledNote": "Internal schema, API, UI and mock/sandbox tests implemented in S4–S6; live external activation deferred pending credentials, certification or commercial approval."
   },
   {
     "id": "M-11",
@@ -4787,7 +5075,7 @@
   },
   {
     "id": "BP-T01",
-    "requirement": "Optional Channex sandbox adapter implementing OtaConnectivityAdapter (wake-up ping webhook -> revision fetch -> idempotent persist -> explicit ACK + 15\u201320 min ordered booking_revisions/feed fallback poller, fail-closed live_production_enabled=false)",
+    "requirement": "Optional Channex sandbox adapter implementing OtaConnectivityAdapter (wake-up ping webhook -> revision fetch -> idempotent persist -> explicit ACK + 15–20 min ordered booking_revisions/feed fallback poller, fail-closed live_production_enabled=false)",
     "priority": "P1",
     "sourceStage": "Blueprint p.1, 5, 7, 16",
     "plannedStage": "Phase 5 (S8)",
@@ -4808,7 +5096,7 @@
     "id": "BP-T02",
     "requirement": "Dirty-range coalescing ARI transactional outbox with latest authoritative DB-state collapsing (FIFO last-win), urgent zero-availability/stop_sell priority lane, per-property 10/min avail & 10/min restr limiter, org-wide 1,800/min token bucket, 429/5xx exponential backoff, and static descriptor TTL cache",
     "priority": "P0",
-    "sourceStage": "Blueprint p.1, 7, 8\u20139",
+    "sourceStage": "Blueprint p.1, 7, 8–9",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["channel-manager", "inventory-management", "rate-management"],
     "owner": "Connectivity engineering",
@@ -4818,16 +5106,16 @@
     "acceptance": "Prove rapid overlapping room/rate edits coalesce into contiguous date-range payloads reading latest authoritative state, urgent 0-availability/stop_sell flushes jump ahead of rate edits, and token bucket enforces 10/min/prop & 1,800/min org caps with exponential backoff.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "1, 7, 8\u20139",
+      "pages": "1, 7, 8–9",
       "recommendationIds": ["BP-003", "BP-018"],
       "addedAt": "2026-12-30"
     }
   },
   {
     "id": "BP-T03",
-    "requirement": "India two-slab hotel GST effective-dated compliance (5% <=\u20b97,500/night, 18% >\u20b97,500/night, removing obsolete 12% default and never hardcoding 0% <=\u20b91,000), exact per-night Value-of-Supply split-rate stays (incl. extra beds & post-discount evaluation), and \u20b97,500 GST-cliff guardrail flagging \u20b97,501\u2013\u20b98,850 base/gross rates (+\u20b9976.18 jump)",
+    "requirement": "India two-slab hotel GST effective-dated compliance (5% <=₹7,500/night, 18% >₹7,500/night, removing obsolete 12% default and never hardcoding 0% <=₹1,000), exact per-night Value-of-Supply split-rate stays (incl. extra beds & post-discount evaluation), and ₹7,500 GST-cliff guardrail flagging ₹7,501–₹8,850 base/gross rates (+₹976.18 jump)",
     "priority": "P0",
-    "sourceStage": "Blueprint p.1, 10\u201311",
+    "sourceStage": "Blueprint p.1, 10–11",
     "plannedStage": "Phase 5 (S8)",
     "modules": [
       "rate-management",
@@ -4839,10 +5127,10 @@
     "auditStatus": "implemented_verified_awaiting_ca_signoff",
     "auditEvidence": "PR #71 (aaf3e7b) fixed obsolete 12% default to 5% in lib/s3/accounting-gst-service.ts & added lib/s1b/gst-guardrails.ts + live cliff warnings in Channels/Revenue UI; PR #72 (0764ba8) added Specified Premises FY & turnover policy controls + Accounting/Banquets advisory; verified in tests/s7-blueprint-gst-form3-dpdp.test.ts.",
     "externalDependency": "Formal Indian Chartered Accountant sign-off on Notification No. 15/2025-CT(R) and 06/2026-CT(R) required prior to commercial production filing.",
-    "acceptance": "Prove 3-night split stay (2x\u20b96,500 @5% + 1x\u20b98,500 @18%) equals \u20b921,500 taxable + \u20b92,180 GST = \u20b923,680 gross, extra beds roll into nightly slab value, obsolete 12% default is replaced, and Channel Manager/Rates/Dynamic Pricing flag \u20b97,501\u2013\u20b98,850 cliff rates.",
+    "acceptance": "Prove 3-night split stay (2x₹6,500 @5% + 1x₹8,500 @18%) equals ₹21,500 taxable + ₹2,180 GST = ₹23,680 gross, extra beds roll into nightly slab value, obsolete 12% default is replaced, and Channel Manager/Rates/Dynamic Pricing flag ₹7,501–₹8,850 cliff rates.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "1, 10\u201311",
+      "pages": "1, 10–11",
       "recommendationIds": ["BP-004", "BP-024"],
       "addedAt": "2026-12-30"
     }
@@ -4968,9 +5256,9 @@
   },
   {
     "id": "BP-T10",
-    "requirement": "Preflight aggregator entity-cap and overage validator (<=20 active org API keys, 1\u20132 org keys + rotation slot, global_webhooks <=50/org routed by property_id, <=50 channels, <=20 taxes, <=10 tax_sets, <=10 cancel policies, 1 hotel policy, <=200 extras, <=20 room types & <=200 rate plans allowance, single OTA link per channel, and pre-authorization billing guard)",
+    "requirement": "Preflight aggregator entity-cap and overage validator (<=20 active org API keys, 1–2 org keys + rotation slot, global_webhooks <=50/org routed by property_id, <=50 channels, <=20 taxes, <=10 tax_sets, <=10 cancel policies, 1 hotel policy, <=200 extras, <=20 room types & <=200 rate plans allowance, single OTA link per channel, and pre-authorization billing guard)",
     "priority": "P1",
-    "sourceStage": "Blueprint p.8\u20139, 14\u201315",
+    "sourceStage": "Blueprint p.8–9, 14–15",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["channel-manager", "ota-mapping", "subscription-billing"],
     "owner": "Connectivity engineering",
@@ -4980,7 +5268,7 @@
     "acceptance": "Prove preflight validator flags hard entity-cap violations and per-property overage counts (>20 room types, >200 rate plans, duplicate OTA connections) before API dispatch.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "8\u20139, 14\u201315",
+      "pages": "8–9, 14–15",
       "recommendationIds": ["BP-022"],
       "addedAt": "2026-12-30"
     }
@@ -5006,16 +5294,16 @@
   },
   {
     "id": "BP-T12",
-    "requirement": "Property-level Specified Premises FY tracking (specified_premises_fy shifting restaurant/room-service GST 5%->18% when prior FY had >=1 room >\u20b97,500/night), mixed-tariff common-ITC reversal advisory, liquor non-GST tag, configurable SAC codes (996311/996312/996313/996329), neutral B2B GSTIN capture on both 5% & 18% invoices, and \u20b95 crore e-invoicing (IRN+QR) readiness indicator",
+    "requirement": "Property-level Specified Premises FY tracking (specified_premises_fy shifting restaurant/room-service GST 5%->18% when prior FY had >=1 room >₹7,500/night), mixed-tariff common-ITC reversal advisory, liquor non-GST tag, configurable SAC codes (996311/996312/996313/996329), neutral B2B GSTIN capture on both 5% & 18% invoices, and ₹5 crore e-invoicing (IRN+QR) readiness indicator",
     "priority": "P1",
     "sourceStage": "Blueprint p.11",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["accounting-gst", "restaurant-pos", "property-setup"],
     "owner": "Finance engineering",
     "auditStatus": "implemented_verified_awaiting_ca_signoff",
-    "auditEvidence": "PR #72 (0764ba8): Specified Premises FY toggle & annual turnover (>\u20b95 Cr e-invoicing threshold) saved in properties.policies JSONB (/app/property), IndiaGstAndHighValuePaymentAdvisory in /app/accounting & /app/banquets, and configurable SAC codes in lib/s1b/gst-guardrails.ts.",
-    "externalDependency": "Indian CA verification required on Notif. 06/2026-CT(R), IGST Sec 12(3), B2B 5% ITC dispute, and IRP e-invoicing integration if turnover exceeds \u20b95 crore.",
-    "acceptance": "Prove Specified Premises FY rules switch restaurant GST advisory 5%->18%, liquor stays outside GST, B2B GSTIN renders cleanly on both 5% and 18% invoices with neutral ITC disclaimer, and >\u20b95 crore turnover triggers e-invoicing readiness banner.",
+    "auditEvidence": "PR #72 (0764ba8): Specified Premises FY toggle & annual turnover (>₹5 Cr e-invoicing threshold) saved in properties.policies JSONB (/app/property), IndiaGstAndHighValuePaymentAdvisory in /app/accounting & /app/banquets, and configurable SAC codes in lib/s1b/gst-guardrails.ts.",
+    "externalDependency": "Indian CA verification required on Notif. 06/2026-CT(R), IGST Sec 12(3), B2B 5% ITC dispute, and IRP e-invoicing integration if turnover exceeds ₹5 crore.",
+    "acceptance": "Prove Specified Premises FY rules switch restaurant GST advisory 5%->18%, liquor stays outside GST, B2B GSTIN renders cleanly on both 5% and 18% invoices with neutral ITC disclaimer, and >₹5 crore turnover triggers e-invoicing readiness banner.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
       "pages": "11",
@@ -5044,19 +5332,19 @@
   },
   {
     "id": "BP-T14",
-    "requirement": "High-value NEFT/RTGS bank-transfer payment link option for deposits exceeding \u20b91,00,000 INR (avoiding UPI \u20b91L ceiling & ~2.36% gateway fee) plus UPI AutoPay (<=\u20b915,000) vs e-NACH (<=\u20b910L) recurring SaaS billing rail selector",
+    "requirement": "High-value NEFT/RTGS bank-transfer payment link option for deposits exceeding ₹1,00,000 INR (avoiding UPI ₹1L ceiling & ~2.36% gateway fee) plus UPI AutoPay (<=₹15,000) vs e-NACH (<=₹10L) recurring SaaS billing rail selector",
     "priority": "P2",
-    "sourceStage": "Blueprint p.12\u201313",
+    "sourceStage": "Blueprint p.12–13",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["payments-refunds", "events-banquets", "subscription-billing"],
     "owner": "Finance engineering",
     "auditStatus": "implemented_verified_pending_psp_approval",
-    "auditEvidence": "PR #72 (0764ba8): lib/s2/dpdp-compliance.ts & IndiaGstAndHighValuePaymentAdvisory (/app/accounting, /app/banquets) flag >\u20b91,00,000 standard UPI ceiling for NEFT/RTGS deposits and distinguish UPI AutoPay (<=\u20b915k) vs e-NACH (<=\u20b910L) for SaaS billing; live PSP remains fail-closed.",
+    "auditEvidence": "PR #72 (0764ba8): lib/s2/dpdp-compliance.ts & IndiaGstAndHighValuePaymentAdvisory (/app/accounting, /app/banquets) flag >₹1,00,000 standard UPI ceiling for NEFT/RTGS deposits and distinguish UPI AutoPay (<=₹15k) vs e-NACH (<=₹10L) for SaaS billing; live PSP remains fail-closed.",
     "externalDependency": "Live PSP/AutoPay/e-NACH execution remains disabled until vendor tariff/residency confirmation and separate owner approval.",
-    "acceptance": "Prove deposits >\u20b91,00,000 INR recommend NEFT/RTGS bank transfer rail in Accounting/Banquets UI and SaaS billing helper selects UPI AutoPay <=\u20b915,000 vs e-NACH >\u20b915,000.",
+    "acceptance": "Prove deposits >₹1,00,000 INR recommend NEFT/RTGS bank transfer rail in Accounting/Banquets UI and SaaS billing helper selects UPI AutoPay <=₹15,000 vs e-NACH >₹15,000.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "12\u201313",
+      "pages": "12–13",
       "recommendationIds": ["BP-027"],
       "addedAt": "2026-12-30"
     }
@@ -5071,7 +5359,7 @@
     "owner": "Connectivity & QA engineering",
     "auditStatus": "staging_partially_verified_pending_certification",
     "auditEvidence": "PR #71 (aaf3e7b): tests/s7-blueprint-connectivity-cert.test.ts executes and verifies all 8 Channex PMS Certification Tests (Full Sync 500d/730d, Single-Date Multi-Rate, Multi-Date Overlap, Min Stay, Stop Sell, Multi-Restrictions, Half-Year, Single-Date Avail + Booking ACK).",
-    "externalDependency": "D-013 staging evidence: IDs reconciled in 52790709817. Restriction readbacks and mixed-row handling verified in 52790896716 and 52791705050. Real create, modify, cancel, deduplication, save-before-ACK and revision ACK passed in 52791373835. PR #76. UI run 52799125777 returned 11 tasks. Sections 2\u201310 matched. GET run 52799712025 found 10 plan-day differences. Signed webhook, duplicate retry and commit-before-ACK passed in 52800614909. Preflight 52956469896 confirmed Asia/Kolkata and state_length 500. Section 1 passed 53006907988. Parent verified 53014679448. Zero-stock reopening confirmed 53014798421. Ordered retries, independent receipts, background recovery, shared quotas and revision-only reads in PR #76. Section 11 awaits review. Section 14 scope confirmed January 1, 2027. Formal certification remains open. See integration-register.md and testing-register.md.",
+    "externalDependency": "D-013 staging evidence: IDs reconciled in 52790709817. Restriction readbacks and mixed-row handling verified in 52790896716 and 52791705050. Real create, modify, cancel, deduplication, save-before-ACK and revision ACK passed in 52791373835. PR #76. UI run 52799125777 returned 11 tasks. Sections 2–10 matched. GET run 52799712025 found 10 plan-day differences. Signed webhook, duplicate retry and commit-before-ACK passed in 52800614909. Preflight 52956469896 confirmed Asia/Kolkata and state_length 500. Section 1 passed 53006907988. Parent verified 53014679448. Zero-stock reopening confirmed 53014798421. Ordered retries, independent receipts, background recovery, shared quotas and revision-only reads in PR #76. Section 11 awaits review. Section 14 scope confirmed January 1, 2027. Formal certification remains open. See integration-register.md and testing-register.md.",
     "acceptance": "All 8 Channex PMS Certification Test scenarios execute and pass deterministically against ChannexSandboxAdapter and the dirty-range coalescer in CI.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",

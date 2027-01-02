@@ -6,6 +6,7 @@ export type DeliveryMessage = {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 };
 export type DeliveryReceipt = {
   outcome: "accepted" | "simulated";

@@ -1445,7 +1445,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1497,7 +1497,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.5", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1540,7 +1540,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": [
         "E-03.1",
         "E-03.2",
@@ -1660,7 +1660,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1704,7 +1704,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1747,7 +1747,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.8", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1790,7 +1790,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.5", "E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1833,7 +1833,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.1", "E-03.8"],
       "liveActivationAllowed": false
     },
@@ -1876,7 +1876,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.7", "E-03.9"],
       "liveActivationAllowed": false
     },
@@ -1919,7 +1919,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.6"],
       "liveActivationAllowed": false
     },
@@ -1964,7 +1964,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.3", "E-03.4", "E-03.10"],
       "liveActivationAllowed": false
     },
@@ -2008,7 +2008,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.9"],
       "liveActivationAllowed": false
     },
@@ -2051,7 +2051,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.6", "E-03.7", "E-03.12"],
       "liveActivationAllowed": false
     },
@@ -2095,7 +2095,7 @@
     "stageS4Architecture": {
       "decision": "D-013",
       "recordedOn": "2026-12-25",
-      "s1bS2CompatibilityAudit": "PASSED — zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
+      "s1bS2CompatibilityAudit": "PASSED \u2014 zero core PMS blockers; zero SU-specific coupling in S1B/S2 schema or services. Additive Stage S4 tables will separate ota_channels from connectivity_providers, enforce single active provider route per (property_id, channel_id), and add provider-independent external_reservation_refs.",
       "traceableSubRequirements": ["E-03.11", "E-03.12"],
       "liveActivationAllowed": false
     },
@@ -3405,6 +3405,33 @@
       "pendingProductionApproval": "Stage S7 migration 20261229140000_s7_pricing_policies_rbac_mfa.sql and STAYPUNCH_CREDENTIAL_ENCRYPTION_KEY await separate explicit owner approval.",
       "moduleReleased": false,
       "updatedAt": "2026-12-29"
+    },
+    "sourcePolicy": "D-016",
+    "d016Amendment": {
+      "date": "2027-01-02",
+      "phase": "Phase 1 \u2014 Audit, policy & template design drafts (awaiting owner approval before Phase 2)",
+      "rules": [
+        "Direct website bookings: automatic confirmation, modification, cancellation, verified hotel-collected payment receipts, pre-arrival, welcome, applicable checkout GST invoice, consent-gated post-stay feedback.",
+        "Manual, telephone, WhatsApp, walk-in bookings: same capabilities with hotel-configurable defaults, staff-controlled sending, and resend inside reservations.",
+        "Corporate, travel agent, group bookings: configurable recipient selection (guest, agent, corporate contact, group organiser).",
+        "OTA reservations (synced or manually entered OTA): suppress automatic direct guest emails by default using reliable channel/source classification (do not classify every external_reference as OTA); preserve PMS ops and internal hotel notifications.",
+        "Internal hotel notifications for all sources (new, modified, cancelled, payment received, arrivals/departures, operational alerts) never suppressed by OTA guest-email suppression.",
+        "Channex Messages API (future, disabled): Booking.com, Airbnb, and non-EPS Expedia only; separate from SMTP; paid Messages App disabled until commercially approved.",
+        "Hotel-branded HTML + plain-text emails use bookings@staypunch360.com with hotel name display and verified hotel Reply-To; zero StayPunch360 SaaS marketing in guest emails; fallback branding when optional assets missing.",
+        "StayPunch360-branded templates for verification, password reset, security, staff invite, demo/sales enquiry, support, SaaS billing, internal platform alerts.",
+        "Payments/invoices: verified hotel-collected payments only; no receipts for OTA-collected amounts; GST invoices per applicable tax arrangement; zero raw card storage.",
+        "Privacy/safety: D-015 consent ledger and under-18 minor protection; HTML escaping, safe URLs, tenant isolation, audited preferences, reservation-level communication status badges."
+      ],
+      "channexAlignment": {
+        "messagesSupported": [
+          "BookingCom",
+          "Airbnb",
+          "Expedia (excluding Expedia Partner Solutions / EAN)"
+        ],
+        "bookingPiiRule": "Persist guest contact details before calling Booking Revision ACK (Channex masks contact fields post-ACK).",
+        "webhookSecurity": "HMAC-SHA256 signing / shared-secret header verification; FIFO retry up to 11 attempts (~24h).",
+        "paymentCollect": "Respect payment_collect (property vs ota vs null) and Booking.com collected_taxes (withheld taxes)."
+      }
     }
   },
   {
@@ -4760,7 +4787,7 @@
   },
   {
     "id": "BP-T01",
-    "requirement": "Optional Channex sandbox adapter implementing OtaConnectivityAdapter (wake-up ping webhook -> revision fetch -> idempotent persist -> explicit ACK + 15–20 min ordered booking_revisions/feed fallback poller, fail-closed live_production_enabled=false)",
+    "requirement": "Optional Channex sandbox adapter implementing OtaConnectivityAdapter (wake-up ping webhook -> revision fetch -> idempotent persist -> explicit ACK + 15\u201320 min ordered booking_revisions/feed fallback poller, fail-closed live_production_enabled=false)",
     "priority": "P1",
     "sourceStage": "Blueprint p.1, 5, 7, 16",
     "plannedStage": "Phase 5 (S8)",
@@ -4781,7 +4808,7 @@
     "id": "BP-T02",
     "requirement": "Dirty-range coalescing ARI transactional outbox with latest authoritative DB-state collapsing (FIFO last-win), urgent zero-availability/stop_sell priority lane, per-property 10/min avail & 10/min restr limiter, org-wide 1,800/min token bucket, 429/5xx exponential backoff, and static descriptor TTL cache",
     "priority": "P0",
-    "sourceStage": "Blueprint p.1, 7, 8–9",
+    "sourceStage": "Blueprint p.1, 7, 8\u20139",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["channel-manager", "inventory-management", "rate-management"],
     "owner": "Connectivity engineering",
@@ -4791,16 +4818,16 @@
     "acceptance": "Prove rapid overlapping room/rate edits coalesce into contiguous date-range payloads reading latest authoritative state, urgent 0-availability/stop_sell flushes jump ahead of rate edits, and token bucket enforces 10/min/prop & 1,800/min org caps with exponential backoff.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "1, 7, 8–9",
+      "pages": "1, 7, 8\u20139",
       "recommendationIds": ["BP-003", "BP-018"],
       "addedAt": "2026-12-30"
     }
   },
   {
     "id": "BP-T03",
-    "requirement": "India two-slab hotel GST effective-dated compliance (5% <=₹7,500/night, 18% >₹7,500/night, removing obsolete 12% default and never hardcoding 0% <=₹1,000), exact per-night Value-of-Supply split-rate stays (incl. extra beds & post-discount evaluation), and ₹7,500 GST-cliff guardrail flagging ₹7,501–₹8,850 base/gross rates (+₹976.18 jump)",
+    "requirement": "India two-slab hotel GST effective-dated compliance (5% <=\u20b97,500/night, 18% >\u20b97,500/night, removing obsolete 12% default and never hardcoding 0% <=\u20b91,000), exact per-night Value-of-Supply split-rate stays (incl. extra beds & post-discount evaluation), and \u20b97,500 GST-cliff guardrail flagging \u20b97,501\u2013\u20b98,850 base/gross rates (+\u20b9976.18 jump)",
     "priority": "P0",
-    "sourceStage": "Blueprint p.1, 10–11",
+    "sourceStage": "Blueprint p.1, 10\u201311",
     "plannedStage": "Phase 5 (S8)",
     "modules": [
       "rate-management",
@@ -4812,10 +4839,10 @@
     "auditStatus": "implemented_verified_awaiting_ca_signoff",
     "auditEvidence": "PR #71 (aaf3e7b) fixed obsolete 12% default to 5% in lib/s3/accounting-gst-service.ts & added lib/s1b/gst-guardrails.ts + live cliff warnings in Channels/Revenue UI; PR #72 (0764ba8) added Specified Premises FY & turnover policy controls + Accounting/Banquets advisory; verified in tests/s7-blueprint-gst-form3-dpdp.test.ts.",
     "externalDependency": "Formal Indian Chartered Accountant sign-off on Notification No. 15/2025-CT(R) and 06/2026-CT(R) required prior to commercial production filing.",
-    "acceptance": "Prove 3-night split stay (2x₹6,500 @5% + 1x₹8,500 @18%) equals ₹21,500 taxable + ₹2,180 GST = ₹23,680 gross, extra beds roll into nightly slab value, obsolete 12% default is replaced, and Channel Manager/Rates/Dynamic Pricing flag ₹7,501–₹8,850 cliff rates.",
+    "acceptance": "Prove 3-night split stay (2x\u20b96,500 @5% + 1x\u20b98,500 @18%) equals \u20b921,500 taxable + \u20b92,180 GST = \u20b923,680 gross, extra beds roll into nightly slab value, obsolete 12% default is replaced, and Channel Manager/Rates/Dynamic Pricing flag \u20b97,501\u2013\u20b98,850 cliff rates.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "1, 10–11",
+      "pages": "1, 10\u201311",
       "recommendationIds": ["BP-004", "BP-024"],
       "addedAt": "2026-12-30"
     }
@@ -4941,9 +4968,9 @@
   },
   {
     "id": "BP-T10",
-    "requirement": "Preflight aggregator entity-cap and overage validator (<=20 active org API keys, 1–2 org keys + rotation slot, global_webhooks <=50/org routed by property_id, <=50 channels, <=20 taxes, <=10 tax_sets, <=10 cancel policies, 1 hotel policy, <=200 extras, <=20 room types & <=200 rate plans allowance, single OTA link per channel, and pre-authorization billing guard)",
+    "requirement": "Preflight aggregator entity-cap and overage validator (<=20 active org API keys, 1\u20132 org keys + rotation slot, global_webhooks <=50/org routed by property_id, <=50 channels, <=20 taxes, <=10 tax_sets, <=10 cancel policies, 1 hotel policy, <=200 extras, <=20 room types & <=200 rate plans allowance, single OTA link per channel, and pre-authorization billing guard)",
     "priority": "P1",
-    "sourceStage": "Blueprint p.8–9, 14–15",
+    "sourceStage": "Blueprint p.8\u20139, 14\u201315",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["channel-manager", "ota-mapping", "subscription-billing"],
     "owner": "Connectivity engineering",
@@ -4953,7 +4980,7 @@
     "acceptance": "Prove preflight validator flags hard entity-cap violations and per-property overage counts (>20 room types, >200 rate plans, duplicate OTA connections) before API dispatch.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "8–9, 14–15",
+      "pages": "8\u20139, 14\u201315",
       "recommendationIds": ["BP-022"],
       "addedAt": "2026-12-30"
     }
@@ -4979,16 +5006,16 @@
   },
   {
     "id": "BP-T12",
-    "requirement": "Property-level Specified Premises FY tracking (specified_premises_fy shifting restaurant/room-service GST 5%->18% when prior FY had >=1 room >₹7,500/night), mixed-tariff common-ITC reversal advisory, liquor non-GST tag, configurable SAC codes (996311/996312/996313/996329), neutral B2B GSTIN capture on both 5% & 18% invoices, and ₹5 crore e-invoicing (IRN+QR) readiness indicator",
+    "requirement": "Property-level Specified Premises FY tracking (specified_premises_fy shifting restaurant/room-service GST 5%->18% when prior FY had >=1 room >\u20b97,500/night), mixed-tariff common-ITC reversal advisory, liquor non-GST tag, configurable SAC codes (996311/996312/996313/996329), neutral B2B GSTIN capture on both 5% & 18% invoices, and \u20b95 crore e-invoicing (IRN+QR) readiness indicator",
     "priority": "P1",
     "sourceStage": "Blueprint p.11",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["accounting-gst", "restaurant-pos", "property-setup"],
     "owner": "Finance engineering",
     "auditStatus": "implemented_verified_awaiting_ca_signoff",
-    "auditEvidence": "PR #72 (0764ba8): Specified Premises FY toggle & annual turnover (>₹5 Cr e-invoicing threshold) saved in properties.policies JSONB (/app/property), IndiaGstAndHighValuePaymentAdvisory in /app/accounting & /app/banquets, and configurable SAC codes in lib/s1b/gst-guardrails.ts.",
-    "externalDependency": "Indian CA verification required on Notif. 06/2026-CT(R), IGST Sec 12(3), B2B 5% ITC dispute, and IRP e-invoicing integration if turnover exceeds ₹5 crore.",
-    "acceptance": "Prove Specified Premises FY rules switch restaurant GST advisory 5%->18%, liquor stays outside GST, B2B GSTIN renders cleanly on both 5% and 18% invoices with neutral ITC disclaimer, and >₹5 crore turnover triggers e-invoicing readiness banner.",
+    "auditEvidence": "PR #72 (0764ba8): Specified Premises FY toggle & annual turnover (>\u20b95 Cr e-invoicing threshold) saved in properties.policies JSONB (/app/property), IndiaGstAndHighValuePaymentAdvisory in /app/accounting & /app/banquets, and configurable SAC codes in lib/s1b/gst-guardrails.ts.",
+    "externalDependency": "Indian CA verification required on Notif. 06/2026-CT(R), IGST Sec 12(3), B2B 5% ITC dispute, and IRP e-invoicing integration if turnover exceeds \u20b95 crore.",
+    "acceptance": "Prove Specified Premises FY rules switch restaurant GST advisory 5%->18%, liquor stays outside GST, B2B GSTIN renders cleanly on both 5% and 18% invoices with neutral ITC disclaimer, and >\u20b95 crore turnover triggers e-invoicing readiness banner.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
       "pages": "11",
@@ -5017,19 +5044,19 @@
   },
   {
     "id": "BP-T14",
-    "requirement": "High-value NEFT/RTGS bank-transfer payment link option for deposits exceeding ₹1,00,000 INR (avoiding UPI ₹1L ceiling & ~2.36% gateway fee) plus UPI AutoPay (<=₹15,000) vs e-NACH (<=₹10L) recurring SaaS billing rail selector",
+    "requirement": "High-value NEFT/RTGS bank-transfer payment link option for deposits exceeding \u20b91,00,000 INR (avoiding UPI \u20b91L ceiling & ~2.36% gateway fee) plus UPI AutoPay (<=\u20b915,000) vs e-NACH (<=\u20b910L) recurring SaaS billing rail selector",
     "priority": "P2",
-    "sourceStage": "Blueprint p.12–13",
+    "sourceStage": "Blueprint p.12\u201313",
     "plannedStage": "Phase 5 (S8)",
     "modules": ["payments-refunds", "events-banquets", "subscription-billing"],
     "owner": "Finance engineering",
     "auditStatus": "implemented_verified_pending_psp_approval",
-    "auditEvidence": "PR #72 (0764ba8): lib/s2/dpdp-compliance.ts & IndiaGstAndHighValuePaymentAdvisory (/app/accounting, /app/banquets) flag >₹1,00,000 standard UPI ceiling for NEFT/RTGS deposits and distinguish UPI AutoPay (<=₹15k) vs e-NACH (<=₹10L) for SaaS billing; live PSP remains fail-closed.",
+    "auditEvidence": "PR #72 (0764ba8): lib/s2/dpdp-compliance.ts & IndiaGstAndHighValuePaymentAdvisory (/app/accounting, /app/banquets) flag >\u20b91,00,000 standard UPI ceiling for NEFT/RTGS deposits and distinguish UPI AutoPay (<=\u20b915k) vs e-NACH (<=\u20b910L) for SaaS billing; live PSP remains fail-closed.",
     "externalDependency": "Live PSP/AutoPay/e-NACH execution remains disabled until vendor tariff/residency confirmation and separate owner approval.",
-    "acceptance": "Prove deposits >₹1,00,000 INR recommend NEFT/RTGS bank transfer rail in Accounting/Banquets UI and SaaS billing helper selects UPI AutoPay <=₹15,000 vs e-NACH >₹15,000.",
+    "acceptance": "Prove deposits >\u20b91,00,000 INR recommend NEFT/RTGS bank transfer rail in Accounting/Banquets UI and SaaS billing helper selects UPI AutoPay <=\u20b915,000 vs e-NACH >\u20b915,000.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",
-      "pages": "12–13",
+      "pages": "12\u201313",
       "recommendationIds": ["BP-027"],
       "addedAt": "2026-12-30"
     }
@@ -5044,7 +5071,7 @@
     "owner": "Connectivity & QA engineering",
     "auditStatus": "staging_partially_verified_pending_certification",
     "auditEvidence": "PR #71 (aaf3e7b): tests/s7-blueprint-connectivity-cert.test.ts executes and verifies all 8 Channex PMS Certification Tests (Full Sync 500d/730d, Single-Date Multi-Rate, Multi-Date Overlap, Min Stay, Stop Sell, Multi-Restrictions, Half-Year, Single-Date Avail + Booking ACK).",
-    "externalDependency": "D-013 staging evidence: IDs reconciled in 52790709817. Restriction readbacks and mixed-row handling verified in 52790896716 and 52791705050. Real create, modify, cancel, deduplication, save-before-ACK and revision ACK passed in 52791373835. PR #76. UI run 52799125777 returned 11 tasks. Sections 2–10 matched. GET run 52799712025 found 10 plan-day differences. Signed webhook, duplicate retry and commit-before-ACK passed in 52800614909. Preflight 52956469896 confirmed Asia/Kolkata and state_length 500. Section 1 passed 53006907988. Parent verified 53014679448. Zero-stock reopening confirmed 53014798421. Ordered retries, independent receipts, background recovery, shared quotas and revision-only reads in PR #76. Section 11 awaits review. Section 14 scope confirmed January 1, 2027. Formal certification remains open. See integration-register.md and testing-register.md.",
+    "externalDependency": "D-013 staging evidence: IDs reconciled in 52790709817. Restriction readbacks and mixed-row handling verified in 52790896716 and 52791705050. Real create, modify, cancel, deduplication, save-before-ACK and revision ACK passed in 52791373835. PR #76. UI run 52799125777 returned 11 tasks. Sections 2\u201310 matched. GET run 52799712025 found 10 plan-day differences. Signed webhook, duplicate retry and commit-before-ACK passed in 52800614909. Preflight 52956469896 confirmed Asia/Kolkata and state_length 500. Section 1 passed 53006907988. Parent verified 53014679448. Zero-stock reopening confirmed 53014798421. Ordered retries, independent receipts, background recovery, shared quotas and revision-only reads in PR #76. Section 11 awaits review. Section 14 scope confirmed January 1, 2027. Formal certification remains open. See integration-register.md and testing-register.md.",
     "acceptance": "All 8 Channex PMS Certification Test scenarios execute and pass deterministically against ChannexSandboxAdapter and the dirty-range coalescer in CI.",
     "blueprintSource": {
       "document": "StayPunch_Channel_Manager_Blueprint(1).PDF",

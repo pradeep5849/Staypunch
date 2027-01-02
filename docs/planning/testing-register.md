@@ -1,5 +1,9 @@
 # Testing register
 
+## D-016 · Phase 1 audit & preview drafts · 2027-01-02
+
+Read-only audit of `lib/email/*`, `db/migrations/20270101130000_mail_events.sql`, `properties`, and `reservations` completed. No code, schema, secret, or cron changes made. No experimental emails sent to guests. Interactive desktop/mobile HTML preview artifact prepared for all proposed hotel-branded and StayPunch360 templates using synthetic data. Awaiting owner design approval before Phase 2 implementation and full regression testing.
+
 ## J-02 · Five-mailbox cutover · 2027-01-01
 
 127 unit tests passed locally, including five-account TLS, legacy credential rejection and registration/MFA guards. Type checking passed. Hostinger authenticated all five logins. A token-free internal probe per identity through the deployed SMTP provider returned five acceptances. Read-only IMAP counts for unique subjects went from 0/0/0/0/0 to 1/1/1/1/1 in the demo inbox. This bypassed the queue and does not establish external deliverability.

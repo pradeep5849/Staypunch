@@ -396,8 +396,11 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
     assert.equal((await query("SELECT 1 FROM leads WHERE id=$1")).rowCount, 1);
     assert.equal(await deliverOne(mailer, sink), false);
     await Promise.all([send(), send()]);
-    assert.equal(sink.messages.size, 1);
-    assert.equal([...sink.messages.values()][0].to, "demo@staypunch360.com");
+    assert.equal(sink.messages.size, 2);
+    assert.deepEqual([...sink.messages.values()].map((m) => m.to).sort(), [
+      "demo@example.test",
+      "demo@staypunch360.com",
+    ]);
     await db.query("BEGIN; SET LOCAL app.mail_events='on'");
     await query(
       "INSERT INTO users(id,email,name,password_hash,email_verified_at) VALUES($1,$1::uuid||'@example.test','Example','unused',now())",
@@ -445,7 +448,7 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       ).rows[0].n,
       1,
     );
-    for (let i = 0; i < 6; i++) assert.ok(await send());
+    for (let i = 0; i < 7; i++) assert.ok(await send());
     assert.equal(await send(), false);
     const sent = [...sink.messages.values()];
     assert.deepEqual(sent.map((m) => m.mailbox).sort(), [
@@ -454,7 +457,9 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       "bookings",
       "bookings",
       "demo",
+      "demo",
       "notifications",
+      "support",
       "support",
     ]);
     assert.ok(sent.some((m) => m.text.includes("INR 125.00")));
@@ -505,9 +510,24 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       "INSERT INTO reservation_status_history(property_id,reservation_id,event_type,to_status) SELECT property_id,id,'created','confirmed' FROM reservations WHERE property_id=$1 AND booking_source='ota'",
     );
     await db.query("COMMIT");
+    // D-016: internal hotel OTA alert IS sent (to owner), guest OTA email is NEVER sent.
+    assert.equal(await send(), true);
     assert.equal(await send(), false);
+    assert.ok(
+      [...sink.messages.values()].some(
+        (m) =>
+          m.mailbox === "notifications" &&
+          m.subject.includes("OTA reservation alert") &&
+          m.to !== "guest@example.test",
+      ),
+    );
+    assert.ok(
+      ![...sink.messages.values()].some(
+        (m) => m.mailbox === "bookings" && m.text.includes("OTA01"),
+      ),
+    );
     await reminder();
-    assert.equal(sink.messages.size, 10);
+    assert.equal(sink.messages.size, 13);
     await db.query("BEGIN; SET LOCAL app.mail_events='on'");
     await query(
       "INSERT INTO folios(id,organization_id,property_id,reservation_id,folio_number,currency_code,settlement_currency_code) VALUES($1,$1,$1,$1,'FOL01','INR','INR')",
@@ -519,6 +539,7 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       "INSERT INTO refunds(property_id,reservation_id,folio_id,payment_intent_id,amount_minor,currency_code,reason,status,idempotency_key) VALUES($1,$1,$1,$1,2000,'INR','test','succeeded','refund')",
     );
     await db.query("COMMIT");
+    await send();
     await send();
     await send();
     assert.ok(
@@ -534,6 +555,13 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
         (m) => m.mailbox === "billing" && m.text.includes("INR 20.00"),
       ),
     );
+    assert.ok(
+      [...sink.messages.values()].some(
+        (m) =>
+          m.mailbox === "notifications" &&
+          m.subject.includes("Hotel payment recorded"),
+      ),
+    );
     await db.query("BEGIN; SET LOCAL app.mail_events='on'");
     await query("UPDATE reservations SET status='checked_out' WHERE id=$1");
     await query(
@@ -545,7 +573,7 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       "UPDATE email_outbox SET next_attempt_at=now() WHERE subject='post_stay'",
     );
     assert.ok(await send());
-    assert.equal(sink.messages.size, 12);
+    assert.equal(sink.messages.size, 16);
     await query(
       "INSERT INTO guest_consents(organization_id,property_id,guest_id,consent_type,granted) VALUES($1,$1,$1,'marketing_email',true)",
     );
@@ -553,13 +581,13 @@ test("routed jobs commit once, respect current consent and exclude OTA guests", 
       "UPDATE email_outbox SET status='queued' WHERE subject='post_stay'",
     );
     assert.ok(await send());
-    assert.equal(sink.messages.size, 13);
+    assert.equal(sink.messages.size, 17);
     await query("UPDATE reservations SET status='confirmed' WHERE id=$1");
     await query(
       "INSERT INTO guest_consents(organization_id,property_id,guest_id,consent_type,granted) VALUES($1,$1,$1,'booking_terms',false)",
     );
     await reminder();
-    assert.equal(sink.messages.size, 13);
+    assert.equal(sink.messages.size, 17);
     await assert.rejects(
       app.query("SELECT stay_private.mail_context($1)", [id]),
     );
@@ -663,7 +691,7 @@ test("cron exits idle, skips overlap and resumes a delayed SMTP retry in a fresh
   }
   assert.equal(logins, 0);
   await owner.query(
-    "BEGIN; SET LOCAL app.mail_events='on'; INSERT INTO leads(kind,name,email) VALUES('demo','Cron Test','cron@example.test'); COMMIT",
+    "BEGIN; SET LOCAL app.mail_events='on'; INSERT INTO leads(kind,name,email) VALUES('demo','Cron Test','cron@example.test'); DELETE FROM email_outbox WHERE subject='enquiry_ack'; COMMIT",
   );
   const row = async () =>
     (

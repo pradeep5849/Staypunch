@@ -202,27 +202,8 @@ export async function validateAdminBrowser(
             ? "External Sync Disabled"
             : "Available",
         );
-      await current.locator(".roadmap-navigation > summary").click();
-      const planned = current.getByRole("navigation", {
-        name: "Platform modules",
-        exact: true,
-      });
-      for (const group of new Set(modules.map((module) => module.group)))
-        await planned.getByText(group, { exact: true }).click();
-      await expect(planned.getByRole("link")).toHaveCount(39);
-      for (const plannedModule of modules)
-        await expect(
-          planned.getByRole("link", {
-            name: `${plannedModule.name} ${plannedModule.externalIntegrationDisabled ? "Config" : "Active"}`,
-            exact: true,
-          }),
-        ).toBeVisible();
-      await planned
-        .getByRole("link", { name: "Booking Engine Config", exact: true })
-        .click();
-      await expect(current).toHaveURL(
-        `${input.origin}/admin/modules#booking-engine`,
-      );
+      await expect(current.locator(".roadmap-navigation")).toHaveCount(0);
+      await current.locator("#booking-engine").scrollIntoViewIfNeeded();
       await expect(current.locator("#booking-engine")).toBeInViewport();
       stage = `${size.name} disabled OTA controls`;
       await current

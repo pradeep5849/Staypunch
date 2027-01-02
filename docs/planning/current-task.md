@@ -1,5 +1,11 @@
 # Current task — agent entry point
 
+## D-016 Phase 1 — Awaiting design approval (2027-01-02)
+
+- Branch: `docs/d016-communication-policy` (docs-only; no runtime changes, migrations, or merges).
+- Completed: email/schema audit, official Channex docs alignment, `D-016` & `J-02` records, and interactive desktop/mobile template previews artifact.
+- Gate: **STOP FOR OWNER DESIGN APPROVAL** before connecting new HTML templates to production events or opening Phase 2 implementation PR.
+
 ## J-02 · Five-mailbox cutover · 2027-01-01
 
 Five-mailbox retirement. Preserve the private Hostinger cron and outbox. Database authentication remains blocked. See the testing register and handover.

@@ -1,5 +1,9 @@
 # Integration register
 
+## D-016 · Channex messaging & booking alignment (Phase 1)
+
+Aligned with official Channex docs (Messages, Bookings, Webhooks): Messages API covers Booking.com, Airbnb, and Expedia excluding Expedia Partner Solutions/EAN (422 `not_supported`); paid Messages App remains disabled and uninstalled. Booking revision PII must be stored before calling ACK (post-ACK masking). Webhooks require HMAC-SHA256 or shared-secret verification with FIFO retry (up to 11 attempts, ~24h). Respect `payment_collect` (`property` vs `ota`) and Booking.com `collected_taxes`. Direct SMTP guest emails remain suppressed for OTA bookings by default.
+
 ## J-02 · Five-mailbox cutover · 2027-01-01
 
 Only the private Hostinger dispatcher handles production email. All five pinned identities authenticated and reached the internal demo inbox. GitHub SMTP verification uses local TLS fixtures. See hostinger-mail.md for the retirement inventory.

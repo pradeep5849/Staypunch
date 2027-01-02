@@ -1,5 +1,9 @@
 # Dependency-based implementation roadmap
 
+## D-016 · Hotel-branded email & source-based communication (Phase 1)
+
+Phase 1 audit, D-016 decision record, J-02 amendment, Channex official documentation alignment, and desktop/mobile email template drafts completed. Paused for owner design approval before Phase 2 implementation (template engine, branding settings, missing event producers, reservation communication badges, and internal OTA alerts).
+
 ## J-02 · Five-mailbox cutover · 2027-01-01
 
 Five internal inbox deliveries confirmed. Release gate remains restricted queue access, authenticated owner verification and duplicate checks. SMS and WhatsApp remain separate.

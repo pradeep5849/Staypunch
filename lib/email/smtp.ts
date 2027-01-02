@@ -105,7 +105,8 @@ export function mailboxProvider(
           !address.safeParse(message.replyTo).success) ||
         (message.brand !== undefined &&
           (/[\r\n]/.test(message.brand) || !message.replyTo)) ||
-        message.text.length > 20000
+        message.text.length > 20000 ||
+        (message.html !== undefined && message.html.length > 64000)
       )
         throw new DeliveryError("INVALID_MESSAGE", true);
       try {
@@ -116,6 +117,7 @@ export function mailboxProvider(
           envelope: { from: sender, to: [message.to] },
           subject: message.subject,
           text: message.text,
+          ...(message.html !== undefined ? { html: message.html } : {}),
           messageId: `<${message.id}@${sender.split("@")[1]}>`,
           disableFileAccess: true,
           disableUrlAccess: true,

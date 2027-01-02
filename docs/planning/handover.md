@@ -1,5 +1,12 @@
 # Codex / Antigravity handover
 
+## D-016 Phase 1 checkpoint (2027-01-02)
+
+- Production email infrastructure from PRs #81–#84 remains untouched and active.
+- Recorded `D-016` and extended `J-02` on `docs/d016-communication-policy`.
+- Created interactive synthetic desktop/mobile preview artifact for hotel-branded and platform email templates (including fallback branding).
+- Next: obtain owner design sign-off, then implement Phase 2 on a separate feature branch with full tests.
+
 ## J-02 · Five-mailbox cutover · 2027-01-01
 
 Keep the sole five-minute shell dispatcher pinned to release-4e02243, mode 0600 cron.env and verified CA. The web and worker flags are enabled. Worker releases are independent of web builds. No other dispatcher. Login, unexpired role, restricted outbox grants, RLS and role separation previously verified. No change to permissions.

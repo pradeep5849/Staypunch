@@ -6,6 +6,8 @@ import {
   type EmailProvider,
 } from "./provider";
 
+import { renderBrandedEmail, type EmailDetailRow } from "./templates";
+
 export { mailboxProvider, mailboxes, type Mailbox };
 export function routedProvider(
   env: Record<string, string | undefined> = process.env,
@@ -57,6 +59,8 @@ const topics = {
   changed: ["bookings", "Reservation updated"],
   cancelled: ["bookings", "Reservation cancelled"],
   pre_arrival: ["bookings", "Your arrival tomorrow"],
+  welcome: ["bookings", "Welcome to your stay"],
+  checkout_invoice: ["billing", "Tax invoice"],
   post_stay: ["bookings", "Thank you for staying with us"],
   receipt: ["billing", "Payment received"],
   refund: ["billing", "Refund completed"],
@@ -103,19 +107,22 @@ export function eventMessage(
     ? "StayPunch360"
     : clean.parse(x.hotel?.replaceAll(".", " "));
   const lines = [brand, title, "Reference: " + x.reference];
+  const rows: EmailDetailRow[] = [["Reference", x.reference]];
   if (!path) {
     address.parse(x.reply);
     if (!x.arrival || !x.departure) throw new Error("Stay dates required");
     lines.push("Arrival: " + x.arrival, "Departure: " + x.departure);
+    rows.push(["Arrival", x.arrival], ["Departure", x.departure]);
     if (topic === "post_stay")
       lines.push(
         "Reply to the hotel to share feedback or opt out of follow-ups.",
       );
   }
-  if (x.date)
-    lines.push(
-      (topic === "renewal" ? "Renewal" : "Invoice due") + " date: " + x.date,
-    );
+  if (x.date) {
+    const label = (topic === "renewal" ? "Renewal" : "Invoice due") + " date";
+    lines.push(label + ": " + x.date);
+    rows.push([label, x.date]);
+  }
   if (x.amount && x.currency) {
     const digits =
       new Intl.NumberFormat("en", {
@@ -123,26 +130,45 @@ export function eventMessage(
         currency: x.currency,
       }).resolvedOptions().maximumFractionDigits ?? 2;
     const amount = x.amount.padStart(digits + 1, "0");
-    lines.push(
-      "Amount: " +
-        x.currency +
-        " " +
-        (digits
-          ? amount.slice(0, -digits) + "." + amount.slice(-digits)
-          : amount),
-    );
+    const formatted =
+      x.currency +
+      " " +
+      (digits
+        ? amount.slice(0, -digits) + "." + amount.slice(-digits)
+        : amount);
+    lines.push("Amount: " + formatted);
+    rows.push(["Amount", formatted]);
   }
+  let cta: { label: string; url: string } | undefined;
   if (path) {
     const url = new URL(path, origin);
     if (internal) url.searchParams.set("q", x.reference);
     lines.push("Sign in to review details: " + url.href);
+    cta = { label: "Sign In to Review Details", url: url.href };
   }
+  const rendered = renderBrandedEmail({
+    kind: path ? (internal ? "platform" : "internal_alert") : "hotel_guest",
+    eyebrow: title,
+    title: !path ? title : `${title} · ${brand}`,
+    intro: !path
+      ? `Thank you for choosing ${brand}. Your reservation summary is below.`
+      : "Sign in to your StayPunch360 workspace to review full details securely.",
+    rows,
+    policyBox:
+      topic === "post_stay"
+        ? "Reply to the hotel to share feedback or opt out of follow-ups."
+        : undefined,
+    cta,
+    includeUnsubscribeNote: topic === "post_stay",
+    ...(!path ? { hotel: { name: brand, email: x.reply! } } : {}),
+  });
   return {
     id,
     mailbox,
     to,
     subject: title + " · " + brand,
     text: lines.join("\n"),
+    html: rendered.html,
     ...(!path ? { brand, replyTo: x.reply } : {}),
   };
 }
@@ -162,6 +188,7 @@ export function accountMessage(
     verification: "/verify-email",
     staff_invitation: "/invite",
   };
+  let cta: { label: string; url: string } | undefined;
   if (mail.kind !== "account_notification") {
     const link = new URL(mail.body);
     if (
@@ -174,11 +201,29 @@ export function accountMessage(
         ).href
     )
       throw new Error("Invalid account URL");
+    const labels: Record<string, string> = {
+      verification: "Verify Email Address",
+      password_reset: "Reset Password",
+      staff_invitation: "Accept Invitation",
+    };
+    cta = { label: labels[mail.kind], url: mail.body };
   }
+  const rendered = renderBrandedEmail({
+    kind: "platform",
+    eyebrow: "Account Security",
+    title: mail.subject,
+    intro:
+      mail.kind === "account_notification"
+        ? mail.body
+        : "Use the button below to complete this single-use action. If you did not request this, you can safely ignore this email.",
+    rows: [],
+    cta,
+  });
   return {
     id: mail.id,
     to: mail.recipient,
     text: mail.body,
+    html: rendered.html,
     subject: mail.subject,
     mailbox: "notifications",
   };

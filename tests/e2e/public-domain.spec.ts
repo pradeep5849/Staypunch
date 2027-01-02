@@ -35,6 +35,12 @@ test("public domain, crawl files and genuine missing pages", async ({
     expect(html.match(/<link rel="canonical" href="[^"]+"/g), p).toEqual([
       '<link rel="canonical" href="' + origin + "/" + p + '"',
     ]);
+    if (p === "") expect(html).toContain('href="/refund-policy"');
+    if (p === "refund-policy") {
+      expect(html).toContain("mailto:billing@staypunch360.com");
+      expect(html).toContain("7–10 working days");
+      expect(html).toContain("Hotel guest bookings");
+    }
     if (p === "contact")
       expect(html).toContain("mailto:support@staypunch360.com");
   }

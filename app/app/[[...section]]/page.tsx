@@ -73,6 +73,8 @@ import {
 import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
 import { MfaSettingsCard } from "../../../components/mfa-settings-card";
 import { EmailBrandingPanel } from "../../../components/email-branding-panel";
+import { OwnerBillingPanel } from "../../../components/owner-billing-panel";
+import { RuthAiChatPanel } from "../../../components/ruth-ai-chat-panel";
 import { CommunicationStatusBadge } from "../../../components/communication-status-badge";
 import { evaluateCommunicationPolicy } from "../../../lib/email/source-policy";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
@@ -2033,38 +2035,44 @@ export default async function Customer({
         </div>
       )}
       {section === "subscription" && (
-        <Panel title="Subscription overview">
-          {subscription ? (
-            <>
-              <Badge tone="teal">{subscription.status}</Badge>
-              <h2>{subscription.name}</h2>
-              <p>
-                {subscription.price_minor === null
-                  ? "Price not announced"
-                  : formatMinorCurrency(
-                      subscription.price_minor,
-                      subscription.currency,
-                      p.locale || "en",
-                    )}
-              </p>
-              <p>
-                Trial end / renewal:{" "}
-                {subscription.renews_at
-                  ? new Date(subscription.renews_at).toISOString().slice(0, 10)
-                  : "Not scheduled"}
-              </p>
-              <p className="muted">
-                A plan assignment does not release unfinished modules. No
-                charges or automatic renewals are processed.
-              </p>
-            </>
-          ) : (
-            <Empty
-              title="No subscription assigned"
-              description="Contact platform support to discuss a plan."
-            />
-          )}
-        </Panel>
+        <>
+          <OwnerBillingPanel propertyId={p.id} />
+          <RuthAiChatPanel propertyId={p.id} />
+          <Panel title="Subscription overview">
+            {subscription ? (
+              <>
+                <Badge tone="teal">{subscription.status}</Badge>
+                <h2>{subscription.name}</h2>
+                <p>
+                  {subscription.price_minor === null
+                    ? "Price not announced"
+                    : formatMinorCurrency(
+                        subscription.price_minor,
+                        subscription.currency,
+                        p.locale || "en",
+                      )}
+                </p>
+                <p>
+                  Trial end / renewal:{" "}
+                  {subscription.renews_at
+                    ? new Date(subscription.renews_at)
+                        .toISOString()
+                        .slice(0, 10)
+                    : "Not scheduled"}
+                </p>
+                <p className="muted">
+                  A plan assignment does not release unfinished modules. No
+                  charges or automatic renewals are processed.
+                </p>
+              </>
+            ) : (
+              <Empty
+                title="No subscription assigned"
+                description="Contact platform support to discuss a plan."
+              />
+            )}
+          </Panel>
+        </>
       )}
       {section === "modules" &&
         (() => {

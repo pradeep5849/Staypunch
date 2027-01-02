@@ -2933,3 +2933,167 @@ button {
   outline: 2px solid var(--teal);
   outline-offset: 3px;
 }
+
+/* StayPunch360 commercial pricing: 3 identical cream cards + horizontal Enterprise banner */
+.sp-pricing-wrap {
+  display: grid;
+  gap: 20px;
+}
+.sp-pricing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.sp-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-pill {
+  border: 1px solid #cad5c4;
+  background: #fafbf8;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sp-pill.active {
+  background: #183c31;
+  color: #fff;
+  border-color: #183c31;
+}
+.sp-three-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.price-card.sp-cream-card {
+  background: #edf2e3;
+  border: 1px solid #b9ce9d;
+  border-radius: 12px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sp-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.sp-card-top h2,
+.sp-card-top h3 {
+  margin: 0;
+  font-size: 22px;
+}
+.sp-rec-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #183c31;
+  color: #fff;
+  white-space: nowrap;
+}
+.sp-card-desc {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 36px;
+}
+.sp-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 20px;
+}
+.price-card.sp-cream-card .sp-price-block strong {
+  margin-top: 0;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.sp-price-unit {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-price-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 14px;
+}
+.sp-card-cta {
+  margin-top: auto;
+  padding-top: 16px;
+}
+.sp-enterprise-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  background: #edf2e3;
+  border: 1px solid #b9ce9d;
+  border-radius: 12px;
+  padding: 24px 28px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sp-enterprise-copy {
+  max-width: 720px;
+}
+.sp-enterprise-copy h3 {
+  margin: 4px 0 6px;
+  font-size: 20px;
+}
+.sp-enterprise-copy p:last-child {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-enterprise-action .button {
+  white-space: nowrap;
+}
+.sp-addons-preview h3 {
+  margin: 8px 0 12px;
+}
+.sp-addons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.sp-addon-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  background: #fafbf8;
+}
+.sp-addon-card p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+@media (max-width: 960px) {
+  .sp-three-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-enterprise-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 640px) {
+  .sp-three-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-enterprise-action,
+  .sp-enterprise-action .button {
+    width: 100%;
+    text-align: center;
+  }
+}

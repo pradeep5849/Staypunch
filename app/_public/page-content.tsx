@@ -10,7 +10,8 @@ import {
   publicModuleDescriptions,
 } from "../../lib/catalogue";
 import { modules } from "../../lib/modules";
-import { publicPlans } from "../../lib/queries";
+import { publicPricingCatalogue } from "../../lib/queries";
+import { PublicPricingClient } from "../../components/public-pricing-client";
 
 const MODULE_GROUPS = Array.from(new Set(modules.map((m) => m.group)));
 function copy(slug: string) {
@@ -204,77 +205,10 @@ export async function PublicPage({ slug }: { slug: string }) {
 
         {slug === "pricing" && (
           <>
-            <div
-              className="pricing-grid plan-picker"
-              role="group"
-              aria-label="Select a plan"
-            >
-              {(
-                (await publicPlans()) ??
-                ["Starter", "Premium", "Enterprise"].map((name) => ({
-                  id: name.toLowerCase(),
-                  name,
-                  price_minor: null,
-                  currency: "INR",
-                  trial_days: null,
-                  features: [],
-                }))
-              ).map((p) => (
-                <article className="price-card featured" key={p.id}>
-                  <input
-                    type="radio"
-                    name="pricing-plan"
-                    value={p.id}
-                    aria-label={p.name}
-                  />
-                  <h2>{p.name}</h2>
-                  <strong>
-                    {p.price_minor === null
-                      ? "Custom quote"
-                      : new Intl.NumberFormat("en-IN", {
-                          style: "currency",
-                          currency: p.currency,
-                        }).format(Number(p.price_minor) / 100)}
-                  </strong>
-                  <p>
-                    {p.price_minor === null
-                      ? "Tailored to your room count and property portfolio"
-                      : "Contact our team for annual or multi-property billing terms"}
-                  </p>
-                  {!p.features.length && (
-                    <ul className="pub-plan-list">
-                      {planSummaries
-                        .find((plan) => plan.name === p.name)
-                        ?.highlights.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                    </ul>
-                  )}
-                  {p.trial_days !== null && (
-                    <p className="small muted">
-                      Includes {p.trial_days}-day onboarding period
-                    </p>
-                  )}
-                  {p.features.length > 0 && (
-                    <ul className="pub-plan-list">
-                      {p.features
-                        .filter(
-                          (f: string) =>
-                            !/(coming soon|upcoming|rollout|planned modules|external (sync|integration) disabled)/i.test(
-                              f,
-                            ),
-                        )
-                        .map((f: string) => (
-                          <li key={f}>{f}</li>
-                        ))}
-                    </ul>
-                  )}
-                  <Link className="button" href="/request-demo">
-                    Discuss this plan ›
-                  </Link>
-                </article>
-              ))}
-            </div>
+            <PublicPricingClient
+              plans={(await publicPricingCatalogue()).plans}
+              addons={(await publicPricingCatalogue()).addons}
+            />
             <div className="pub-info-banner" style={{ marginTop: 28 }}>
               <strong>Simple onboarding:</strong> Register your property account
               with no payment details required, or request a walkthrough to

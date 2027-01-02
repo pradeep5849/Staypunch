@@ -3,14 +3,10 @@ import { PublicHeader, Footer } from "../components/ui";
 import { Preview } from "../components/preview";
 import { LeadForm } from "../components/forms";
 import { PublicIcon } from "../components/public-icons";
-import {
-  coreCapabilities,
-  faqs,
-  propertyTypes,
-  planSummaries,
-} from "../lib/catalogue";
+import { coreCapabilities, faqs, propertyTypes } from "../lib/catalogue";
 import { modules } from "../lib/modules";
-import { publicPlans } from "../lib/queries";
+import { publicPricingCatalogue } from "../lib/queries";
+import { PublicPricingClient } from "../components/public-pricing-client";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +14,7 @@ export const metadata = {
   alternates: { canonical: "https://staypunch360.com/" },
 };
 export default async function Home() {
-  const plans = await publicPlans();
+  const pricingCatalogue = await publicPricingCatalogue();
 
   return (
     <>
@@ -189,43 +185,7 @@ export default async function Home() {
               grow.
             </p>
           </div>
-          <div className="pricing-grid">
-            {planSummaries.map((plan) => {
-              const matched = plans?.find(
-                (p) => p.id === plan.name.toLowerCase(),
-              );
-              const priceLabel =
-                matched?.price_minor != null
-                  ? new Intl.NumberFormat("en-IN", {
-                      style: "currency",
-                      currency: matched.currency,
-                    }).format(Number(matched.price_minor) / 100)
-                  : "Custom quote";
-              return (
-                <article
-                  className={
-                    plan.featured ? "price-card featured" : "price-card"
-                  }
-                  key={plan.name}
-                >
-                  <h3>{plan.name}</h3>
-                  <p>{plan.tagline}</p>
-                  <strong>{priceLabel}</strong>
-                  <ul className="pub-plan-list">
-                    {plan.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <Link
-                    href="/pricing"
-                    className={plan.featured ? "button" : "button outline"}
-                  >
-                    Compare plans ›
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
+          <PublicPricingClient plans={pricingCatalogue.plans} compact />
         </section>
 
         <section className="section faq-section pub-section">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AccountSecurity } from "../../../components/account-security";
 import { S4AdminConnectivityGovernance } from "../../../components/s4-workspace-tools";
+import { SuperAdminBillingSuite } from "../../../components/super-admin-billing";
 import {
   getModuleVisibility,
   getModuleVisibilitySummary,
@@ -410,9 +411,10 @@ export default async function Admin({
       )}
       {section === "plans" && (
         <>
-          <div className="notice">
-            Plan settings do not authorize unfinished modules. Prices are
-            optional and no checkout is implemented.
+          <SuperAdminBillingSuite />
+          <div className="notice" style={{ marginTop: "1rem" }}>
+            Plan settings do not authorize unfinished modules. Live recurring
+            charges remain disabled until commercial gateway approval.
           </div>
           <div className="module-grid">
             {[

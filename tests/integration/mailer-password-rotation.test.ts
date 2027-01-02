@@ -49,7 +49,7 @@ test(
       );
       container = env.PG_TOOLS_CONTAINER;
       assert.ok(/^staypunch-validation-[a-f0-9]+$/.test(container));
-      const oldUrl = new URL(env.EMAIL_DATABASE_URL);
+      const oldUrl = new URL(env.TEST_EMAIL_DATABASE_URL);
       assert.equal(oldUrl.hostname, "127.0.0.1");
       pool = new Pool({ connectionString: env.MIGRATION_DATABASE_URL });
       const owner = await pool.connect();

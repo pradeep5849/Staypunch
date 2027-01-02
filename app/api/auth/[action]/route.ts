@@ -1,3 +1,7 @@
+import {
+  buildNewDeviceEventKey,
+  queueRoutedEvent,
+} from "../../../../lib/email/events";
 import { queueVerification } from "../../../../lib/account";
 import { enqueueEmail, accountLink } from "../../../../lib/email/messages";
 import { randomUUID } from "node:crypto";
@@ -110,10 +114,18 @@ export async function POST(
           return { mfaRequired: true as const, challengeToken };
         }
         const secret = token();
+        const sessionHash = hash(secret);
         await db.query(
           "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",
-          [hash(secret), u.id],
+          [sessionHash, u.id],
         );
+        if (process.env.EMAIL_EVENTS_ENABLED === "true") {
+          await queueRoutedEvent(db, {
+            topic: "new_device_login",
+            eventKey: buildNewDeviceEventKey(u.id, sessionHash.slice(0, 16)),
+            sourceId: u.id,
+          });
+        }
         await audit(db, u.id, "auth.login", "user", u.id);
         return { mfaRequired: false as const, secret };
       });
@@ -253,6 +265,7 @@ export async function POST(
           tokenHash,
         ]);
         const secret = token();
+        const sessionHash = hash(secret);
         const hasMfaVerifiedCol = Boolean(
           (
             await db.query(
@@ -263,13 +276,20 @@ export async function POST(
         if (hasMfaVerifiedCol) {
           await db.query(
             "INSERT INTO sessions(token_hash,user_id,expires_at,mfa_verified_at) VALUES($1,$2,now()+interval '7 days',now())",
-            [hash(secret), userId],
+            [sessionHash, userId],
           );
         } else {
           await db.query(
             "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",
-            [hash(secret), userId],
+            [sessionHash, userId],
           );
+        }
+        if (process.env.EMAIL_EVENTS_ENABLED === "true") {
+          await queueRoutedEvent(db, {
+            topic: "new_device_login",
+            eventKey: buildNewDeviceEventKey(userId, sessionHash.slice(0, 16)),
+            sourceId: userId,
+          });
         }
         await audit(
           db,

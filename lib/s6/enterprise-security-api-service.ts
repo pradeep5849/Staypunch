@@ -1,3 +1,4 @@
+import { buildMfaEventKey, queueRoutedEvent } from "../email/events";
 import {
   createHash,
   createHmac,
@@ -11,7 +12,7 @@ import {
   decryptProviderCredential,
   encryptProviderCredential,
 } from "../s4/credential-vault";
-import { HttpError, type Actor } from "../security";
+import { HttpError, propertyAccess, type Actor } from "../security";
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
@@ -323,6 +324,15 @@ export async function verifyUserTotpMfa(
     )
   ).rows[0];
 
+  if (!factor.verified_at && process.env.EMAIL_EVENTS_ENABLED === "true") {
+    await queueRoutedEvent(db, {
+      topic: "mfa_enabled",
+      eventKey: buildMfaEventKey("mfa_enabled", actor.id, factor.id),
+      sourceId: actor.id,
+      propertyId: input.propertyId,
+    });
+  }
+
   await audit(db, actor.id, "s6.mfa.totp.verify", "property", input.propertyId);
   return {
     verified: true,
@@ -330,6 +340,32 @@ export async function verifyUserTotpMfa(
     factorId: factor.id,
     remainingRecoveryCodes: Number(remaining?.c ?? 0),
   };
+}
+
+export async function disableTotpFactor(
+  db: PoolClient,
+  actor: Actor,
+  propertyId: string,
+  factorId: string,
+) {
+  await propertyAccess(db, actor, propertyId, "modules.use");
+  const removed = await db.query<{ id: string }>(
+    `DELETE FROM auth_factors WHERE id=$1 AND user_id=$2 RETURNING id`,
+    [factorId, actor.id],
+  );
+  if (!removed.rowCount) {
+    throw new HttpError(404, "MFA factor not found");
+  }
+  if (process.env.EMAIL_EVENTS_ENABLED === "true") {
+    await queueRoutedEvent(db, {
+      topic: "mfa_disabled",
+      eventKey: buildMfaEventKey("mfa_disabled", actor.id, factorId),
+      sourceId: actor.id,
+      propertyId,
+    });
+  }
+  await audit(db, actor.id, "s6.mfa.totp.disable", "property", propertyId);
+  return { disabled: true, factorId };
 }
 
 const ssoProviderSchema = z.object({

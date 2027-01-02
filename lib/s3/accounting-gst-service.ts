@@ -1,3 +1,7 @@
+import {
+  buildCheckoutInvoiceEventKey,
+  queueRoutedEvent,
+} from "../email/events";
 import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -1183,6 +1187,22 @@ export async function issueTaxInvoiceOrNote(
       )
     ).rows[0];
     insertedLines.push(row);
+  }
+
+  if (
+    process.env.EMAIL_EVENTS_ENABLED === "true" &&
+    d.documentType === "tax_invoice" &&
+    invoice.reservation_id
+  ) {
+    await queueRoutedEvent(db, {
+      topic: "checkout_invoice",
+      eventKey: buildCheckoutInvoiceEventKey(invoice.id),
+      sourceId: invoice.id,
+      propertyId,
+      extra: {
+        reference: String(invoice.invoice_number ?? invoice.id),
+      },
+    });
   }
 
   await audit(

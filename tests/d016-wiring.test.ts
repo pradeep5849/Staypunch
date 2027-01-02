@@ -41,3 +41,15 @@ test("email-branding API route enforces authentication, same-origin CSRF, RBAC a
   assert.match(route, /email_verified_at/);
   assert.match(route, /await audit\(/);
 });
+
+test("all five remaining D-016 email emitters are wired into application call sites", () => {
+  const sec = readFileSync("lib/s6/enterprise-security-api-service.ts", "utf8");
+  const auth = readFileSync("app/api/auth/[action]/route.ts", "utf8");
+  const acct = readFileSync("lib/s3/accounting-gst-service.ts", "utf8");
+  const events = readFileSync("lib/email/events.ts", "utf8");
+  assert.match(sec, /topic: "mfa_enabled"/);
+  assert.match(sec, /topic: "mfa_disabled"/);
+  assert.match(auth, /topic: "new_device_login"/);
+  assert.match(acct, /topic: "checkout_invoice"/);
+  assert.match(events, /export async function queueDailyDigestForProperty/);
+});

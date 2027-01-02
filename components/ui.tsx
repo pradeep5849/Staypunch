@@ -125,6 +125,7 @@ export async function Footer() {
         <Link href="/register">Register your property</Link>
         <Link href="/login">Customer login</Link>
         <Link href="/privacy-policy">Privacy policy</Link>
+        <Link href="/refund-policy">Refund and Cancellation Policy</Link>
         <Link href="/terms">Terms &amp; conditions</Link>
         <p className="small muted">
           Built for independent hotels, resorts, homestays, and growing groups.

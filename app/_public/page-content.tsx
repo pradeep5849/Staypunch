@@ -324,25 +324,36 @@ export async function PublicPage({ slug }: { slug: string }) {
           </div>
         )}
 
-        {data && !["privacy-policy", "terms"].includes(slug) && (
-          <div className="page-cta">
-            <div>
-              <h2>Ready to simplify daily hospitality operations?</h2>
-              <p className="muted small" style={{ margin: "6px 0 0" }}>
-                Register your property or schedule a personal walkthrough with
-                our team.
-              </p>
-            </div>
-            <div className="pub-cta-actions">
-              <Link href="/register" className="button">
-                Register your property ›
-              </Link>
-              <Link href="/request-demo" className="button outline">
-                Request a demo
-              </Link>
-            </div>
-          </div>
+        {slug === "refund-policy" && (
+          <p className="narrow panel">
+            For cancellation requests, refund enquiries or billing help, email{" "}
+            <a href="mailto:billing@staypunch360.com">
+              billing@staypunch360.com
+            </a>
+            .
+          </p>
         )}
+
+        {data &&
+          !["privacy-policy", "terms", "refund-policy"].includes(slug) && (
+            <div className="page-cta">
+              <div>
+                <h2>Ready to simplify daily hospitality operations?</h2>
+                <p className="muted small" style={{ margin: "6px 0 0" }}>
+                  Register your property or schedule a personal walkthrough with
+                  our team.
+                </p>
+              </div>
+              <div className="pub-cta-actions">
+                <Link href="/register" className="button">
+                  Register your property ›
+                </Link>
+                <Link href="/request-demo" className="button outline">
+                  Request a demo
+                </Link>
+              </div>
+            </div>
+          )}
       </main>
       <Footer />
     </>

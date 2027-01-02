@@ -709,6 +709,39 @@ export const pages: Record<string, PublicPageEntry> = {
       },
     ],
   },
+  "refund-policy": {
+    title: "Refund and Cancellation Policy",
+    eyebrow: "STAYPUNCH360 SOFTWARE SUBSCRIPTIONS",
+    intro:
+      "This policy applies to StayPunch360 software subscriptions purchased by accommodation providers. Hotel guest bookings are covered separately below.",
+    points: [
+      {
+        title: "Cancelling your subscription",
+        description:
+          "You can cancel your StayPunch360 subscription at any time before your next renewal.",
+      },
+      {
+        title: "Subscription fees",
+        description:
+          "Once your paid subscription starts, subscription fees are non-refundable except where required by law or in the case of a verified duplicate payment.",
+      },
+      {
+        title: "Duplicate payments",
+        description:
+          "If you paid twice for the same subscription charge, the duplicate payment is eligible for a full refund after verification.",
+      },
+      {
+        title: "Approved refunds",
+        description:
+          "We process approved refunds within 7–10 working days of approval and return the funds to the original payment method.",
+      },
+      {
+        title: "Hotel guest bookings",
+        description:
+          "StayPunch360 does not collect guest booking payments. The respective hotel’s cancellation and refund policy governs your reservation. Please contact the hotel or the booking platform you used for help.",
+      },
+    ],
+  },
   terms: {
     title: "Clear terms for working with StayPunch360.",
     eyebrow: "TERMS & CONDITIONS",

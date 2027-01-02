@@ -1,5 +1,11 @@
 # Dependency-based implementation roadmap
 
+## StayPunch360 Payments — Phased Rollout · 2027-01-02
+
+- **Phase 1 — BYOPG Cashfree (sandbox-ready, live gated D-012):** Real Cashfree PG API adapter, AES-256-GCM encrypted per-property credentials, plug-and-play **Verify & Connect** UI in Settings, guided webhook/domain setup, orders, payment links, refunds, settlement reconciliation, and idempotent webhooks. **Next gate:** owner sandbox credentials for live Cashfree sandbox verification + production migration approval for `20270102140000_payments_byopg_cashfree.sql`.
+- **Phase 2 — Embedded Payments Partner (architecture prepared):** `EmbeddedPartnerOnboardingDriver` contract and `property_payment_gateways` columns ready (`integration_mode='embedded_partner'`, `partner_merchant_id`, `partner_kyc_status`) so embedded onboarding activates cleanly after Cashfree partnership approval **without redeveloping Phase 1**. BYOPG stays permanently supported.
+- **Separate Track — StayPunch360 SaaS Subscriptions:** Isolated `CashfreeSaasSubscriptionClient` (`CASHFREE_SAAS_*`) with `saas_subscription_invoices` gateway columns, independent of hotel guest payment processing.
+
 ## Revised 39-module readiness (Development vs. External Activation) · 2027-01-02
 
 Separating internal development readiness from certification, credentials, commercial activation, and live connectivity:

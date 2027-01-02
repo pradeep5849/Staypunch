@@ -1,5 +1,10 @@
 # Testing register
 
+## StayPunch360 Payments · Cashfree BYOPG (Phase 1) · 2027-01-02
+
+- **Automated unit & contract suite (`tests/cashfree-byopg.test.ts`):** Verifies Cashfree BYOPG & Phase 2 Embedded Partner header modes, non-destructive credential verification probe (`200`/`404` valid vs `401`/`403` invalid vs timeout), minor-unit conversion, order creation with `order_meta.notify_url`, payment link creation/fetch/cancel, refund mapping, settlement parsing, `Base64(HMAC_SHA256(timestamp + rawBody, secret))` webhook verification (valid/tampered/wrong-secret), `maskAppId`, and isolated SaaS subscription client signature/header checks.
+- **Live Cashfree sandbox verification:** **Awaiting owner Cashfree sandbox App ID & Secret Key** (never committed or logged). Production activation remains gated behind `ALLOW_LIVE_PAYMENT_GATEWAYS=true` (D-012). Migration `20270102140000_payments_byopg_cashfree.sql` is not yet applied to production.
+
 ## Reclassified 39-module readiness (evidence-verified) · 2027-01-02
 
 Verified against `docs/planning/channex-submission.md` and `docs/planning/testing-register.md` Section 1–14 evidence:

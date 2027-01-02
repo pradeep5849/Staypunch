@@ -73,6 +73,7 @@ import {
 import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
 import { MfaSettingsCard } from "../../../components/mfa-settings-card";
 import { EmailBrandingPanel } from "../../../components/email-branding-panel";
+import { PaymentGatewaySettings } from "../../../components/payment-gateway-settings";
 import { CommunicationStatusBadge } from "../../../components/communication-status-badge";
 import { evaluateCommunicationPolicy } from "../../../lib/email/source-policy";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
@@ -2682,6 +2683,7 @@ export default async function Customer({
             }}
             sendingEnabled={process.env.EMAIL_SENDING_ENABLED === "true"}
           />
+          <PaymentGatewaySettings propertyId={p.id} />
         </div>
       )}
     </Workspace>

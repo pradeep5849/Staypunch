@@ -63,3 +63,31 @@ export function buildDailyDigestEventKey(
 ) {
   return `daily_digest:${propertyId}:${businessDateIso}`;
 }
+
+export async function queueDailyDigestForProperty(
+  db: PoolClient,
+  propertyId: string,
+  businessDateIso: string,
+): Promise<boolean> {
+  const counts = (
+    await db.query<{ arrivals: string; departures: string }>(
+      `SELECT
+         count(*) FILTER (WHERE check_in_date = $2::date AND status IN ('confirmed','in_house'))::text AS arrivals,
+         count(*) FILTER (WHERE check_out_date = $2::date AND status IN ('in_house','checked_out'))::text AS departures
+       FROM public.reservations
+       WHERE property_id = $1`,
+      [propertyId, businessDateIso],
+    )
+  ).rows[0];
+  return queueRoutedEvent(db, {
+    topic: "daily_digest",
+    eventKey: buildDailyDigestEventKey(propertyId, businessDateIso),
+    sourceId: propertyId,
+    propertyId,
+    extra: {
+      date: businessDateIso,
+      arrivalsCount: counts?.arrivals ?? "0",
+      departuresCount: counts?.departures ?? "0",
+    },
+  });
+}

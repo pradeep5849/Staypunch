@@ -1,6 +1,14 @@
 # Testing register
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+127 unit tests passed locally, including five-account TLS, legacy credential rejection and registration/MFA guards. Type checking passed. Hostinger authenticated all five logins. A token-free internal probe per identity through the deployed SMTP provider returned five acceptances. Read-only IMAP counts for unique subjects went from 0/0/0/0/0 to 1/1/1/1/1 in the demo inbox. This bypassed the queue and does not establish external deliverability.
+
+Direct and pooled login previously returned 28P01 with verified TLS. After reported reconciliation the private readiness check and [GitHub read-only check](https://github.com/pradeep5849/Staypunch/actions/runs/53182344257) still failed authentication. One Dec 30 verification queued with zero attempts.
+
+On 2027-01-02 (UTC), [PR #84](https://github.com/pradeep5849/Staypunch/pull/84) (`41af792`) added the protected `stay_mailer` rotation script and workflow sharing the `staypunch360-production-database` concurrency group. [Rotation run 53238434138](https://github.com/pradeep5849/Staypunch/actions/runs/53238434138) succeeded in 29s: `stay_mailer` password rotation committed with grants and role attributes retained, and a fresh connection verified with no other role or application record changed. Immediately after, [read-only session pooler check 53238517882](https://github.com/pradeep5849/Staypunch/actions/runs/53238517882) passed in 27s (`mode: password_derived`, `role: stay_mailer`, `outboxByStatus: { queued: 1, sent: 1 }`, `readyQueued: 1`, `attemptedCount: 1`). Hostinger hPanel verification (`--check-database`, `--verify-mailboxes`), live cron dispatch, and the fresh Farmers Son Resort owner verification email still require owner-side Hostinger/account access.
+
+## J-02 · Historical Hostinger email review
 
 Four focused cron checks passed. Separate CLI processes verified idle exit, overlap exclusion, failed authentication without consuming an attempt, temporary rejection, retry with a stable Message-ID and one local TLS acceptance. The wrapper rejected mode 0644 and the disabled command exited without connections.
 

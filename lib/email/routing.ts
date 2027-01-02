@@ -1,35 +1,12 @@
 import { z } from "zod";
-import { smtpProvider } from "./smtp";
+import { mailboxProvider, mailboxes, type Mailbox } from "./smtp";
 import {
   DeliveryError,
   type DeliveryMessage,
   type EmailProvider,
 } from "./provider";
 
-export const mailboxes = [
-  "demo",
-  "support",
-  "notifications",
-  "bookings",
-  "billing",
-] as const;
-export type Mailbox = (typeof mailboxes)[number];
-export function mailboxProvider(
-  box: Mailbox,
-  env: Record<string, string | undefined> = process.env,
-  ca?: string,
-) {
-  const identity = box + "@staypunch360.com";
-  return smtpProvider(
-    {
-      ...env,
-      SMTP_USER: identity,
-      SMTP_FROM: identity,
-      SMTP_PASSWORD: env["SMTP_" + box.toUpperCase() + "_PASSWORD"],
-    },
-    ca,
-  );
-}
+export { mailboxProvider, mailboxes, type Mailbox };
 export function routedProvider(
   env: Record<string, string | undefined> = process.env,
   ca?: string,

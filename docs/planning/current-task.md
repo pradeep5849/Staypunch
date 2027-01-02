@@ -1,6 +1,10 @@
 # Current task — agent entry point
 
-## J-02 · Hostinger email review
+## J-02 · Five-mailbox cutover · 2027-01-01
+
+Five-mailbox retirement. Preserve the private Hostinger cron and outbox. Database authentication remains blocked. See the testing register and handover.
+
+## J-02 · Historical Hostinger email review
 
 One bounded Hostinger cron replaces the web timer and manual GitHub dispatcher. Production scheduling and sending remain off pending review.
 

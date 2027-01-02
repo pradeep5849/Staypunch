@@ -1,5 +1,14 @@
 # Dependency-based implementation roadmap
 
+## Revised 39-module readiness (Development vs. External Activation) · 2027-01-02
+
+Separating internal development readiness from certification, credentials, commercial activation, and live connectivity:
+
+- **Development Complete — Purely Internal (25 / 39):** Dashboard, Property Setup, Staff & Roles, Reports & Analytics, PMS & Front Desk, Central Reservations, Group Bookings, Guest CRM, Inventory Management, Revenue Management, Rate Management, Dynamic Pricing, Housekeeping, Maintenance, Restaurant POS, Resort Activities, Events & Banquets, QR Guest Services, Accounting & GST, Corporate Ledger, Loyalty & Promotions, Marketing & Reviews, Multi-property, Security & Audit, Settings.
+- **Development Complete — Real Remote Sandbox Verified (2 / 39):** **Channel Manager**, **OTA Mapping** _(Channex staging verified: property/room/rate mapping, 500-day availability & restrictions Sections 1–10 with 1,000 room-days / 2,000 plan-days matched, booking revisions/mod/cancel/ACKs, signed staging webhook; Certification: Pending; Commercial activation: Deferred by owner; Live production connectivity: Awaiting activation)_.
+- **Development Complete — Local Mock/Sandbox Verified, No Live Provider Yet (12 / 39):** Booking Engine _(pay-at-property & sandbox checkout operational)_, Rate Shopping _(manual snapshots operational)_, Google Hotel Ads, GDS & Wholesalers, Payments & Refunds _(folios, manual cash/bank payments, receipts, invoices & refunds operational)_, OTA Reconciliation _(manual reconciliation operational)_, WhatsApp & Messaging _(consent ledger & templates operational)_, WhatsApp Automation, AI & Automation _(human-in-the-loop drafting operational)_, AI Chatbot _(FAQ concierge operational)_, Integrations & API _(API keys/webhooks/SSO ready)_, Subscription Billing _(plans & SaaS invoices operational)_.
+- **Unfinished Development:** **0 / 39**.
+
 ## 39-module status reconciliation · 2027-01-02
 
 - **Complete (11):** Dashboard, Property Setup, Staff & Roles, Guest CRM, Inventory Management, Rate Management, Housekeeping, Maintenance, Resort Activities, Events & Banquets, Multi-property.

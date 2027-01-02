@@ -1,5 +1,10 @@
 # Codex / Antigravity handover
 
+## Reclassified readiness checkpoint (2027-01-02)
+
+- Separated **Development Readiness** (`39/39 Complete`) from **Sandbox Integration** (`2` real Channex staging verified, `12` local mock verified), **Certification** (`Pending` for Channex/OTAs/PSPs), and **Commercial Activation** (`Deferred by owner`).
+- No paid services, live OTAs, or unapproved migrations activated.
+
 ## 39-module reconciliation checkpoint (2027-01-02)
 
 - All internally achievable code across 39 modules is built (`0` Pending unbuilt). 14 external integrations remain safely fail-closed.

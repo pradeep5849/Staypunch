@@ -645,10 +645,9 @@ test("cron exits idle, skips overlap and resumes a delayed SMTP retry in a fresh
       let body = "";
       stream.on("data", (chunk) => (body += chunk));
       stream.on("end", () => {
-        assert.ok(
-          ["demo@staypunch360.com", "cron@example.test"].includes(
-            session.envelope.rcptTo[0].address,
-          ),
+        assert.equal(
+          session.envelope.rcptTo[0].address,
+          "demo@staypunch360.com",
         );
         assert.match(body, /From: StayPunch360 <demo@staypunch360.com>/);
         ids.push(body.match(/Message-ID: <([^>]+)>/)![1]);
@@ -692,7 +691,7 @@ test("cron exits idle, skips overlap and resumes a delayed SMTP retry in a fresh
   }
   assert.equal(logins, 0);
   await owner.query(
-    "BEGIN; SET LOCAL app.mail_events='on'; INSERT INTO leads(kind,name,email) VALUES('demo','Cron Test','cron@example.test'); COMMIT",
+    "BEGIN; SET LOCAL app.mail_events='on'; INSERT INTO leads(kind,name,email) VALUES('demo','Cron Test','cron@example.test'); DELETE FROM email_outbox WHERE subject='enquiry_ack'; COMMIT",
   );
   const row = async () =>
     (

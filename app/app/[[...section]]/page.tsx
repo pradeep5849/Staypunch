@@ -2039,37 +2039,39 @@ export default async function Customer({
           <OwnerBillingPanel propertyId={p.id} />
           <RuthAiChatPanel propertyId={p.id} />
           <Panel title="Subscription overview">
-          {subscription ? (
-            <>
-              <Badge tone="teal">{subscription.status}</Badge>
-              <h2>{subscription.name}</h2>
-              <p>
-                {subscription.price_minor === null
-                  ? "Price not announced"
-                  : formatMinorCurrency(
-                      subscription.price_minor,
-                      subscription.currency,
-                      p.locale || "en",
-                    )}
-              </p>
-              <p>
-                Trial end / renewal:{" "}
-                {subscription.renews_at
-                  ? new Date(subscription.renews_at).toISOString().slice(0, 10)
-                  : "Not scheduled"}
-              </p>
-              <p className="muted">
-                A plan assignment does not release unfinished modules. No
-                charges or automatic renewals are processed.
-              </p>
-            </>
-          ) : (
-            <Empty
-              title="No subscription assigned"
-              description="Contact platform support to discuss a plan."
-            />
-          )}
-        </Panel>
+            {subscription ? (
+              <>
+                <Badge tone="teal">{subscription.status}</Badge>
+                <h2>{subscription.name}</h2>
+                <p>
+                  {subscription.price_minor === null
+                    ? "Price not announced"
+                    : formatMinorCurrency(
+                        subscription.price_minor,
+                        subscription.currency,
+                        p.locale || "en",
+                      )}
+                </p>
+                <p>
+                  Trial end / renewal:{" "}
+                  {subscription.renews_at
+                    ? new Date(subscription.renews_at)
+                        .toISOString()
+                        .slice(0, 10)
+                    : "Not scheduled"}
+                </p>
+                <p className="muted">
+                  A plan assignment does not release unfinished modules. No
+                  charges or automatic renewals are processed.
+                </p>
+              </>
+            ) : (
+              <Empty
+                title="No subscription assigned"
+                description="Contact platform support to discuss a plan."
+              />
+            )}
+          </Panel>
         </>
       )}
       {section === "modules" &&

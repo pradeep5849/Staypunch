@@ -899,7 +899,7 @@ details[open] summary {
   overflow-y: auto;
   width: 235px;
   flex-shrink: 0;
-  padding: 30px 18px 20px;
+  padding: 18px 14px 16px;
   background: #fff;
   border-right: 1px solid var(--line);
   display: flex;
@@ -1013,12 +1013,12 @@ details[open] summary {
 }
 .workspace-header {
   background: #fff;
-  height: 76px;
+  height: 56px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 35px;
+  padding: 0 24px;
   font-size: 11px;
 }
 .breadcrumb {
@@ -1041,21 +1041,21 @@ details[open] summary {
   font-size: 10px;
 }
 .workspace-main {
-  padding: 35px;
+  padding: 20px 24px;
   max-width: 1700px;
   width: 100%;
   margin: 0 auto;
   flex: 1;
 }
 .workspace-main .page-title h1 {
-  font-size: 30px;
-  letter-spacing: -1px;
+  font-size: 24px;
+  letter-spacing: -0.5px;
 }
 .workspace-main .page-title .eyebrow {
-  font-size: 8px;
+  font-size: 9px;
 }
 .workspace-main .page-title {
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 .dashboard-title {
   display: flex;

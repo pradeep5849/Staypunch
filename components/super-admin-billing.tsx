@@ -400,6 +400,30 @@ export function SuperAdminBillingSuite() {
           </button>
         </form>
       </div>
+
+      {/* Ruth AI Credit & Spend-Protection Configuration */}
+      <div
+        style={{
+          marginTop: "1.25rem",
+          padding: "0.9rem",
+          borderRadius: "8px",
+          border: "1px solid #b9ce9d",
+          background: "#edf2e3",
+        }}
+      >
+        <h4 style={{ marginTop: 0 }}>Ruth AI Credit Configuration</h4>
+        <p style={{ fontSize: "0.84rem", margin: 0 }}>
+          Text-only internal operational assistant available across Starter,
+          Professional, Premium, and Enterprise. Complimentary monthly credits,
+          add-on pack prices, pilot unlimited grants, emergency spending caps,
+          and staff/property/platform rate limits are stored in{" "}
+          <code>ruth_ai_plan_allowances</code> &amp;{" "}
+          <code>ruth_ai_credit_wallets</code>. Customer credits remain strictly
+          separate from internal provider token costs (
+          <code>ruth_ai_provider_usage</code>). Unapproved allowances default to{" "}
+          <strong>0 (unpublished)</strong>.
+        </p>
+      </div>
     </section>
   );
 }

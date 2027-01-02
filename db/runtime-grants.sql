@@ -60,6 +60,11 @@ GRANT SELECT ON plan_room_slabs,plan_price_history,billing_addons,billing_coupon
 GRANT SELECT,INSERT,UPDATE ON property_addons,subscription_orders,coupon_redemptions TO stay_app;
 GRANT INSERT,UPDATE ON plan_room_slabs,billing_addons,billing_coupons,enterprise_quotes,provider_cost_entries TO stay_app;
 GRANT INSERT ON plan_price_history,billing_audit_events TO stay_app;
+GRANT SELECT ON ruth_ai_plan_allowances,ruth_ai_provider_usage TO stay_app;
+GRANT SELECT,INSERT,UPDATE ON ruth_ai_credit_wallets TO stay_app;
+GRANT SELECT,INSERT ON ruth_ai_credit_ledger,ruth_ai_provider_usage TO stay_app;
+GRANT INSERT,UPDATE ON ruth_ai_plan_allowances TO stay_app;
+GRANT USAGE,SELECT ON SEQUENCE ruth_ai_credit_ledger_id_seq,ruth_ai_provider_usage_id_seq,billing_audit_events_id_seq,plan_price_history_id_seq,coupon_redemptions_id_seq TO stay_app;
 GRANT DELETE ON staff_invitations TO stay_app;
 GRANT INSERT ON plans TO stay_app;
 GRANT DELETE ON sessions,auth_tokens,auth_factors,auth_challenges,recovery_codes,amenities,brands,buildings,floors,property_images,inventory_units,inventory_unit_links,ota_room_mappings,rate_rules,rate_restrictions,package_components,ota_rate_mappings,guest_notes,registration_card_templates,promo_codes,reservation_guests,waitlist_entries,report_definitions,channel_room_mappings,channel_rate_mappings,channel_commercial_rules,local_demand_events,dynamic_pricing_rules,guest_message_templates,guest_journeys,property_knowledge_base,contracted_partner_rates,property_website_pages,ota_content_localizations,pos_tables,concierge_itinerary_items,custom_rbac_roles TO stay_app;

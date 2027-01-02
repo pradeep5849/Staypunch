@@ -342,13 +342,14 @@ export const MODULE_ENTITLEMENT_MATRIX: readonly ModuleEntitlementEntry[] =
     },
     {
       moduleId: "ai-automation",
-      moduleName: "AI & Automation",
+      moduleName: "Ruth AI",
       group: "Growth",
-      minPlan: "premium",
-      allocationSource: "proposed_for_approval",
-      addonCode: "ai-automation",
+      minPlan: "starter",
+      allocationSource: "explicit_owner_scope",
+      addonCode: "ruth-ai-credits",
       requiresExternalActivation: true,
-      notes: "Proposed: Add-on / Premium+; external LLM requires approval.",
+      notes:
+        "Ruth AI text-only operational assistant inside authenticated app chat. Available across all plans with configurable monthly credit allowance and add-on packs. No voice, WhatsApp, public/guest chatbot, or web browsing.",
     },
     {
       moduleId: "ai-chatbot",
@@ -358,7 +359,8 @@ export const MODULE_ENTITLEMENT_MATRIX: readonly ModuleEntitlementEntry[] =
       allocationSource: "proposed_for_approval",
       addonCode: "ai-chatbot",
       requiresExternalActivation: true,
-      notes: "Proposed: Add-on / Premium+; external LLM requires approval.",
+      notes:
+        "Separate guest-facing chatbot module (not part of Ruth AI operational assistant; deferred pending approval).",
     },
     {
       moduleId: "loyalty-promotions",

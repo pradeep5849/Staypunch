@@ -300,3 +300,27 @@ test("printable SaaS invoice escapes HTML and displays coupon & GST totals", () 
   assert.ok(html.includes("SP360-2027-ABC123"));
   assert.ok(html.includes("StayPunch360 Tax Invoice"));
 });
+
+test("Ruth AI is available across all 4 plans and enforces text-only hotel scope", async () => {
+  const { classifyRuthAiPrompt } = await import("../lib/billing/ruth-ai");
+  for (const plan of ["starter", "professional", "premium", "enterprise"]) {
+    assert.equal(planIncludesModule(plan, "ai-automation"), true);
+  }
+  assert.equal(
+    classifyRuthAiPrompt("Show occupancy and room rates for next weekend")
+      .allowed,
+    true,
+  );
+  assert.equal(
+    classifyRuthAiPrompt("Tell me a joke about cricket").allowed,
+    false,
+  );
+  assert.equal(
+    classifyRuthAiPrompt("Send a WhatsApp voice call to guests").allowed,
+    false,
+  );
+  assert.equal(
+    classifyRuthAiPrompt("Search Google for weather tomorrow").allowed,
+    false,
+  );
+});

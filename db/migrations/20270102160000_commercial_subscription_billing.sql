@@ -358,12 +358,84 @@ INSERT INTO billing_addons(code, name, description, module_id, charge_type, bill
   ('additional-property',  'Additional Property',        'Add another managed property under your organization.',                  'multi-property',       'recurring', 'monthly', NULL, '{starter,professional,premium}', '{enterprise}',         false, 'draft', 15),
   ('usage-credits',        'Additional Usage Credits',   'Prepaid usage pack for messaging or external services.',                 NULL,                   'usage',     'one_time',NULL, '{starter,professional,premium,enterprise}', '{}',        false, 'draft', 16),
   ('custom-integrations',  'Custom Integrations',        'Tailored API, ERP, or third-party connector engineering.',               'integrations-api',     'one_time',  'one_time',NULL, '{professional,premium,enterprise}', '{}',              false, 'draft', 17),
-  ('migration-onboarding', 'Data Migration & Onboarding','Assisted data import, room mapping, and staff training.',              NULL,                   'one_time',  'one_time',NULL, '{starter,professional,premium,enterprise}', '{}',        false, 'draft', 18)
+  ('migration-onboarding', 'Data Migration & Onboarding','Assisted data import, room mapping, and staff training.',              NULL,                   'one_time',  'one_time',NULL, '{starter,professional,premium,enterprise}', '{}',        false, 'draft', 18),
+  ('ruth-ai-credits',      'Ruth AI Credit Pack',        'Additional text-only Ruth AI operational credits (in-app chat only).', 'ai-automation',        'usage',     'one_time',NULL, '{starter,professional,premium,enterprise}', '{}',        false, 'draft', 19)
 ON CONFLICT (code) DO NOTHING;
 
--- 16. Strict tenant RLS on property-scoped billing tables.
+-- 16. Ruth AI Commercial Credit & Spend-Protection Tables (zero hardcoded prices or allowances).
+CREATE TABLE IF NOT EXISTS ruth_ai_plan_allowances(
+  plan_id text PRIMARY KEY REFERENCES plans(id) ON DELETE CASCADE,
+  monthly_complimentary_credits int NOT NULL DEFAULT 0 CHECK (monthly_complimentary_credits >= 0),
+  credit_validity_days int NOT NULL DEFAULT 30 CHECK (credit_validity_days BETWEEN 1 AND 365),
+  rollover_enabled boolean NOT NULL DEFAULT false,
+  staff_rate_limit_per_min int NOT NULL DEFAULT 10 CHECK (staff_rate_limit_per_min >= 1),
+  property_rate_limit_per_hour int NOT NULL DEFAULT 100 CHECK (property_rate_limit_per_hour >= 1),
+  platform_rate_limit_per_hour int NOT NULL DEFAULT 2000 CHECK (platform_rate_limit_per_hour >= 1),
+  is_enabled boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO ruth_ai_plan_allowances(plan_id) VALUES
+  ('starter'),('professional'),('premium'),('enterprise')
+ON CONFLICT (plan_id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS ruth_ai_credit_wallets(
+  property_id uuid PRIMARY KEY REFERENCES properties(id) ON DELETE CASCADE,
+  complimentary_credits int NOT NULL DEFAULT 0 CHECK (complimentary_credits >= 0),
+  purchased_credits int NOT NULL DEFAULT 0 CHECK (purchased_credits >= 0),
+  pilot_unlimited boolean NOT NULL DEFAULT false,
+  emergency_spend_cap_minor bigint NOT NULL DEFAULT 0 CHECK (emergency_spend_cap_minor >= 0),
+  monthly_provider_spend_minor bigint NOT NULL DEFAULT 0 CHECK (monthly_provider_spend_minor >= 0),
+  cycle_resets_at timestamptz,
+  is_ai_enabled boolean NOT NULL DEFAULT true,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TRIGGER ruth_ai_credit_wallets_touch
+  BEFORE UPDATE ON ruth_ai_credit_wallets
+  FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
+
+CREATE TABLE IF NOT EXISTS ruth_ai_credit_ledger(
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  property_id uuid NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+  actor_id uuid REFERENCES users(id),
+  operation_source text NOT NULL DEFAULT 'ruth_ai' CHECK (operation_source IN ('manual','ruth_ai','system')),
+  entry_type text NOT NULL CHECK (entry_type IN ('grant_monthly','purchase_pack','consume','refund_failed_op','expire','pilot_grant','admin_adjustment')),
+  credits_delta int NOT NULL,
+  bucket text NOT NULL CHECK (bucket IN ('complimentary','purchased','pilot')),
+  request_id text,
+  notes text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(property_id, request_id)
+);
+CREATE INDEX IF NOT EXISTS ruth_ai_credit_ledger_prop_idx
+  ON ruth_ai_credit_ledger(property_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS ruth_ai_provider_usage(
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  property_id uuid REFERENCES properties(id) ON DELETE SET NULL,
+  actor_id uuid REFERENCES users(id),
+  operation_source text NOT NULL DEFAULT 'ruth_ai' CHECK (operation_source IN ('manual','ruth_ai')),
+  provider_name text NOT NULL,
+  model_name text NOT NULL,
+  input_tokens int NOT NULL DEFAULT 0 CHECK (input_tokens >= 0),
+  output_tokens int NOT NULL DEFAULT 0 CHECK (output_tokens >= 0),
+  estimated_cost_minor bigint NOT NULL DEFAULT 0 CHECK (estimated_cost_minor >= 0),
+  currency text NOT NULL DEFAULT 'INR' CHECK (length(currency) = 3),
+  status text NOT NULL CHECK (status IN ('succeeded','failed','blocked_scope','blocked_limit')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Append-only guard for ruth_ai_credit_ledger & billing_audit_events.
+CREATE OR REPLACE FUNCTION public.prevent_ruth_ledger_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'Ruth AI credit ledger is append-only';
+END $$;
+CREATE TRIGGER ruth_ai_credit_ledger_append_only
+  BEFORE UPDATE OR DELETE ON ruth_ai_credit_ledger
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_ruth_ledger_mutation();
+
+-- 17. Strict tenant RLS on property-scoped billing & Ruth AI tables.
 DO $$ DECLARE t text; BEGIN
-  FOREACH t IN ARRAY ARRAY['property_addons','subscription_orders','coupon_redemptions'] LOOP
+  FOREACH t IN ARRAY ARRAY['property_addons','subscription_orders','coupon_redemptions','ruth_ai_credit_wallets','ruth_ai_credit_ledger'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format(
       'CREATE POLICY tenant_read ON public.%I FOR SELECT USING(stay_private.is_platform_admin() OR stay_private.has_property_access(property_id))',
@@ -374,10 +446,16 @@ DO $$ DECLARE t text; BEGIN
       t
     );
   END LOOP;
+  -- ruth_ai_provider_usage is Super Admin only (internal provider cost separation).
+  ALTER TABLE public.ruth_ai_provider_usage ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY admin_only_read ON public.ruth_ai_provider_usage FOR SELECT USING (stay_private.is_platform_admin());
+  CREATE POLICY admin_only_write ON public.ruth_ai_provider_usage FOR ALL USING (stay_private.is_platform_admin()) WITH CHECK (stay_private.is_platform_admin());
 END $$;
 
--- 17. Least-privilege runtime grants for stay_app.
-GRANT SELECT ON plan_room_slabs, plan_price_history, billing_addons, billing_coupons, enterprise_quotes, provider_cost_entries, billing_audit_events TO stay_app;
-GRANT SELECT, INSERT, UPDATE ON property_addons, subscription_orders, coupon_redemptions TO stay_app;
-GRANT INSERT, UPDATE ON plan_room_slabs, billing_addons, billing_coupons, enterprise_quotes, provider_cost_entries TO stay_app;
+-- 18. Least-privilege runtime grants for stay_app.
+GRANT SELECT ON plan_room_slabs, plan_price_history, billing_addons, billing_coupons, enterprise_quotes, provider_cost_entries, billing_audit_events, ruth_ai_plan_allowances, ruth_ai_provider_usage TO stay_app;
+GRANT SELECT, INSERT, UPDATE ON property_addons, subscription_orders, coupon_redemptions, ruth_ai_credit_wallets TO stay_app;
+GRANT SELECT, INSERT ON ruth_ai_credit_ledger, ruth_ai_provider_usage TO stay_app;
+GRANT INSERT, UPDATE ON plan_room_slabs, billing_addons, billing_coupons, enterprise_quotes, provider_cost_entries, ruth_ai_plan_allowances TO stay_app;
 GRANT INSERT ON plan_price_history, billing_audit_events TO stay_app;
+GRANT USAGE, SELECT ON SEQUENCE ruth_ai_credit_ledger_id_seq, ruth_ai_provider_usage_id_seq, billing_audit_events_id_seq, plan_price_history_id_seq, coupon_redemptions_id_seq TO stay_app;

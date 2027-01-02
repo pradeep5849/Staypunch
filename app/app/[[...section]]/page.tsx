@@ -74,6 +74,7 @@ import { S7StaffManagementTools } from "../../../components/s7-staff-tools";
 import { MfaSettingsCard } from "../../../components/mfa-settings-card";
 import { EmailBrandingPanel } from "../../../components/email-branding-panel";
 import { OwnerBillingPanel } from "../../../components/owner-billing-panel";
+import { RuthAiChatPanel } from "../../../components/ruth-ai-chat-panel";
 import { CommunicationStatusBadge } from "../../../components/communication-status-badge";
 import { evaluateCommunicationPolicy } from "../../../lib/email/source-policy";
 import { getArApAgingSummary } from "../../../lib/s3/accounting-gst-service";
@@ -2036,6 +2037,7 @@ export default async function Customer({
       {section === "subscription" && (
         <>
           <OwnerBillingPanel propertyId={p.id} />
+          <RuthAiChatPanel propertyId={p.id} />
           <Panel title="Subscription overview">
           {subscription ? (
             <>

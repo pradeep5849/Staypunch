@@ -14,6 +14,9 @@ import { publicPlans } from "../lib/queries";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/" },
+};
 export default async function Home() {
   const plans = await publicPlans();
 

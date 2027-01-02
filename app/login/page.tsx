@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { actor } from "../../lib/security";
 
 export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/login" },
   title: "Log in | StayPunch360",
   description:
     "Access reservations, room availability and daily tasks for your property.",

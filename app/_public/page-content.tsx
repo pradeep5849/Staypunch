@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { origin } from "../../lib/public-routes";
 import Link from "next/link";
 import { PublicHeader, Footer, PageTitle } from "../../components/ui";
 import { LeadForm } from "../../components/forms";
@@ -11,8 +11,6 @@ import {
 } from "../../lib/catalogue";
 import { modules } from "../../lib/modules";
 import { publicPlans } from "../../lib/queries";
-
-export const dynamic = "force-dynamic";
 
 const MODULE_GROUPS = Array.from(new Set(modules.map((m) => m.group)));
 function copy(slug: string) {
@@ -45,12 +43,7 @@ function copy(slug: string) {
 
   return { title, intro };
 }
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+export function publicMetadata(slug: string) {
   const { intro } = copy(slug);
   return {
     title:
@@ -64,43 +57,11 @@ export async function generateMetadata({
         }[slug] ??
         "Hotel management") + " | StayPunch360",
     description: intro,
+    alternates: { canonical: origin + "/" + slug },
   };
 }
-export default async function PublicPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  if (slug === "blog") {
-    redirect("/about");
-  }
+export async function PublicPage({ slug }: { slug: string }) {
   const data = Object.hasOwn(pages, slug) ? pages[slug] : undefined;
-  if (
-    !data &&
-    ![
-      "faq",
-      "pricing",
-      "contact",
-      "request-demo",
-      "free-trial",
-      "about-us",
-      "contact-us",
-      "terms-and-conditions",
-    ].includes(slug)
-  )
-    notFound();
-
-  if (["about-us", "contact-us", "terms-and-conditions"].includes(slug)) {
-    redirect(
-      "/" +
-        {
-          "about-us": "about",
-          "contact-us": "contact",
-          "terms-and-conditions": "terms",
-        }[slug],
-    );
-  }
 
   const { title, intro } = copy(slug);
   return (
@@ -343,7 +304,22 @@ export default async function PublicPage({
                 <LeadForm kind="trial" />
               </>
             ) : (
-              <LeadForm kind={slug === "contact" ? "contact" : "demo"} />
+              <>
+                {slug === "contact" && (
+                  <p>
+                    For pricing and product enquiries, email{" "}
+                    <a href="mailto:demo@staypunch360.com">
+                      demo@staypunch360.com
+                    </a>
+                    . For hotel software support, email{" "}
+                    <a href="mailto:support@staypunch360.com">
+                      support@staypunch360.com
+                    </a>
+                    .
+                  </p>
+                )}
+                <LeadForm kind={slug === "contact" ? "contact" : "demo"} />
+              </>
             )}
           </div>
         )}

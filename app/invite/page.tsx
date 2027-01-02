@@ -3,6 +3,7 @@ import { actor } from "../../lib/security";
 import { Form, Field } from "../../components/forms";
 import { Brand } from "../../components/ui";
 export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/invite" },
   title: "Join your property team | StayPunch360",
   robots: { index: false, follow: false },
 };

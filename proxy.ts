@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 export function proxy(req: NextRequest) {
   const host = req.headers.get("host")?.split(":")[0].toLowerCase();
+  if (host === "www.staypunch360.com") {
+    const target = new URL("https://staypunch360.com");
+    target.pathname = req.nextUrl.pathname;
+    target.search = req.nextUrl.search;
+    return NextResponse.redirect(target, 308);
+  }
   const path = req.nextUrl.pathname;
   const base =
     host === "admin.staypunch360.com"
@@ -34,5 +40,11 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www[.]staypunch360[.]com" }],
+    },
+    "/((?!_next/static|_next/image|favicon.ico).*)",
+  ],
 };

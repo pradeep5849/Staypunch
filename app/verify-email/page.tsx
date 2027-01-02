@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Brand } from "../../components/ui";
 import { Form } from "../../components/forms";
 export const metadata = {
+  alternates: { canonical: "https://staypunch360.com/verify-email" },
   title: "Verify your email | StayPunch360",
   robots: { index: false, follow: false },
 };
